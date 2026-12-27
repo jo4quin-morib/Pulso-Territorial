@@ -1,0 +1,1 @@
+window.pulsoDisponible="bb1733bec9651332dfce8c6f7e167021184cd639e3d0e123ba686f7387f3ef74";

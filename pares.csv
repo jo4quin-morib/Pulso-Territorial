@@ -1,0 +1,156 @@
+cut1,comuna1,cut2,comuna2,region,km
+01101,Iquique,01107,Alto Hospicio,Tarapacá,61.46133615183139
+01401,Pozo Almonte,01405,Pica,Tarapacá,55.73426031345455
+01402,Camiña,01404,Huara,Tarapacá,30.683636325118723
+02102,Mejillones,02301,Tocopilla,Antofagasta,96.82312715336681
+03102,Caldera,03201,Chañaral,Atacama,97.35694621177188
+03303,Freirina,03304,Huasco,Atacama,50.23657367856898
+04101,La Serena,04102,Coquimbo,Coquimbo,48.30047292537791
+04103,Andacollo,04106,Vicuña,Coquimbo,76.44490980188124
+04105,Paihuano,04305,Río Hurtado,Coquimbo,37.90555415473222
+04201,Illapel,04204,Salamanca,Coquimbo,45.02076333975723
+04202,Canela,04203,Los Vilos,Coquimbo,55.51523202523718
+04301,Ovalle,04303,Monte Patria,Coquimbo,82.58158165756558
+04302,Combarbalá,04304,Punitaqui,Coquimbo,43.17701172697103
+05101,Valparaíso,05109,Viña del Mar,Valparaíso,12.575770789858344
+05102,Casablanca,05103,Concón,Valparaíso,41.7778258105943
+05105,Puchuncaví,05107,Quintero,Valparaíso,12.93034825741393
+05301,Los Andes,05304,San Esteban,Valparaíso,33.93804432291638
+05302,Calle Larga,05303,Rinconada,Valparaíso,19.68792037933096
+05401,La Ligua,05506,Nogales,Valparaíso,36.71526163308451
+05402,Cabildo,05404,Petorca,Valparaíso,24.640910620689475
+05403,Papudo,05405,Zapallar,Valparaíso,12.413622713098288
+05501,Quillota,05504,La Cruz,Valparaíso,9.475690128195057
+05502,Calera,05503,Hijuelas,Valparaíso,9.732443276058076
+05601,San Antonio,05603,Cartagena,Valparaíso,16.19856646037825
+05602,Algarrobo,05604,El Quisco,Valparaíso,10.181675595816065
+05605,El Tabo,05606,Santo Domingo,Valparaíso,35.41258693403488
+05701,San Felipe,05703,Llaillay,Valparaíso,18.482114550903944
+05702,Catemu,05704,Panquehue,Valparaíso,14.994734860799783
+05705,Putaendo,05706,Santa María,Valparaíso,23.23654692851482
+05801,Quilpué,05804,Villa Alemana,Valparaíso,7.298387165451
+05802,Limache,05803,Olmué,Valparaíso,13.049098573684633
+06102,Codegua,06110,Mostazal,Libertador General Bernardo O'Higgins,11.540793417007164
+06103,Coinco,06105,Doñihue,Libertador General Bernardo O'Higgins,9.369763304307142
+06104,Coltauco,06107,Las Cabras,Libertador General Bernardo O'Higgins,21.75311671720084
+06106,Graneros,06111,Olivar,Libertador General Bernardo O'Higgins,17.712848101373048
+06108,Machalí,06301,San Fernando,Libertador General Bernardo O'Higgins,53.29687214847257
+06109,Malloa,06303,Chimbarongo,Libertador General Bernardo O'Higgins,31.99369463746445
+06112,Peumo,06113,Pichidegua,Libertador General Bernardo O'Higgins,10.133167799844408
+06114,Quinta de Tilcoco,06117,San Vicente,Libertador General Bernardo O'Higgins,14.276627648531822
+06115,Rengo,06116,Requínoa,Libertador General Bernardo O'Higgins,16.57447258574008
+06201,Pichilemu,06206,Paredones,Libertador General Bernardo O'Higgins,34.73252572992401
+06202,La Estrella,06204,Marchihue,Libertador General Bernardo O'Higgins,19.0070523106225
+06203,Litueche,06205,Navidad,Libertador General Bernardo O'Higgins,14.63174629579165
+06302,Chépica,06310,Santa Cruz,Libertador General Bernardo O'Higgins,16.879977300079783
+06304,Lolol,06309,Pumanque,Libertador General Bernardo O'Higgins,21.340488395952086
+06305,Nancagua,06308,Placilla,Libertador General Bernardo O'Higgins,13.15924857440554
+06306,Palmilla,06307,Peralillo,Libertador General Bernardo O'Higgins,12.93105057996226
+07101,Talca,07401,Linares,Maule,66.08941392306939
+07102,Constitución,07201,Cauquenes,Maule,70.16340556527993
+07103,Curepto,07107,Pencahue,Maule,21.141564077624334
+07104,Empedrado,07202,Chanco,Maule,18.438837253333574
+07105,Maule,07406,San Javier,Maule,26.750702060928955
+07106,Pelarco,07108,Río Claro,Maule,16.41167530257425
+07109,San Clemente,07402,Colbún,Maule,32.59499318275789
+07110,San Rafael,07307,Sagrada Familia,Maule,20.129505786971386
+07203,Pelluhue,07405,Retiro,Maule,70.40724218007544
+07301,Curicó,07304,Molina,Maule,15.671145279067582
+07302,Hualañé,07305,Rauco,Maule,23.796653325416685
+07303,Licantén,07309,Vichuquén,Maule,16.28115312012426
+07306,Romeral,07308,Teno,Maule,33.011657340019475
+07403,Longaví,07404,Parral,Maule,25.960789740829455
+07407,Villa Alegre,07408,Yerbas Buenas,Maule,15.594010953211288
+08101,Concepción,08103,Chiguayante,Biobío,7.696710985544943
+08102,Coronel,08108,San Pedro de La paz,Biobío,13.426393960247786
+08104,Florida,08310,San Rosendo,Biobío,46.22027952690219
+08105,Hualqui,08109,Santa Juana,Biobío,23.268849053034256
+08106,Lota,08202,Arauco,Biobío,30.326859811264402
+08107,Penco,08111,Tomé,Biobío,16.60979675088749
+08110,Talcahuano,08112,Hualpén,Biobío,9.08272469185067
+08201,Lebu,08203,Cañete,Biobío,34.181542690064255
+08204,Contulmo,08207,Tirúa,Biobío,30.15243292020772
+08205,Curanilahue,08206,Los Álamos,Biobío,21.37324734256019
+08302,Antuco,08312,Tucapel,Biobío,25.848255277755946
+08303,Cabrero,08313,Yumbel,Biobío,25.52329961767409
+08304,Laja,08306,Nacimiento,Biobío,27.44554707014045
+08305,Mulchén,08307,Negrete,Biobío,50.28904393357299
+08308,Quilaco,08314,Alto Biobío,Biobío,22.52595782710435
+08309,Quilleco,08311,Santa Bárbara,Biobío,26.960162358052216
+09101,Temuco,09112,Padre Las Casas,La Araucanía,13.955088415034783
+09102,Carahue,09116,Saavedra,La Araucanía,19.836973213683503
+09103,Cunco,09119,Vilcún,La Araucanía,28.95373362970573
+09104,Curarrehue,09110,Melipeuco,La Araucanía,56.24269501546622
+09105,Freire,09114,Pitrufquén,La Araucanía,38.80255035620166
+09106,Galvarino,09113,Perquenco,La Araucanía,31.039356816581577
+09107,Gorbea,09109,Loncoche,La Araucanía,23.538229344654653
+09108,Lautaro,09211,Victoria,La Araucanía,26.729119369819433
+09111,Nueva Imperial,09121,Cholchol,La Araucanía,16.035555095781564
+09115,Pucón,09120,Villarrica,La Araucanía,31.570771761110215
+09117,Teodoro Schmidt,09118,Toltén,La Araucanía,21.01087778897073
+09201,Angol,09210,Traiguén,La Araucanía,50.3861958696325
+09202,Collipulli,09204,Ercilla,La Araucanía,17.338596124898682
+09203,Curacautín,09205,Lonquimay,La Araucanía,52.21447623433179
+09206,Los Sauces,09209,Renaico,La Araucanía,34.58461495312276
+09207,Lumaco,09208,Purén,La Araucanía,31.02103442995546
+10102,Calbuco,10108,Maullín,Los Lagos,24.57767193467088
+10103,Cochamó,10403,Hualaihué,Los Lagos,51.387428730785125
+10104,Fresia,10106,Los Muermos,Los Lagos,25.46810643842985
+10105,Frutillar,10107,Llanquihue,Los Lagos,15.155130725937013
+10109,Puerto Varas,10301,Osorno,Los Lagos,87.98059155226285
+10201,Castro,10202,Ancud,Los Lagos,50.75742076958804
+10203,Chonchi,10208,Quellón,Los Lagos,49.77238953768251
+10204,Curaco de Vélez,10210,Quinchao,Los Lagos,14.74130396959355
+10205,Dalcahue,10209,Quemchi,Los Lagos,28.060465390222003
+10206,Puqueldón,10207,Queilén,Los Lagos,21.65695802160534
+10302,Puerto Octay,10304,Puyehue,Los Lagos,25.578647284697734
+10303,Purranque,10305,Río Negro,Los Lagos,18.297466825956814
+10306,San Juan de la Costa,10307,San Pablo,Los Lagos,36.687302389387966
+10401,Chaitén,10402,Futaleufú,Los Lagos,46.5849234267132
+11101,Coyhaique,11201,Aysén,Aysén del General Carlos Ibáñez del Campo,121.61528031825274
+11202,Cisnes,11203,Guaitecas,Aysén del General Carlos Ibáñez del Campo,118.06252427362308
+11302,O'Higgins,11303,Tortel,Aysén del General Carlos Ibáñez del Campo,62.044558885625264
+11401,Chile Chico,11402,Río Ibáñez,Aysén del General Carlos Ibáñez del Campo,54.02686953439534
+12102,Laguna Blanca,12104,San Gregorio,Magallanes y de la Antártica Chilena,74.59884444156975
+13101,Santiago,13120,Ñuñoa,Metropolitana de Santiago,5.0070447529202475
+13102,Cerrillos,13116,Lo Espejo,Metropolitana de Santiago,3.085723199914981
+13103,Cerro Navia,13128,Renca,Metropolitana de Santiago,3.1120871441634628
+13104,Conchalí,13107,Huechuraba,Metropolitana de Santiago,3.79406499376739
+13105,El Bosque,13109,La Cisterna,Metropolitana de Santiago,3.7923711869257937
+13106,Estación Central,13117,Lo Prado,Metropolitana de Santiago,2.5035801936642232
+13108,Independencia,13126,Quinta Normal,Metropolitana de Santiago,3.9590188936257746
+13110,La Florida,13201,Puente Alto,Metropolitana de Santiago,6.598841506127565
+13111,La Granja,13131,San Ramón,Metropolitana de Santiago,1.7752231941815468
+13112,La Pintana,13401,San Bernardo,Metropolitana de Santiago,7.796086797362696
+13113,La Reina,13122,Peñalolén,Metropolitana de Santiago,3.8992080237622426
+13114,Las Condes,13132,Vitacura,Metropolitana de Santiago,6.322791832247082
+13115,Lo Barnechea,13301,Colina,Metropolitana de Santiago,25.571421089185524
+13118,Macul,13129,San Joaquín,Metropolitana de Santiago,2.5402517639721713
+13119,Maipú,13124,Pudahuel,Metropolitana de Santiago,12.246663402517767
+13121,Pedro Aguirre Cerda,13130,San Miguel,Metropolitana de Santiago,2.315891499187649
+13123,Providencia,13127,Recoleta,Metropolitana de Santiago,2.5912224973939035
+13125,Quilicura,13302,Lampa,Metropolitana de Santiago,14.351393805700758
+13202,Pirque,13203,San José de Maipo,Metropolitana de Santiago,33.230516648843455
+13303,Tiltil,13503,Curacaví,Metropolitana de Santiago,39.29347681717672
+13402,Buin,13404,Paine,Metropolitana de Santiago,13.53521827944311
+13403,Calera de Tango,13601,Talagante,Metropolitana de Santiago,11.688987181444103
+13501,Melipilla,13603,Isla de Maipo,Metropolitana de Santiago,24.505838969580545
+13502,Alhué,13505,San Pedro,Metropolitana de Santiago,37.58161137605807
+13504,María Pinto,13602,El Monte,Metropolitana de Santiago,25.036236493916938
+13604,Padre Hurtado,13605,Peñaflor,Metropolitana de Santiago,6.390892321785187
+14103,Lanco,14104,Los Lagos,Los Ríos,36.27703311151471
+14105,Máfil,14106,Mariquina,Los Ríos,28.02616172456562
+14107,Paillaco,14201,La Unión,Los Ríos,38.609885093044774
+14108,Panguipulli,14202,Futrono,Los Ríos,40.01668578075514
+14203,Lago Ranco,14204,Río Bueno,Los Ríos,44.72427222502357
+15102,Camarones,15201,Putre,Arica y Parinacota,65.3348285674423
+16101,Chillán,16301,San Carlos,Ñuble,27.513919193393424
+16102,Bulnes,16103,Chillán Viejo,Ñuble,13.726605660408254
+16104,El Carmen,16109,Yungay,Ñuble,19.739046053638976
+16105,Pemuco,16108,San Ignacio,Ñuble,22.830651257583607
+16106,Pinto,16302,Coihueco,Ñuble,18.69667137836368
+16107,Quillón,16206,Ránquil,Ñuble,21.200477416726756
+16201,Quirihue,16202,Cobquecura,Ñuble,18.884528719265557
+16203,Coelemu,16207,Trehuaco,Ñuble,13.334191653183117
+16204,Ninhue,16205,Portezuelo,Ñuble,22.96722344197036
+16303,Ñiquén,16305,San Nicolás,Ñuble,32.8371441977621
