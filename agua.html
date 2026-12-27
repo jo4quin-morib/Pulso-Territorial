@@ -1,231 +1,545 @@
 <!doctype html>
-<html lang="es-CL"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Origen del agua · Atlas comunal de Chile</title>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas comunal del agua · Observatorio Socioecológico de Chile</title>
+<meta name="description" content="Mapa interactivo WebGL de alta resolución del origen del agua de las viviendas en las 346 comunas de Chile según Censo 2024.">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="observatorio.css">
+<link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+<link rel="stylesheet" href="/lib/observatorio-maplibre.css">
 <style>
-*{box-sizing:border-box}body{margin:0;color:#112f46;font:16px/1.45 "Segoe UI",sans-serif}
-header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{background:#102f48;color:white;padding:15px 3vw}header b{font-size:19px}header span{font-size:14px;color:#b0ede2}
-nav{padding:16px 3vw;flex-wrap:wrap;border-bottom:1px solid #ccdadd}
-h1,h2,p{margin:0}h1{font-size:clamp(21px,2vw,32px);letter-spacing:-.04em}
-select,button{font:inherit;background:white;color:inherit;border:1px solid #aabec7;border-radius:6px;cursor:pointer;padding:7px}
-label{font-size:14px;font-weight:600}select{display:block;max-width:100%;width:220px}
-main{display:grid;grid-template-columns:1fr minmax(370px,32%);min-height:calc(100vh - 148px)}
-section{position:relative;background:#e6f1f4;overflow:hidden;min-height:520px}
-#map{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}
-#map path{stroke:white;stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;fill-rule:evenodd}
-#map path:hover{fill:#ffc675}#map path.active{stroke:#fc9223;stroke-width:4}
-#tag,.tools,footer,#empty{position:absolute}
-.tools{right:16px;top:16px;display:grid;gap:5px}.tools button{font-weight:bold;font-size:20px;width:42px}
-#tag{pointer-events:none;background:#102f48;color:white;padding:4px 10px;border-radius:4px;transform:translate(-50%,-50%);font-size:14px}
-footer{left:16px;bottom:16px;max-width:calc(100% - 32px);background:white;padding:12px 16px;border-radius:7px;font-size:13px;box-shadow:0 2px 14px #10344817}
-#scale{display:flex;margin:6px 0}#scale span{width:60px;border-top:10px solid;text-align:center;padding-top:3px}
-#empty{inset:30% 10% auto;text-align:center}#empty button{margin-top:16px}
-article{padding:24px clamp(20px,2.4vw,48px)}h2{font-size:30px;letter-spacing:-.04em;line-height:1.15}
-small,details,p{font-size:14px;color:#435e70}strong{display:block;font-size:46px;color:#006a73;line-height:1.25;letter-spacing:-.04em}
-#metric{margin-top:18px;font-weight:600}table{width:100%;border-collapse:collapse;font-size:14px;margin:18px 0;font-variant-numeric:tabular-nums}
-td,th{text-align:right;padding:8px 3px;border-bottom:1px solid #d6e0e4}th:first-child{text-align:left}tbody th{font-weight:400}
-tr.chosen{background:#e1f6f0}summary,a{cursor:pointer;color:#006574;font-weight:600}details{margin-top:16px}details p{margin:8px 0}
-@media(max-width:780px){main{display:flex;flex-direction:column}nav{gap:8px}h1{width:100%}label{width:48%}section{min-height:400px;height:55vh}header b{font-size:16px}footer{left:8px;bottom:8px;padding:8px;max-width:calc(100% - 16px)}#scale span{width:20%}#scale{min-width:240px}}
+.atlas-bar {
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 0;
+}
+
+.atlas-bar-inner {
+  width: min(1240px, 92vw);
+  margin-inline: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.atlas-bar h1 {
+  font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+  line-height: 1.15;
+}
+
+.atlas-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.atlas-controls label {
+  display: grid;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.atlas-controls select {
+  width: 220px;
+}
+
+.atlas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 34%);
+  min-height: calc(100vh - 152px);
+}
+
+.atlas-stage-col {
+  position: relative;
+  min-height: 580px;
+  border-right: 1px solid var(--rule);
+}
+
+.agua-map-mount {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 580px;
+}
+
+#empty {
+  position: absolute;
+  top: 66px;
+  left: 12px;
+  right: 70px;
+  max-width: 420px;
+  z-index: 26;
+  background: var(--postit);
+  color: var(--postit-ink);
+  border: 1px solid var(--postit-border);
+  border-radius: 2px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-postit);
+  font-size: 13.5px;
+}
+
+#empty p {
+  margin: 6px 0 10px;
+}
+
+.atlas-dossier {
+  padding: 26px clamp(18px, 2.4vw, 36px) 42px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.atlas-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.atlas-card h2 {
+  font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+  line-height: 1.12;
+}
+
+#region {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#metric {
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--rust);
+  font-weight: 600;
+}
+
+#value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4vw, 3.4rem);
+  font-weight: 400;
+  color: var(--slate);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  margin-top: 2px;
+}
+
+#value.is-nodata {
+  color: var(--muted);
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  letter-spacing: -0.02em;
+}
+
+#base {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+
+.atlas-card table {
+  margin: 18px 0 14px;
+}
+
+.atlas-card tr.chosen {
+  background: var(--postit-alt);
+}
+
+.atlas-card tr.chosen th,
+.atlas-card tr.chosen td {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.atlas-meta-block {
+  font-size: 13.5px;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+
+#engine {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--forest);
+  margin-top: 6px;
+  display: inline-block;
+}
+
+@media (max-width: 920px) {
+  .atlas-grid {
+    grid-template-columns: 1fr;
+  }
+  .atlas-stage-col {
+    min-height: 480px;
+    height: 64vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .agua-map-mount {
+    min-height: 480px;
+  }
+  .atlas-controls select {
+    width: 100%;
+  }
+  .atlas-controls label {
+    flex: 1 1 170px;
+  }
+}
 </style>
-<link rel="icon" href="data:,">
-<script src="mapa.js"></script>
-<style>
-#gl{position:absolute;inset:0;visibility:hidden}
-body.ready #gl{visibility:visible}
-body.ready #map{visibility:hidden}
-#empty{inset:10px 72px auto 10px;padding:10px;background:white;border-left:4px solid #e87812;font-size:14px;text-align:left;width:fit-content}
-#empty button{margin:0 0 0 6px;padding:3px}
-#engine{font-size:13px;color:#275067;margin-top:10px}#retry{padding:3px 7px;font-size:13px}
-#splash{position:fixed;inset:0;background:#102f48;color:white;z-index:20;transition:opacity .36s;overflow:hidden}
-#splash.done{opacity:0;pointer-events:none}
-#splash svg{position:absolute;width:100%;height:100%;inset:0}
-#intro{position:absolute;inset:10% 5% auto;text-align:center}
-#intro h2{font-size:clamp(30px,5vw,64px);letter-spacing:-.04em;margin:8px auto 18px}
-#intro p{color:#c2eee8;font-size:16px}
-progress{display:block;width:min(78vw,380px);height:6px;border:none;margin:14px auto 8px;background:#36596d}
-progress::-webkit-progress-bar{background:#36596d}progress::-webkit-progress-value{background:#a4f2da}
-.flow{stroke-dasharray:15 32;animation:river 2s linear infinite}
-@keyframes river{to{stroke-dashoffset:-94}}
-@media(prefers-reduced-motion:reduce){.flow{animation:none}#splash{transition:none}}
-</style>
-<div id="splash" role="status">
-<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102c49"/><stop offset=".45" stop-color="#356887"/><stop offset=".68" stop-color="#f8cc94"/></linearGradient>
-<linearGradient id="water" x2="0" y2="1"><stop stop-color="#faf2c2"/><stop offset="1" stop-color="#36b4be"/></linearGradient>
-</defs>
-<rect width="1200" height="800" fill="url(#sky)"/>
-<circle fill="#ffeac0" cx="680" cy="465" r="63"/>
-<path fill="#6089a1" d="M0 460L195 330 273 395 322 365 510 471 582 416 702 488 925 323 968 372 1010 361 1200 459V800H0Z"/>
-<path fill="#dae7e9" d="M95 397L195 330 273 395 322 365 437 430 317 391 297 406 273 395 250 407 192 352ZM798 417L925 323 968 372 1010 361 1090 402 1014 384 960 405 927 349 882 405 875 384Z"/>
-<path fill="#295476" d="M0 363L83 423 108 401 317 511 406 462 593 548 750 489 790 504 1080 371 1200 413V800H0Z"/>
-<path fill="#153b56" d="M0 438L211 542 345 549 541 598 726 568 842 567 1200 455V800H0Z"/>
-<path fill="#0c2a41" d="M0 524Q260 622 473 613L696 607 1200 523V800H0Z"/>
-<path id="river" fill="url(#water)" d="M640 572Q432 594 677 606T529 653Q266 677 659 719Q893 745 444 800H865Q1003 699 643 689T627 645Q955 611 656 599T640 572Z"/>
-<clipPath id="channel"><use href="#river"/></clipPath><g clip-path="url(#channel)" stroke="#fff" stroke-width="3" fill="none" opacity=".66" class="flow">
-<path d="M630 575Q480 594 665 602T571 650Q311 675 655 706T603 812"/>
-<path d="M551 662Q401 677 663 699T746 814"/>
-</g></svg>
-<div id="intro"><p>Observatorio Socioecológico de Chile</p><h2>El origen del agua</h2>
-<div id="phase">Abriendo el atlas comunal…</div><progress max="5" value="0" aria-label="Carga del atlas"></progress>
-<button id="reload" hidden onclick="location.reload()">Reintentar</button>
-<noscript>Activa JavaScript y vuelve a abrir el archivo en Edge.</noscript></div></div>
-<script>
-function stage(n,msg){document.querySelector('progress').value=n;document.querySelector('#phase').textContent=msg}
-function fatal(){stage(0,'No se pudo preparar el atlas. Revisa los archivos locales.');document.querySelector('#reload').hidden=false}
-window.addEventListener('error',fatal);
-stage(1,'Leyendo fichas y cartografía…');
-</script>
-<header><a id="volverPaisaje" href="portada.html#paisaje" style="color:white">← Paisaje y pobreza</a><span>Contexto · Censo 2024</span></header>
-<nav><h1>¿De dónde viene el agua de las viviendas?</h1>
-<label>Comuna<select id="place"></select></label><label>Origen del agua<select id="source"></select></label></nav>
-<main><section>
-<svg id="map" aria-label="Mapa comunal. También puedes elegir la comuna en el selector."></svg>
-<div id="gl"></div><div id="tag"></div>
-<div class="tools"><button id="plus" aria-label="Acercar">+</button><button id="minus" aria-label="Alejar">−</button><button id="fit" aria-label="Centrar comuna" title="Centrar comuna">◎</button></div>
-<footer><b id="legend"></b><div id="scale"></div>
-<div>MINVU · Referencia orientativa · Norte arriba</div><span id="coverage"></span></footer>
-<div id="empty" hidden><b>Antártica · Sin polígono en esta capa</b><p id="context"></p><button id="back">Abrir ficha del mapa</button></div>
-</section>
-<article aria-live="polite"><h2 id="name"></h2><small id="region"></small>
-<div id="metric"></div><strong id="value"></strong><p id="base"></p>
-<table><thead><tr><th>Origen principal</th><th>Viviendas</th><th>%</th></tr></thead><tbody></tbody></table>
-<p id="eligible"></p><p id="status"></p>
-<div role="status"><span id="engine"></span> <button hidden id="retry">Reintentar</button></div>
-<details><summary>Motor y licencias</summary><a href="metodo.html">Mapa SVG y fuentes</a></details><details><summary>Fuentes y validación</summary>
-<p><a href="https://censo2024.ine.gob.cl/resultados/" rel="noreferrer">INE · Censo 2024</a>, V4, hoja 2. <a href="https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/DPA/MapServer/5">MINVU · DPA</a> simplificada para navegar, sin equivalencia censal acreditada. Totales nacionales verificados. Categorías comunales y permisos de difusión en revisión.</p>
-<p>La <a href="https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/Manual_Censal_CPV2024.pdf#page=94" rel="noreferrer">pregunta P6</a> registra el origen principal. La red incluye sistemas rurales y comunitarios. No mide potabilidad ni continuidad. El porcentaje se aplica a toda la comuna, sin detalle por isla.</p>
-</details></article></main>
-<script>
-const data={"01101": {"cut": "01101", "region": "Tarapacá", "comuna": "Iquique", "elegibles": "66444", "red": "65449", "pozo": "70", "aljibe": "866", "directa": "40", "no_declarado": "19", "informado": "66425", "pct_red": "98.530674", "path": "M-7807199,2361750a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7804799, 2361750]}, "01107": {"cut": "01107", "region": "Tarapacá", "comuna": "Alto Hospicio", "elegibles": "40506", "red": "31158", "pozo": "67", "aljibe": "9257", "directa": "20", "no_declarado": "4", "informado": "40502", "pct_red": "76.929534", "path": "M-7795871,2296775a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7793471, 2296775]}, "01401": {"cut": "01401", "region": "Tarapacá", "comuna": "Pozo Almonte", "elegibles": "5398", "red": "3711", "pozo": "792", "aljibe": "795", "directa": "98", "no_declarado": "2", "informado": "5396", "pct_red": "68.773165", "path": "M-7737743,2365415a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7735343, 2365415]}, "01402": {"cut": "01402", "region": "Tarapacá", "comuna": "Camiña", "elegibles": "479", "red": "140", "pozo": "44", "aljibe": "7", "directa": "288", "no_declarado": "0", "informado": "479", "pct_red": "29.227557", "path": "M-7737962,2199960a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7735562, 2199960]}, "01403": {"cut": "01403", "region": "Tarapacá", "comuna": "Colchane", "elegibles": "241", "red": "200", "pozo": "4", "aljibe": "13", "directa": "23", "no_declarado": "1", "informado": "240", "pct_red": "83.333333", "path": "M-7655992,2196166a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7653592, 2196166]}, "01404": {"cut": "01404", "region": "Tarapacá", "comuna": "Huara", "elegibles": "1009", "red": "582", "pozo": "108", "aljibe": "89", "directa": "230", "no_declarado": "0", "informado": "1009", "pct_red": "57.680872", "path": "M-7713114,2221084a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7710714, 2221084]}, "01405": {"cut": "01405", "region": "Tarapacá", "comuna": "Pica", "elegibles": "2025", "red": "1418", "pozo": "312", "aljibe": "279", "directa": "16", "no_declarado": "0", "informado": "2025", "pct_red": "70.024691", "path": "M-7695411,2322284a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7693011, 2322284]}, "02101": {"cut": "02101", "region": "Antofagasta", "comuna": "Antofagasta", "elegibles": "126861", "red": "123807", "pozo": "265", "aljibe": "2639", "directa": "120", "no_declarado": "30", "informado": "126831", "pct_red": "97.615725", "path": "M-7719770,2780580a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7717370, 2780580]}, "02102": {"cut": "02102", "region": "Antofagasta", "comuna": "Mejillones", "elegibles": "4358", "red": "4103", "pozo": "8", "aljibe": "239", "directa": "6", "no_declarado": "2", "informado": "4356", "pct_red": "94.191919", "path": "M-7809142,2619103a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7806742, 2619103]}, "02103": {"cut": "02103", "region": "Antofagasta", "comuna": "Sierra Gorda", "elegibles": "446", "red": "397", "pozo": "1", "aljibe": "22", "directa": "23", "no_declarado": "3", "informado": "443", "pct_red": "89.616253", "path": "M-7719208,2661557a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7716808, 2661557]}, "02104": {"cut": "02104", "region": "Antofagasta", "comuna": "Taltal", "elegibles": "3987", "red": "3114", "pozo": "7", "aljibe": "852", "directa": "14", "no_declarado": "0", "informado": "3987", "pct_red": "78.103837", "path": "M-7770736,2914278a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7768336, 2914278]}, "02201": {"cut": "02201", "region": "Antofagasta", "comuna": "Calama", "elegibles": "52533", "red": "49842", "pozo": "69", "aljibe": "2495", "directa": "105", "no_declarado": "22", "informado": "52511", "pct_red": "94.917255", "path": "M-7630441,2523766a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7628041, 2523766]}, "02202": {"cut": "02202", "region": "Antofagasta", "comuna": "Ollagüe", "elegibles": "89", "red": "82", "pozo": "0", "aljibe": "0", "directa": "7", "no_declarado": "0", "informado": "89", "pct_red": "92.134831", "path": "M-7610643,2448805a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7608243, 2448805]}, "02203": {"cut": "02203", "region": "Antofagasta", "comuna": "San Pedro de Atacama", "elegibles": "3690", "red": "2910", "pozo": "39", "aljibe": "656", "directa": "85", "no_declarado": "0", "informado": "3690", "pct_red": "78.861789", "path": "M-7561415,2675517a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7559015, 2675517]}, "02301": {"cut": "02301", "region": "Antofagasta", "comuna": "Tocopilla", "elegibles": "8517", "red": "7921", "pozo": "7", "aljibe": "574", "directa": "11", "no_declarado": "4", "informado": "8513", "pct_red": "93.045930", "path": "M-7791438,2515294a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7789038, 2515294]}, "02302": {"cut": "02302", "region": "Antofagasta", "comuna": "María Elena", "elegibles": "1584", "red": "1530", "pozo": "3", "aljibe": "46", "directa": "5", "no_declarado": "0", "informado": "1584", "pct_red": "96.590909", "path": "M-7731059,2522010a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7728659, 2522010]}, "03101": {"cut": "03101", "region": "Atacama", "comuna": "Copiapó", "elegibles": "54970", "red": "49100", "pozo": "871", "aljibe": "4931", "directa": "59", "no_declarado": "9", "informado": "54961", "pct_red": "89.336075", "path": "M-7778871,3176658a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7776471, 3176658]}, "03102": {"cut": "03102", "region": "Atacama", "comuna": "Caldera", "elegibles": "6775", "red": "5395", "pozo": "8", "aljibe": "1365", "directa": "6", "no_declarado": "1", "informado": "6774", "pct_red": "79.642752", "path": "M-7884803,3152940a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7882403, 3152940]}, "03103": {"cut": "03103", "region": "Atacama", "comuna": "Tierra Amarilla", "elegibles": "3717", "red": "3070", "pozo": "191", "aljibe": "427", "directa": "27", "no_declarado": "2", "informado": "3715", "pct_red": "82.637954", "path": "M-7756899,3236777a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7754499, 3236777]}, "03201": {"cut": "03201", "region": "Atacama", "comuna": "Chañaral", "elegibles": "4299", "red": "3910", "pozo": "2", "aljibe": "374", "directa": "10", "no_declarado": "3", "informado": "4296", "pct_red": "91.014898", "path": "M-7844838,3050959a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7842438, 3050959]}, "03202": {"cut": "03202", "region": "Atacama", "comuna": "Diego de Almagro", "elegibles": "4089", "red": "3523", "pozo": "7", "aljibe": "551", "directa": "8", "no_declarado": "0", "informado": "4089", "pct_red": "86.157985", "path": "M-7704222,3011628a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7701822, 3011628]}, "03301": {"cut": "03301", "region": "Atacama", "comuna": "Vallenar", "elegibles": "18050", "red": "15584", "pozo": "223", "aljibe": "1382", "directa": "856", "no_declarado": "5", "informado": "18045", "pct_red": "86.361873", "path": "M-7889793,3335517a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7887393, 3335517]}, "03302": {"cut": "03302", "region": "Atacama", "comuna": "Alto del Carmen", "elegibles": "1885", "red": "1597", "pozo": "42", "aljibe": "134", "directa": "111", "no_declarado": "1", "informado": "1884", "pct_red": "84.766454", "path": "M-7813199,3382819a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7810799, 3382819]}, "03303": {"cut": "03303", "region": "Atacama", "comuna": "Freirina", "elegibles": "2679", "red": "2060", "pozo": "69", "aljibe": "513", "directa": "37", "no_declarado": "0", "informado": "2679", "pct_red": "76.894364", "path": "M-7929670,3342193a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7927270, 3342193]}, "03304": {"cut": "03304", "region": "Atacama", "comuna": "Huasco", "elegibles": "3397", "red": "2738", "pozo": "131", "aljibe": "515", "directa": "13", "no_declarado": "0", "informado": "3397", "pct_red": "80.600530", "path": "M-7915912,3285959a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7913512, 3285959]}, "04101": {"cut": "04101", "region": "Coquimbo", "comuna": "La Serena", "elegibles": "84117", "red": "77585", "pozo": "2443", "aljibe": "3358", "directa": "715", "no_declarado": "16", "informado": "84101", "pct_red": "92.252173", "path": "M-7916586,3482632a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7914186, 3482632]}, "04102": {"cut": "04102", "region": "Coquimbo", "comuna": "Coquimbo", "elegibles": "87438", "red": "80659", "pozo": "1964", "aljibe": "4577", "directa": "223", "no_declarado": "15", "informado": "87423", "pct_red": "92.262906", "path": "M-7942984,3531975a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7940584, 3531975]}, "04103": {"cut": "04103", "region": "Coquimbo", "comuna": "Andacollo", "elegibles": "3999", "red": "3295", "pozo": "195", "aljibe": "481", "directa": "28", "no_declarado": "0", "informado": "3999", "pct_red": "82.395599", "path": "M-7917385,3536301a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7914985, 3536301]}, "04104": {"cut": "04104", "region": "Coquimbo", "comuna": "La Higuera", "elegibles": "1605", "red": "1241", "pozo": "141", "aljibe": "213", "directa": "10", "no_declarado": "0", "informado": "1605", "pct_red": "77.320872", "path": "M-7898252,3423915a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7895852, 3423915]}, "04105": {"cut": "04105", "region": "Coquimbo", "comuna": "Paihuano", "elegibles": "1827", "red": "1574", "pozo": "26", "aljibe": "52", "directa": "175", "no_declarado": "0", "informado": "1827", "pct_red": "86.152162", "path": "M-7838214,3532052a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7835814, 3532052]}, "04106": {"cut": "04106", "region": "Coquimbo", "comuna": "Vicuña", "elegibles": "9592", "red": "8943", "pozo": "204", "aljibe": "292", "directa": "152", "no_declarado": "1", "informado": "9591", "pct_red": "93.243666", "path": "M-7843767,3488020a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7841367, 3488020]}, "04201": {"cut": "04201", "region": "Coquimbo", "comuna": "Illapel", "elegibles": "11337", "red": "9793", "pozo": "486", "aljibe": "893", "directa": "163", "no_declarado": "2", "informado": "11335", "pct_red": "86.396118", "path": "M-7900094,3709993a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7897694, 3709993]}, "04202": {"cut": "04202", "region": "Coquimbo", "comuna": "Canela", "elegibles": "3748", "red": "2177", "pozo": "462", "aljibe": "907", "directa": "202", "no_declarado": "0", "informado": "3748", "pct_red": "58.084312", "path": "M-7954908,3693331a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7952508, 3693331]}, "04203": {"cut": "04203", "region": "Coquimbo", "comuna": "Los Vilos", "elegibles": "8297", "red": "6917", "pozo": "558", "aljibe": "693", "directa": "128", "no_declarado": "1", "informado": "8296", "pct_red": "83.377531", "path": "M-7934192,3755470a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7931792, 3755470]}, "04204": {"cut": "04204", "region": "Coquimbo", "comuna": "Salamanca", "elegibles": "9810", "red": "8730", "pozo": "193", "aljibe": "785", "directa": "101", "no_declarado": "1", "informado": "9809", "pct_red": "88.999898", "path": "M-7867062,3751508a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7864662, 3751508]}, "04301": {"cut": "04301", "region": "Coquimbo", "comuna": "Ovalle", "elegibles": "41151", "red": "37680", "pozo": "1133", "aljibe": "2107", "directa": "222", "no_declarado": "9", "informado": "41142", "pct_red": "91.585241", "path": "M-7967032,3601998a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7964632, 3601998]}, "04302": {"cut": "04302", "region": "Coquimbo", "comuna": "Combarbalá", "elegibles": "5201", "red": "3870", "pozo": "360", "aljibe": "850", "directa": "121", "no_declarado": "0", "informado": "5201", "pct_red": "74.408768", "path": "M-7904442,3650884a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7902042, 3650884]}, "04303": {"cut": "04303", "region": "Coquimbo", "comuna": "Monte Patria", "elegibles": "10814", "red": "9863", "pozo": "229", "aljibe": "573", "directa": "147", "no_declarado": "2", "informado": "10812", "pct_red": "91.222716", "path": "M-7872142,3620411a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7869742, 3620411]}, "04304": {"cut": "04304", "region": "Coquimbo", "comuna": "Punitaqui", "elegibles": "4361", "red": "2677", "pozo": "707", "aljibe": "914", "directa": "63", "no_declarado": "0", "informado": "4361", "pct_red": "61.385003", "path": "M-7947979,3625470a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7945579, 3625470]}, "04305": {"cut": "04305", "region": "Coquimbo", "comuna": "Río Hurtado", "elegibles": "1850", "red": "1647", "pozo": "39", "aljibe": "122", "directa": "42", "no_declarado": "0", "informado": "1850", "pct_red": "89.027027", "path": "M-7870438,3561989a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7868038, 3561989]}, "05101": {"cut": "05101", "region": "Valparaíso", "comuna": "Valparaíso", "elegibles": "105699", "red": "101853", "pozo": "503", "aljibe": "3169", "directa": "156", "no_declarado": "18", "informado": "105681", "pct_red": "96.377778", "path": "M-7973814,3910435a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7971414, 3910435]}, "05102": {"cut": "05102", "region": "Valparaíso", "comuna": "Casablanca", "elegibles": "10393", "red": "8328", "pozo": "1754", "aljibe": "283", "directa": "28", "no_declarado": "0", "informado": "10393", "pct_red": "80.130857", "path": "M-7946682,3938537a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7944282, 3938537]}, "05103": {"cut": "05103", "region": "Valparaíso", "comuna": "Concón", "elegibles": "17886", "red": "16667", "pozo": "146", "aljibe": "1056", "directa": "15", "no_declarado": "2", "informado": "17884", "pct_red": "93.195035", "path": "M-7957105,3889565a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7954705, 3889565]}, "05104": {"cut": "05104", "region": "Valparaíso", "comuna": "Juan Fernández", "elegibles": "371", "red": "318", "pozo": "3", "aljibe": "0", "directa": "50", "no_declarado": "0", "informado": "371", "pct_red": "85.714286", "path": "M-8996147,3998106a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8993747, 3998106]}, "05105": {"cut": "05105", "region": "Valparaíso", "comuna": "Puchuncaví", "elegibles": "8346", "red": "4699", "pozo": "1739", "aljibe": "1884", "directa": "20", "no_declarado": "4", "informado": "8342", "pct_red": "56.329417", "path": "M-7950698,3861511a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7948298, 3861511]}, "05107": {"cut": "05107", "region": "Valparaíso", "comuna": "Quintero", "elegibles": "12668", "red": "9502", "pozo": "2465", "aljibe": "664", "directa": "33", "no_declarado": "4", "informado": "12664", "pct_red": "75.031586", "path": "M-7958199,3874987a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7955799, 3874987]}, "05109": {"cut": "05109", "region": "Valparaíso", "comuna": "Viña del Mar", "elegibles": "128389", "red": "126361", "pozo": "415", "aljibe": "1496", "directa": "100", "no_declarado": "17", "informado": "128372", "pct_red": "98.433459", "path": "M-7964574,3898574a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7962174, 3898574]}, "05201": {"cut": "05201", "region": "Valparaíso", "comuna": "Isla de Pascua", "elegibles": "2067", "red": "1908", "pozo": "20", "aljibe": "48", "directa": "90", "no_declarado": "1", "informado": "2066", "pct_red": "92.352372", "path": "M-12175079,3139414a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-12172679, 3139414]}, "05301": {"cut": "05301", "region": "Valparaíso", "comuna": "Los Andes", "elegibles": "22682", "red": "22346", "pozo": "91", "aljibe": "115", "directa": "127", "no_declarado": "3", "informado": "22679", "pct_red": "98.531681", "path": "M-7821565,3889683a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7819165, 3889683]}, "05302": {"cut": "05302", "region": "Valparaíso", "comuna": "Calle Larga", "elegibles": "5633", "red": "5309", "pozo": "228", "aljibe": "88", "directa": "8", "no_declarado": "0", "informado": "5633", "pct_red": "94.248180", "path": "M-7853551,3889494a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7851151, 3889494]}, "05303": {"cut": "05303", "region": "Valparaíso", "comuna": "Rinconada", "elegibles": "3948", "red": "3655", "pozo": "109", "aljibe": "178", "directa": "5", "no_declarado": "1", "informado": "3947", "pct_red": "92.601976", "path": "M-7874091,3878171a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7871691, 3878171]}, "05304": {"cut": "05304", "region": "Valparaíso", "comuna": "San Esteban", "elegibles": "7007", "red": "6706", "pozo": "65", "aljibe": "136", "directa": "100", "no_declarado": "0", "informado": "7007", "pct_red": "95.704296", "path": "M-7834696,3851357a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7832296, 3851357]}, "05401": {"cut": "05401", "region": "Valparaíso", "comuna": "La Ligua", "elegibles": "13984", "red": "11563", "pozo": "608", "aljibe": "1783", "directa": "28", "no_declarado": "2", "informado": "13982", "pct_red": "82.699185", "path": "M-7935356,3812653a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7932956, 3812653]}, "05402": {"cut": "05402", "region": "Valparaíso", "comuna": "Cabildo", "elegibles": "6619", "red": "6149", "pozo": "305", "aljibe": "134", "directa": "31", "no_declarado": "0", "informado": "6619", "pct_red": "92.899229", "path": "M-7890663,3818898a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7888263, 3818898]}, "05403": {"cut": "05403", "region": "Valparaíso", "comuna": "Papudo", "elegibles": "2652", "red": "2102", "pozo": "113", "aljibe": "433", "directa": "4", "no_declarado": "0", "informado": "2652", "pct_red": "79.260935", "path": "M-7946921,3826642a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7944521, 3826642]}, "05404": {"cut": "05404", "region": "Valparaíso", "comuna": "Petorca", "elegibles": "3782", "red": "3100", "pozo": "470", "aljibe": "152", "directa": "60", "no_declarado": "0", "informado": "3782", "pct_red": "81.967213", "path": "M-7885391,3790113a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7882991, 3790113]}, "05405": {"cut": "05405", "region": "Valparaíso", "comuna": "Zapallar", "elegibles": "2765", "red": "2272", "pozo": "290", "aljibe": "189", "directa": "14", "no_declarado": "0", "informado": "2765", "pct_red": "82.169982", "path": "M-7942712,3840805a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7940312, 3840805]}, "05501": {"cut": "05501", "region": "Valparaíso", "comuna": "Quillota", "elegibles": "32896", "red": "31028", "pozo": "1437", "aljibe": "385", "directa": "38", "no_declarado": "8", "informado": "32888", "pct_red": "94.344442", "path": "M-7938991,3881813a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7936591, 3881813]}, "05502": {"cut": "05502", "region": "Valparaíso", "comuna": "Calera", "elegibles": "17023", "red": "16478", "pozo": "356", "aljibe": "165", "directa": "22", "no_declarado": "2", "informado": "17021", "pct_red": "96.809823", "path": "M-7925889,3870809a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7923489, 3870809]}, "05503": {"cut": "05503", "region": "Valparaíso", "comuna": "Hijuelas", "elegibles": "6534", "red": "5938", "pozo": "402", "aljibe": "174", "directa": "17", "no_declarado": "3", "informado": "6531", "pct_red": "90.920227", "path": "M-7915965,3876789a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7913565, 3876789]}, "05504": {"cut": "05504", "region": "Valparaíso", "comuna": "La Cruz", "elegibles": "8443", "red": "7898", "pozo": "481", "aljibe": "47", "directa": "17", "no_declarado": "0", "informado": "8443", "pct_red": "93.544948", "path": "M-7934719,3871336a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7932319, 3871336]}, "05506": {"cut": "05506", "region": "Valparaíso", "comuna": "Nogales", "elegibles": "7343", "red": "6666", "pozo": "486", "aljibe": "142", "directa": "49", "no_declarado": "0", "informado": "7343", "pct_red": "90.780335", "path": "M-7924298,3854934a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7921898, 3854934]}, "05601": {"cut": "05601", "region": "Valparaíso", "comuna": "San Antonio", "elegibles": "33806", "red": "31533", "pozo": "542", "aljibe": "1636", "directa": "93", "no_declarado": "2", "informado": "33804", "pct_red": "93.281860", "path": "M-7962427,3984663a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7960027, 3984663]}, "05602": {"cut": "05602", "region": "Valparaíso", "comuna": "Algarrobo", "elegibles": "6307", "red": "4213", "pozo": "1413", "aljibe": "666", "directa": "13", "no_declarado": "2", "informado": "6305", "pct_red": "66.819984", "path": "M-7971873,3939757a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7969473, 3939757]}, "05603": {"cut": "05603", "region": "Valparaíso", "comuna": "Cartagena", "elegibles": "9014", "red": "7594", "pozo": "401", "aljibe": "997", "directa": "20", "no_declarado": "2", "informado": "9012", "pct_red": "84.265424", "path": "M-7957075,3965899a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7954675, 3965899]}, "05604": {"cut": "05604", "region": "Valparaíso", "comuna": "El Quisco", "elegibles": "7489", "red": "6494", "pozo": "538", "aljibe": "444", "directa": "11", "no_declarado": "2", "informado": "7487", "pct_red": "86.737011", "path": "M-7978117,3950264a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7975717, 3950264]}, "05605": {"cut": "05605", "region": "Valparaíso", "comuna": "El Tabo", "elegibles": "6622", "red": "4111", "pozo": "810", "aljibe": "1689", "directa": "12", "no_declarado": "0", "informado": "6622", "pct_red": "62.080942", "path": "M-7968852,3959709a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7966452, 3959709]}, "05606": {"cut": "05606", "region": "Valparaíso", "comuna": "Santo Domingo", "elegibles": "4588", "red": "2952", "pozo": "1383", "aljibe": "223", "directa": "29", "no_declarado": "1", "informado": "4587", "pct_red": "64.355788", "path": "M-7981318,4000520a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7978918, 4000520]}, "05701": {"cut": "05701", "region": "Valparaíso", "comuna": "San Felipe", "elegibles": "28723", "red": "27340", "pozo": "377", "aljibe": "955", "directa": "50", "no_declarado": "1", "informado": "28722", "pct_red": "95.188357", "path": "M-7886334,3860300a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7883934, 3860300]}, "05702": {"cut": "05702", "region": "Valparaíso", "comuna": "Catemu", "elegibles": "4860", "red": "4554", "pozo": "213", "aljibe": "78", "directa": "15", "no_declarado": "0", "informado": "4860", "pct_red": "93.703704", "path": "M-7900469,3856693a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7898069, 3856693]}, "05703": {"cut": "05703", "region": "Valparaíso", "comuna": "Llaillay", "elegibles": "8721", "red": "8259", "pozo": "226", "aljibe": "224", "directa": "12", "no_declarado": "0", "informado": "8721", "pct_red": "94.702442", "path": "M-7893237,3881257a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7890837, 3881257]}, "05704": {"cut": "05704", "region": "Valparaíso", "comuna": "Panquehue", "elegibles": "2401", "red": "2108", "pozo": "242", "aljibe": "36", "directa": "15", "no_declarado": "0", "informado": "2401", "pct_red": "87.796751", "path": "M-7885435,3866287a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7883035, 3866287]}, "05705": {"cut": "05705", "region": "Valparaíso", "comuna": "Putaendo", "elegibles": "5868", "red": "5444", "pozo": "126", "aljibe": "241", "directa": "57", "no_declarado": "0", "informado": "5868", "pct_red": "92.774369", "path": "M-7858334,3827244a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7855934, 3827244]}, "05706": {"cut": "05706", "region": "Valparaíso", "comuna": "Santa María", "elegibles": "5286", "red": "4788", "pozo": "383", "aljibe": "87", "directa": "27", "no_declarado": "1", "informado": "5285", "pct_red": "90.596026", "path": "M-7863474,3854442a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7861074, 3854442]}, "05801": {"cut": "05801", "region": "Valparaíso", "comuna": "Quilpué", "elegibles": "58341", "red": "56497", "pozo": "783", "aljibe": "949", "directa": "103", "no_declarado": "9", "informado": "58332", "pct_red": "96.854214", "path": "M-7947486,3911828a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7945086, 3911828]}, "05802": {"cut": "05802", "region": "Valparaíso", "comuna": "Limache", "elegibles": "19405", "red": "16301", "pozo": "1878", "aljibe": "1175", "directa": "41", "no_declarado": "10", "informado": "19395", "pct_red": "84.047435", "path": "M-7932429,3900740a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7930029, 3900740]}, "05803": {"cut": "05803", "region": "Valparaíso", "comuna": "Olmué", "elegibles": "7349", "red": "4887", "pozo": "985", "aljibe": "1182", "directa": "294", "no_declarado": "1", "informado": "7348", "pct_red": "66.507893", "path": "M-7916881,3901041a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7914481, 3901041]}, "05804": {"cut": "05804", "region": "Valparaíso", "comuna": "Villa Alemana", "elegibles": "49325", "red": "47630", "pozo": "411", "aljibe": "1257", "directa": "20", "no_declarado": "7", "informado": "49318", "pct_red": "96.577315", "path": "M-7944280,3903699a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7941880, 3903699]}, "06101": {"cut": "06101", "region": "Libertador General Bernardo O'Higgins", "comuna": "Rancagua", "elegibles": "90497", "red": "89012", "pozo": "973", "aljibe": "414", "directa": "84", "no_declarado": "14", "informado": "90483", "pct_red": "98.374280", "path": "M-7885869,4045440a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7883469, 4045440]}, "06102": {"cut": "06102", "region": "Libertador General Bernardo O'Higgins", "comuna": "Codegua", "elegibles": "4572", "red": "4163", "pozo": "301", "aljibe": "74", "directa": "34", "no_declarado": "0", "informado": "4572", "pct_red": "91.054243", "path": "M-7868957,4033737a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7866557, 4033737]}, "06103": {"cut": "06103", "region": "Libertador General Bernardo O'Higgins", "comuna": "Coinco", "elegibles": "2755", "red": "2405", "pozo": "253", "aljibe": "84", "directa": "13", "no_declarado": "0", "informado": "2755", "pct_red": "87.295826", "path": "M-7901537,4066040a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7899137, 4066040]}, "06104": {"cut": "06104", "region": "Libertador General Bernardo O'Higgins", "comuna": "Coltauco", "elegibles": "7406", "red": "6880", "pozo": "424", "aljibe": "68", "directa": "33", "no_declarado": "1", "informado": "7405", "pct_red": "92.910196", "path": "M-7917725,4067541a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7915325, 4067541]}, "06105": {"cut": "06105", "region": "Libertador General Bernardo O'Higgins", "comuna": "Doñihue", "elegibles": "7601", "red": "7137", "pozo": "278", "aljibe": "172", "directa": "14", "no_declarado": "0", "informado": "7601", "pct_red": "93.895540", "path": "M-7896022,4056106a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7893622, 4056106]}, "06106": {"cut": "06106", "region": "Libertador General Bernardo O'Higgins", "comuna": "Graneros", "elegibles": "11700", "red": "11117", "pozo": "535", "aljibe": "39", "directa": "9", "no_declarado": "0", "informado": "11700", "pct_red": "95.017094", "path": "M-7877206,4037734a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7874806, 4037734]}, "06107": {"cut": "06107", "region": "Libertador General Bernardo O'Higgins", "comuna": "Las Cabras", "elegibles": "9625", "red": "8677", "pozo": "866", "aljibe": "62", "directa": "18", "no_declarado": "2", "informado": "9623", "pct_red": "90.169386", "path": "M-7938644,4051556a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7936244, 4051556]}, "06108": {"cut": "06108", "region": "Libertador General Bernardo O'Higgins", "comuna": "Machalí", "elegibles": "20193", "red": "19528", "pozo": "404", "aljibe": "129", "directa": "128", "no_declarado": "4", "informado": "20189", "pct_red": "96.725940", "path": "M-7821129,4076748a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7818729, 4076748]}, "06109": {"cut": "06109", "region": "Libertador General Bernardo O'Higgins", "comuna": "Malloa", "elegibles": "4824", "red": "4568", "pozo": "219", "aljibe": "21", "directa": "16", "no_declarado": "0", "informado": "4824", "pct_red": "94.693201", "path": "M-7889294,4093484a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7886894, 4093484]}, "06110": {"cut": "06110", "region": "Libertador General Bernardo O'Higgins", "comuna": "Mostazal", "elegibles": "8756", "red": "7645", "pozo": "801", "aljibe": "230", "directa": "79", "no_declarado": "1", "informado": "8755", "pct_red": "87.321531", "path": "M-7861616,4021873a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7859216, 4021873]}, "06111": {"cut": "06111", "region": "Libertador General Bernardo O'Higgins", "comuna": "Olivar", "elegibles": "4634", "red": "4582", "pozo": "17", "aljibe": "24", "directa": "9", "no_declarado": "2", "informado": "4632", "pct_red": "98.920553", "path": "M-7885573,4057497a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7883173, 4057497]}, "06112": {"cut": "06112", "region": "Libertador General Bernardo O'Higgins", "comuna": "Peumo", "elegibles": "4767", "red": "4576", "pozo": "119", "aljibe": "68", "directa": "3", "no_declarado": "1", "informado": "4766", "pct_red": "96.013428", "path": "M-7932354,4073957a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7929954, 4073957]}, "06113": {"cut": "06113", "region": "Libertador General Bernardo O'Higgins", "comuna": "Pichidegua", "elegibles": "7063", "red": "6898", "pozo": "122", "aljibe": "30", "directa": "13", "no_declarado": "0", "informado": "7063", "pct_red": "97.663882", "path": "M-7944124,4077407a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7941724, 4077407]}, "06114": {"cut": "06114", "region": "Libertador General Bernardo O'Higgins", "comuna": "Quinta de Tilcoco", "elegibles": "4698", "red": "4600", "pozo": "83", "aljibe": "7", "directa": "8", "no_declarado": "0", "informado": "4698", "pct_red": "97.914006", "path": "M-7906133,4077072a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7903733, 4077072]}, "06115": {"cut": "06115", "region": "Libertador General Bernardo O'Higgins", "comuna": "Rengo", "elegibles": "21814", "red": "21279", "pozo": "362", "aljibe": "136", "directa": "34", "no_declarado": "3", "informado": "21811", "pct_red": "97.560864", "path": "M-7879113,4088836a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7876713, 4088836]}, "06116": {"cut": "06116", "region": "Libertador General Bernardo O'Higgins", "comuna": "Requínoa", "elegibles": "9631", "red": "9443", "pozo": "96", "aljibe": "68", "directa": "22", "no_declarado": "2", "informado": "9629", "pct_red": "98.068335", "path": "M-7863109,4076676a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7860709, 4076676]}, "06117": {"cut": "06117", "region": "Libertador General Bernardo O'Higgins", "comuna": "San Vicente", "elegibles": "17267", "red": "16622", "pozo": "537", "aljibe": "80", "directa": "24", "no_declarado": "4", "informado": "17263", "pct_red": "96.286856", "path": "M-7917496,4090158a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7915096, 4090158]}, "06201": {"cut": "06201", "region": "Libertador General Bernardo O'Higgins", "comuna": "Pichilemu", "elegibles": "7642", "red": "6556", "pozo": "497", "aljibe": "513", "directa": "73", "no_declarado": "3", "informado": "7639", "pct_red": "85.822752", "path": "M-8006283,4078962a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8003883, 4078962]}, "06202": {"cut": "06202", "region": "Libertador General Bernardo O'Higgins", "comuna": "La Estrella", "elegibles": "1784", "red": "1110", "pozo": "517", "aljibe": "140", "directa": "17", "no_declarado": "0", "informado": "1784", "pct_red": "62.219731", "path": "M-7971623,4055908a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7969223, 4055908]}, "06203": {"cut": "06203", "region": "Libertador General Bernardo O'Higgins", "comuna": "Litueche", "elegibles": "3349", "red": "2034", "pozo": "1146", "aljibe": "152", "directa": "17", "no_declarado": "0", "informado": "3349", "pct_red": "60.734548", "path": "M-7984408,4043381a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7982008, 4043381]}, "06204": {"cut": "06204", "region": "Libertador General Bernardo O'Higgins", "comuna": "Marchihue", "elegibles": "3249", "red": "2546", "pozo": "570", "aljibe": "122", "directa": "11", "no_declarado": "0", "informado": "3249", "pct_red": "78.362573", "path": "M-7977617,4078194a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7975217, 4078194]}, "06205": {"cut": "06205", "region": "Libertador General Bernardo O'Higgins", "comuna": "Navidad", "elegibles": "3628", "red": "2734", "pozo": "396", "aljibe": "357", "directa": "140", "no_declarado": "1", "informado": "3627", "pct_red": "75.379101", "path": "M-7996515,4030487a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7994115, 4030487]}, "06206": {"cut": "06206", "region": "Libertador General Bernardo O'Higgins", "comuna": "Paredones", "elegibles": "2829", "red": "2134", "pozo": "458", "aljibe": "209", "directa": "27", "no_declarado": "1", "informado": "2828", "pct_red": "75.459689", "path": "M-8010614,4119885a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8008214, 4119885]}, "06301": {"cut": "06301", "region": "Libertador General Bernardo O'Higgins", "comuna": "San Fernando", "elegibles": "26879", "red": "26105", "pozo": "447", "aljibe": "257", "directa": "67", "no_declarado": "3", "informado": "26876", "pct_red": "97.131270", "path": "M-7859943,4128673a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7857543, 4128673]}, "06302": {"cut": "06302", "region": "Libertador General Bernardo O'Higgins", "comuna": "Chépica", "elegibles": "5393", "red": "5101", "pozo": "160", "aljibe": "112", "directa": "20", "no_declarado": "0", "informado": "5393", "pct_red": "94.585574", "path": "M-7951398,4136062a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7948998, 4136062]}, "06303": {"cut": "06303", "region": "Libertador General Bernardo O'Higgins", "comuna": "Chimbarongo", "elegibles": "13000", "red": "12376", "pozo": "430", "aljibe": "157", "directa": "37", "no_declarado": "0", "informado": "13000", "pct_red": "95.200000", "path": "M-7907288,4128050a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7904888, 4128050]}, "06304": {"cut": "06304", "region": "Libertador General Bernardo O'Higgins", "comuna": "Lolol", "elegibles": "2838", "red": "2377", "pozo": "237", "aljibe": "187", "directa": "37", "no_declarado": "0", "informado": "2838", "pct_red": "83.756166", "path": "M-7977890,4134200a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7975490, 4134200]}, "06305": {"cut": "06305", "region": "Libertador General Bernardo O'Higgins", "comuna": "Nancagua", "elegibles": "6274", "red": "6081", "pozo": "146", "aljibe": "45", "directa": "2", "no_declarado": "0", "informado": "6274", "pct_red": "96.923813", "path": "M-7929129,4119777a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7926729, 4119777]}, "06306": {"cut": "06306", "region": "Libertador General Bernardo O'Higgins", "comuna": "Palmilla", "elegibles": "4341", "red": "4201", "pozo": "124", "aljibe": "11", "directa": "5", "no_declarado": "0", "informado": "4341", "pct_red": "96.774937", "path": "M-7946805,4099610a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7944405, 4099610]}, "06307": {"cut": "06307", "region": "Libertador General Bernardo O'Higgins", "comuna": "Peralillo", "elegibles": "4408", "red": "3847", "pozo": "515", "aljibe": "39", "directa": "7", "no_declarado": "0", "informado": "4408", "pct_red": "87.273140", "path": "M-7959772,4090767a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7957372, 4090767]}, "06308": {"cut": "06308", "region": "Libertador General Bernardo O'Higgins", "comuna": "Placilla", "elegibles": "3231", "red": "3002", "pozo": "117", "aljibe": "101", "directa": "10", "no_declarado": "1", "informado": "3230", "pct_red": "92.941176", "path": "M-7915320,4111460a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7912920, 4111460]}, "06309": {"cut": "06309", "region": "Libertador General Bernardo O'Higgins", "comuna": "Pumanque", "elegibles": "1752", "red": "1252", "pozo": "398", "aljibe": "81", "directa": "21", "no_declarado": "0", "informado": "1752", "pct_red": "71.461187", "path": "M-7981912,4108472a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7979512, 4108472]}, "06310": {"cut": "06310", "region": "Libertador General Bernardo O'Higgins", "comuna": "Santa Cruz", "elegibles": "14412", "red": "13861", "pozo": "387", "aljibe": "83", "directa": "81", "no_declarado": "0", "informado": "14412", "pct_red": "96.176797", "path": "M-7950797,4115463a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7948397, 4115463]}, "07101": {"cut": "07101", "region": "Maule", "comuna": "Talca", "elegibles": "82742", "red": "80526", "pozo": "2014", "aljibe": "166", "directa": "31", "no_declarado": "5", "informado": "82737", "pct_red": "97.327677", "path": "M-7972945,4221324a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7970545, 4221324]}, "07102": {"cut": "07102", "region": "Maule", "comuna": "Constitución", "elegibles": "17374", "red": "14854", "pozo": "1105", "aljibe": "566", "directa": "847", "no_declarado": "2", "informado": "17372", "pct_red": "85.505411", "path": "M-8043201,4212116a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8040801, 4212116]}, "07103": {"cut": "07103", "region": "Maule", "comuna": "Curepto", "elegibles": "3749", "red": "2717", "pozo": "472", "aljibe": "84", "directa": "476", "no_declarado": "0", "informado": "3749", "pct_red": "72.472659", "path": "M-8012559,4185029a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8010159, 4185029]}, "07104": {"cut": "07104", "region": "Maule", "comuna": "Empedrado", "elegibles": "1458", "red": "932", "pozo": "298", "aljibe": "71", "directa": "157", "no_declarado": "0", "informado": "1458", "pct_red": "63.923182", "path": "M-8051414,4246575a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8049014, 4246575]}, "07105": {"cut": "07105", "region": "Maule", "comuna": "Maule", "elegibles": "20162", "red": "18737", "pozo": "1280", "aljibe": "102", "directa": "40", "no_declarado": "3", "informado": "20159", "pct_red": "92.946079", "path": "M-7983501,4234648a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7981101, 4234648]}, "07106": {"cut": "07106", "region": "Maule", "comuna": "Pelarco", "elegibles": "3191", "red": "2603", "pozo": "392", "aljibe": "180", "directa": "16", "no_declarado": "0", "informado": "3191", "pct_red": "81.573175", "path": "M-7950666,4216716a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7948266, 4216716]}, "07107": {"cut": "07107", "region": "Maule", "comuna": "Pencahue", "elegibles": "3387", "red": "2349", "pozo": "547", "aljibe": "267", "directa": "224", "no_declarado": "0", "informado": "3387", "pct_red": "69.353410", "path": "M-7997208,4205926a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7994808, 4205926]}, "07108": {"cut": "07108", "region": "Maule", "comuna": "Río Claro", "elegibles": "5054", "red": "4378", "pozo": "556", "aljibe": "53", "directa": "67", "no_declarado": "0", "informado": "5054", "pct_red": "86.624456", "path": "M-7934803,4204321a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7932403, 4204321]}, "07109": {"cut": "07109", "region": "Maule", "comuna": "San Clemente", "elegibles": "16376", "red": "14837", "pozo": "782", "aljibe": "313", "directa": "444", "no_declarado": "0", "informado": "16376", "pct_red": "90.602101", "path": "M-7873302,4269761a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7870902, 4269761]}, "07110": {"cut": "07110", "region": "Maule", "comuna": "San Rafael", "elegibles": "3884", "red": "2927", "pozo": "740", "aljibe": "204", "directa": "12", "no_declarado": "1", "informado": "3883", "pct_red": "75.379861", "path": "M-7959491,4203390a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7957091, 4203390]}, "07201": {"cut": "07201", "region": "Maule", "comuna": "Cauquenes", "elegibles": "16032", "red": "13302", "pozo": "2050", "aljibe": "419", "directa": "258", "no_declarado": "3", "informado": "16029", "pct_red": "82.987086", "path": "M-8055974,4296956a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8053574, 4296956]}, "07202": {"cut": "07202", "region": "Maule", "comuna": "Chanco", "elegibles": "3434", "red": "1782", "pozo": "1048", "aljibe": "315", "directa": "289", "no_declarado": "0", "informado": "3434", "pct_red": "51.892836", "path": "M-8068385,4261670a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8065985, 4261670]}, "07203": {"cut": "07203", "region": "Maule", "comuna": "Pelluhue", "elegibles": "3450", "red": "2087", "pozo": "427", "aljibe": "280", "directa": "655", "no_declarado": "1", "informado": "3449", "pct_red": "60.510293", "path": "M-8080015,4287048a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8077615, 4287048]}, "07301": {"cut": "07301", "region": "Maule", "comuna": "Curicó", "elegibles": "55895", "red": "53576", "pozo": "1981", "aljibe": "188", "directa": "140", "no_declarado": "10", "informado": "55885", "pct_red": "95.868301", "path": "M-7895811,4194254a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7893411, 4194254]}, "07302": {"cut": "07302", "region": "Maule", "comuna": "Hualañé", "elegibles": "4002", "red": "3428", "pozo": "304", "aljibe": "231", "directa": "38", "no_declarado": "1", "informado": "4001", "pct_red": "85.678580", "path": "M-7980375,4158252a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7977975, 4158252]}, "07303": {"cut": "07303", "region": "Maule", "comuna": "Licantén", "elegibles": "2615", "red": "2049", "pozo": "178", "aljibe": "222", "directa": "166", "no_declarado": "0", "informado": "2615", "pct_red": "78.355641", "path": "M-8010548,4159591a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8008148, 4159591]}, "07304": {"cut": "07304", "region": "Maule", "comuna": "Molina", "elegibles": "16943", "red": "15851", "pozo": "934", "aljibe": "47", "directa": "109", "no_declarado": "2", "informado": "16941", "pct_red": "93.565905", "path": "M-7882894,4208489a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7880494, 4208489]}, "07305": {"cut": "07305", "region": "Maule", "comuna": "Rauco", "elegibles": "3999", "red": "3435", "pozo": "400", "aljibe": "116", "directa": "48", "no_declarado": "0", "informado": "3999", "pct_red": "85.896474", "path": "M-7951442,4156253a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7949042, 4156253]}, "07306": {"cut": "07306", "region": "Maule", "comuna": "Romeral", "elegibles": "5997", "red": "5481", "pozo": "345", "aljibe": "131", "directa": "40", "no_declarado": "0", "informado": "5997", "pct_red": "91.395698", "path": "M-7870629,4174904a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7868229, 4174904]}, "07307": {"cut": "07307", "region": "Maule", "comuna": "Sagrada Familia", "elegibles": "6653", "red": "6088", "pozo": "511", "aljibe": "38", "directa": "16", "no_declarado": "0", "informado": "6653", "pct_red": "91.507591", "path": "M-7967439,4179996a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7965039, 4179996]}, "07308": {"cut": "07308", "region": "Maule", "comuna": "Teno", "elegibles": "10548", "red": "9247", "pozo": "986", "aljibe": "255", "directa": "59", "no_declarado": "1", "informado": "10547", "pct_red": "87.674220", "path": "M-7902180,4149799a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7899780, 4149799]}, "07309": {"cut": "07309", "region": "Maule", "comuna": "Vichuquén", "elegibles": "1875", "red": "1068", "pozo": "462", "aljibe": "191", "directa": "154", "no_declarado": "0", "informado": "1875", "pct_red": "56.960000", "path": "M-8018624,4141398a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8016224, 4141398]}, "07401": {"cut": "07401", "region": "Maule", "comuna": "Linares", "elegibles": "34636", "red": "31975", "pozo": "1942", "aljibe": "254", "directa": "457", "no_declarado": "8", "informado": "34628", "pct_red": "92.338570", "path": "M-7938807,4295418a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7936407, 4295418]}, "07402": {"cut": "07402", "region": "Maule", "comuna": "Colbún", "elegibles": "8137", "red": "7556", "pozo": "296", "aljibe": "86", "directa": "197", "no_declarado": "2", "informado": "8135", "pct_red": "92.882606", "path": "M-7885843,4308666a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7883443, 4308666]}, "07403": {"cut": "07403", "region": "Maule", "comuna": "Longaví", "elegibles": "11818", "red": "10283", "pozo": "1225", "aljibe": "180", "directa": "130", "no_declarado": "0", "informado": "11818", "pct_red": "87.011339", "path": "M-7966137,4312664a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7963737, 4312664]}, "07404": {"cut": "07404", "region": "Maule", "comuna": "Parral", "elegibles": "16856", "red": "14674", "pozo": "1917", "aljibe": "167", "directa": "98", "no_declarado": "0", "informado": "16856", "pct_red": "87.055055", "path": "M-7990788,4332464a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7988388, 4332464]}, "07405": {"cut": "07405", "region": "Maule", "comuna": "Retiro", "elegibles": "8153", "red": "6417", "pozo": "1676", "aljibe": "51", "directa": "7", "no_declarado": "2", "informado": "8151", "pct_red": "78.726537", "path": "M-7994610,4303078a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7992210, 4303078]}, "07406": {"cut": "07406", "region": "Maule", "comuna": "San Javier", "elegibles": "17851", "red": "15253", "pozo": "2050", "aljibe": "348", "directa": "194", "no_declarado": "6", "informado": "17845", "pct_red": "85.474923", "path": "M-8011881,4251273a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8009481, 4251273]}, "07407": {"cut": "07407", "region": "Maule", "comuna": "Villa Alegre", "elegibles": "6611", "red": "5732", "pozo": "748", "aljibe": "113", "directa": "17", "no_declarado": "1", "informado": "6610", "pct_red": "86.717095", "path": "M-7983775,4259256a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7981375, 4259256]}, "07408": {"cut": "07408", "region": "Maule", "comuna": "Yerbas Buenas", "elegibles": "6998", "red": "6431", "pozo": "452", "aljibe": "93", "directa": "21", "no_declarado": "1", "informado": "6997", "pct_red": "91.910819", "path": "M-7964665,4257626a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7962265, 4257626]}, "08101": {"cut": "08101", "region": "Biobío", "comuna": "Concepción", "elegibles": "87967", "red": "86294", "pozo": "726", "aljibe": "251", "directa": "692", "no_declarado": "4", "informado": "87963", "pct_red": "98.102611", "path": "M-8124272,4417700a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8121872, 4417700]}, "08102": {"cut": "08102", "region": "Biobío", "comuna": "Coronel", "elegibles": "41296", "red": "39943", "pozo": "890", "aljibe": "72", "directa": "389", "no_declarado": "2", "informado": "41294", "pct_red": "96.728338", "path": "M-8137747,4439593a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8135347, 4439593]}, "08103": {"cut": "08103", "region": "Biobío", "comuna": "Chiguayante", "elegibles": "28849", "red": "28717", "pozo": "60", "aljibe": "6", "directa": "64", "no_declarado": "2", "informado": "28847", "pct_red": "99.549347", "path": "M-8128215,4426502a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8125815, 4426502]}, "08104": {"cut": "08104", "region": "Biobío", "comuna": "Florida", "elegibles": "4920", "red": "1922", "pozo": "2788", "aljibe": "105", "directa": "105", "no_declarado": "0", "informado": "4920", "pct_red": "39.065041", "path": "M-8097785,4411931a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8095385, 4411931]}, "08105": {"cut": "08105", "region": "Biobío", "comuna": "Hualqui", "elegibles": "8712", "red": "7376", "pozo": "805", "aljibe": "203", "directa": "328", "no_declarado": "0", "informado": "8712", "pct_red": "84.664830", "path": "M-8112702,4446440a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8110302, 4446440]}, "08106": {"cut": "08106", "region": "Biobío", "comuna": "Lota", "elegibles": "13579", "red": "13082", "pozo": "250", "aljibe": "36", "directa": "210", "no_declarado": "1", "informado": "13578", "pct_red": "96.347032", "path": "M-8141021,4456753a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8138621, 4456753]}, "08107": {"cut": "08107", "region": "Biobío", "comuna": "Penco", "elegibles": "16513", "red": "16065", "pozo": "193", "aljibe": "55", "directa": "200", "no_declarado": "0", "informado": "16513", "pct_red": "97.286986", "path": "M-8122884,4403220a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8120484, 4403220]}, "08108": {"cut": "08108", "region": "Biobío", "comuna": "San Pedro de La paz", "elegibles": "51652", "red": "50984", "pozo": "514", "aljibe": "15", "directa": "138", "no_declarado": "1", "informado": "51651", "pct_red": "98.708641", "path": "M-8140162,4422917a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8137762, 4422917]}, "08109": {"cut": "08109", "region": "Biobío", "comuna": "Santa Juana", "elegibles": "5547", "red": "3665", "pozo": "612", "aljibe": "265", "directa": "1005", "no_declarado": "0", "informado": "5547", "pct_red": "66.071750", "path": "M-8118496,4475141a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8116096, 4475141]}, "08110": {"cut": "08110", "region": "Biobío", "comuna": "Talcahuano", "elegibles": "49475", "red": "49194", "pozo": "120", "aljibe": "51", "directa": "106", "no_declarado": "4", "informado": "49471", "pct_red": "99.440076", "path": "M-8143357,4397599a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8140957, 4397599]}, "08111": {"cut": "08111", "region": "Biobío", "comuna": "Tomé", "elegibles": "20311", "red": "18164", "pozo": "959", "aljibe": "497", "directa": "691", "no_declarado": "0", "informado": "20311", "pct_red": "89.429373", "path": "M-8116319,4383521a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8113919, 4383521]}, "08112": {"cut": "08112", "region": "Biobío", "comuna": "Hualpén", "elegibles": "29763", "red": "29656", "pozo": "53", "aljibe": "38", "directa": "15", "no_declarado": "1", "informado": "29762", "pct_red": "99.643841", "path": "M-8143920,4408955a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8141520, 4408955]}, "08201": {"cut": "08201", "region": "Biobío", "comuna": "Lebu", "elegibles": "8678", "red": "7545", "pozo": "289", "aljibe": "634", "directa": "210", "no_declarado": "0", "informado": "8678", "pct_red": "86.943996", "path": "M-8195211,4526203a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8192811, 4526203]}, "08202": {"cut": "08202", "region": "Biobío", "comuna": "Arauco", "elegibles": "12983", "red": "10329", "pozo": "590", "aljibe": "1058", "directa": "1005", "no_declarado": "1", "informado": "12982", "pct_red": "79.564012", "path": "M-8171404,4481321a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8169004, 4481321]}, "08203": {"cut": "08203", "region": "Biobío", "comuna": "Cañete", "elegibles": "12430", "red": "8402", "pozo": "1947", "aljibe": "465", "directa": "1613", "no_declarado": "3", "informado": "12427", "pct_red": "67.610847", "path": "M-8175419,4564743a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8173019, 4564743]}, "08204": {"cut": "08204", "region": "Biobío", "comuna": "Contulmo", "elegibles": "2271", "red": "1457", "pozo": "82", "aljibe": "3", "directa": "729", "no_declarado": "0", "informado": "2271", "pct_red": "64.156759", "path": "M-8152799,4589037a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8150399, 4589037]}, "08205": {"cut": "08205", "region": "Biobío", "comuna": "Curanilahue", "elegibles": "10989", "red": "10119", "pozo": "209", "aljibe": "252", "directa": "408", "no_declarado": "1", "informado": "10988", "pct_red": "92.091372", "path": "M-8153852,4510734a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8151452, 4510734]}, "08206": {"cut": "08206", "region": "Biobío", "comuna": "Los Álamos", "elegibles": "7926", "red": "6836", "pozo": "245", "aljibe": "579", "directa": "265", "no_declarado": "1", "informado": "7925", "pct_red": "86.258675", "path": "M-8153926,4537794a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8151526, 4537794]}, "08207": {"cut": "08207", "region": "Biobío", "comuna": "Tirúa", "elegibles": "3579", "red": "1700", "pozo": "524", "aljibe": "185", "directa": "1168", "no_declarado": "2", "informado": "3577", "pct_red": "47.525860", "path": "M-8172429,4622074a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8170029, 4622074]}, "08301": {"cut": "08301", "region": "Biobío", "comuna": "Los Ángeles", "elegibles": "77467", "red": "62637", "pozo": "14378", "aljibe": "340", "directa": "107", "no_declarado": "5", "informado": "77462", "pct_red": "80.861584", "path": "M-8058920,4497783a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8056520, 4497783]}, "08302": {"cut": "08302", "region": "Biobío", "comuna": "Antuco", "elegibles": "1701", "red": "1401", "pozo": "19", "aljibe": "8", "directa": "273", "no_declarado": "0", "informado": "1701", "pct_red": "82.363316", "path": "M-7964975,4485683a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7962575, 4485683]}, "08303": {"cut": "08303", "region": "Biobío", "comuna": "Cabrero", "elegibles": "11261", "red": "8871", "pozo": "2262", "aljibe": "118", "directa": "10", "no_declarado": "0", "informado": "11261", "pct_red": "78.776308", "path": "M-8057338,4447645a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8054938, 4447645]}, "08304": {"cut": "08304", "region": "Biobío", "comuna": "Laja", "elegibles": "8459", "red": "6487", "pozo": "1363", "aljibe": "575", "directa": "34", "no_declarado": "0", "informado": "8459", "pct_red": "76.687552", "path": "M-8081782,4483480a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8079382, 4483480]}, "08305": {"cut": "08305", "region": "Biobío", "comuna": "Mulchén", "elegibles": "9970", "red": "8045", "pozo": "1395", "aljibe": "333", "directa": "196", "no_declarado": "1", "informado": "9969", "pct_red": "80.700171", "path": "M-8028750,4560136a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8026350, 4560136]}, "08306": {"cut": "08306", "region": "Biobío", "comuna": "Nacimiento", "elegibles": "9107", "red": "7745", "pozo": "518", "aljibe": "170", "directa": "672", "no_declarado": "2", "informado": "9105", "pct_red": "85.063152", "path": "M-8110093,4503280a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8107693, 4503280]}, "08307": {"cut": "08307", "region": "Biobío", "comuna": "Negrete", "elegibles": "3721", "red": "2773", "pozo": "857", "aljibe": "86", "directa": "5", "no_declarado": "0", "informado": "3721", "pct_red": "74.522978", "path": "M-8079641,4521993a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8077241, 4521993]}, "08308": {"cut": "08308", "region": "Biobío", "comuna": "Quilaco", "elegibles": "1707", "red": "1225", "pozo": "198", "aljibe": "64", "directa": "218", "no_declarado": "2", "informado": "1705", "pct_red": "71.847507", "path": "M-7972652,4576497a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7970252, 4576497]}, "08309": {"cut": "08309", "region": "Biobío", "comuna": "Quilleco", "elegibles": "3537", "red": "2677", "pozo": "502", "aljibe": "169", "directa": "189", "no_declarado": "0", "informado": "3537", "pct_red": "75.685609", "path": "M-8002623,4494648a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8000223, 4494648]}, "08310": {"cut": "08310", "region": "Biobío", "comuna": "San Rosendo", "elegibles": "1307", "red": "1005", "pozo": "218", "aljibe": "54", "directa": "30", "no_declarado": "0", "informado": "1307", "pct_red": "76.893650", "path": "M-8095342,4469942a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8092942, 4469942]}, "08311": {"cut": "08311", "region": "Biobío", "comuna": "Santa Bárbara", "elegibles": "5143", "red": "4126", "pozo": "515", "aljibe": "131", "directa": "370", "no_declarado": "1", "informado": "5142", "pct_red": "80.241151", "path": "M-7996520,4528184a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7994120, 4528184]}, "08312": {"cut": "08312", "region": "Biobío", "comuna": "Tucapel", "elegibles": "6142", "red": "5352", "pozo": "549", "aljibe": "136", "directa": "105", "no_declarado": "0", "informado": "6142", "pct_red": "87.137740", "path": "M-7992224,4468004a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7989824, 4468004]}, "08313": {"cut": "08313", "region": "Biobío", "comuna": "Yumbel", "elegibles": "8827", "red": "6014", "pozo": "2266", "aljibe": "437", "directa": "109", "no_declarado": "1", "informado": "8826", "pct_red": "68.139588", "path": "M-8089149,4450642a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8086749, 4450642]}, "08314": {"cut": "08314", "region": "Biobío", "comuna": "Alto Biobío", "elegibles": "2006", "red": "779", "pozo": "11", "aljibe": "41", "directa": "1175", "no_declarado": "0", "informado": "2006", "pct_red": "38.833500", "path": "M-7952402,4556339a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7950002, 4556339]}, "09101": {"cut": "09101", "region": "La Araucanía", "comuna": "Temuco", "elegibles": "108912", "red": "104312", "pozo": "1729", "aljibe": "2674", "directa": "182", "no_declarado": "15", "informado": "108897", "pct_red": "95.789599", "path": "M-8087676,4674149a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8085276, 4674149]}, "09102": {"cut": "09102", "region": "La Araucanía", "comuna": "Carahue", "elegibles": "9030", "red": "6739", "pozo": "555", "aljibe": "497", "directa": "1239", "no_declarado": "0", "informado": "9030", "pct_red": "74.629014", "path": "M-8161090,4671727a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8158690, 4671727]}, "09103": {"cut": "09103", "region": "La Araucanía", "comuna": "Cunco", "elegibles": "7281", "red": "5445", "pozo": "715", "aljibe": "261", "directa": "859", "no_declarado": "1", "informado": "7280", "pct_red": "74.793956", "path": "M-8020689,4716233a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8018289, 4716233]}, "09104": {"cut": "09104", "region": "La Araucanía", "comuna": "Curarrehue", "elegibles": "2888", "red": "960", "pozo": "48", "aljibe": "22", "directa": "1858", "no_declarado": "0", "informado": "2888", "pct_red": "33.240997", "path": "M-7962970,4765648a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7960570, 4765648]}, "09105": {"cut": "09105", "region": "La Araucanía", "comuna": "Freire", "elegibles": "9637", "red": "5310", "pozo": "3182", "aljibe": "827", "directa": "316", "no_declarado": "2", "informado": "9635", "pct_red": "55.111572", "path": "M-8071635,4717781a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8069235, 4717781]}, "09106": {"cut": "09106", "region": "La Araucanía", "comuna": "Galvarino", "elegibles": "4478", "red": "1823", "pozo": "777", "aljibe": "1332", "directa": "545", "no_declarado": "1", "informado": "4477", "pct_red": "40.719232", "path": "M-8106369,4643634a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8103969, 4643634]}, "09107": {"cut": "09107", "region": "La Araucanía", "comuna": "Gorbea", "elegibles": "5528", "red": "4155", "pozo": "653", "aljibe": "172", "directa": "548", "no_declarado": "0", "informado": "5528", "pct_red": "75.162808", "path": "M-8095047,4743858a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8092647, 4743858]}, "09108": {"cut": "09108", "region": "La Araucanía", "comuna": "Lautaro", "elegibles": "14705", "red": "12165", "pozo": "1779", "aljibe": "602", "directa": "157", "no_declarado": "2", "informado": "14703", "pct_red": "82.738217", "path": "M-8046855,4657098a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8044455, 4657098]}, "09109": {"cut": "09109", "region": "La Araucanía", "comuna": "Loncoche", "elegibles": "9512", "red": "7213", "pozo": "1026", "aljibe": "265", "directa": "1007", "no_declarado": "1", "informado": "9511", "pct_red": "75.838503", "path": "M-8088735,4773674a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8086335, 4773674]}, "09110": {"cut": "09110", "region": "La Araucanía", "comuna": "Melipeuco", "elegibles": "2609", "red": "1702", "pozo": "43", "aljibe": "34", "directa": "830", "no_declarado": "0", "informado": "2609", "pct_red": "65.235722", "path": "M-7973318,4693769a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7970918, 4693769]}, "09111": {"cut": "09111", "region": "La Araucanía", "comuna": "Nueva Imperial", "elegibles": "12012", "red": "9978", "pozo": "1018", "aljibe": "857", "directa": "157", "no_declarado": "2", "informado": "12010", "pct_red": "83.080766", "path": "M-8124097,4679639a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8121697, 4679639]}, "09112": {"cut": "09112", "region": "La Araucanía", "comuna": "Padre Las Casas", "elegibles": "27469", "red": "21691", "pozo": "3558", "aljibe": "2060", "directa": "157", "no_declarado": "3", "informado": "27466", "pct_red": "78.974004", "path": "M-8087060,4692077a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8084660, 4692077]}, "09113": {"cut": "09113", "region": "La Araucanía", "comuna": "Perquenco", "elegibles": "2734", "red": "2061", "pozo": "516", "aljibe": "123", "directa": "34", "no_declarado": "0", "informado": "2734", "pct_red": "75.384053", "path": "M-8066875,4641025a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8064475, 4641025]}, "09114": {"cut": "09114", "region": "La Araucanía", "comuna": "Pitrufquén", "elegibles": "10139", "red": "8581", "pozo": "1160", "aljibe": "186", "directa": "211", "no_declarado": "1", "informado": "10138", "pct_red": "84.641941", "path": "M-8117787,4736807a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8115387, 4736807]}, "09115": {"cut": "09115", "region": "La Araucanía", "comuna": "Pucón", "elegibles": "12372", "red": "8287", "pozo": "1471", "aljibe": "258", "directa": "2355", "no_declarado": "1", "informado": "12371", "pct_red": "66.987309", "path": "M-8000382,4764761a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7997982, 4764761]}, "09116": {"cut": "09116", "region": "La Araucanía", "comuna": "Saavedra", "elegibles": "4889", "red": "2716", "pozo": "553", "aljibe": "1302", "directa": "318", "no_declarado": "0", "informado": "4889", "pct_red": "55.553283", "path": "M-8160592,4697225a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8158192, 4697225]}, "09117": {"cut": "09117", "region": "La Araucanía", "comuna": "Teodoro Schmidt", "elegibles": "6019", "red": "3937", "pozo": "1522", "aljibe": "235", "directa": "323", "no_declarado": "2", "informado": "6017", "pct_red": "65.431278", "path": "M-8152409,4731686a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8150009, 4731686]}, "09118": {"cut": "09118", "region": "La Araucanía", "comuna": "Toltén", "elegibles": "3827", "red": "2339", "pozo": "485", "aljibe": "41", "directa": "962", "no_declarado": "0", "informado": "3827", "pct_red": "61.118369", "path": "M-8134528,4752071a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8132128, 4752071]}, "09119": {"cut": "09119", "region": "La Araucanía", "comuna": "Vilcún", "elegibles": "11166", "red": "8301", "pozo": "1942", "aljibe": "639", "directa": "283", "no_declarado": "1", "informado": "11165", "pct_red": "74.348410", "path": "M-8027664,4679624a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8025264, 4679624]}, "09120": {"cut": "09120", "region": "La Araucanía", "comuna": "Villarrica", "elegibles": "24839", "red": "16350", "pozo": "4748", "aljibe": "696", "directa": "3044", "no_declarado": "1", "informado": "24838", "pct_red": "65.826556", "path": "M-8041124,4764547a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8038724, 4764547]}, "09121": {"cut": "09121", "region": "La Araucanía", "comuna": "Cholchol", "elegibles": "4519", "red": "3522", "pozo": "242", "aljibe": "478", "directa": "277", "no_declarado": "0", "informado": "4519", "pct_red": "77.937597", "path": "M-8118859,4659736a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8116459, 4659736]}, "09201": {"cut": "09201", "region": "La Araucanía", "comuna": "Angol", "elegibles": "18950", "red": "17575", "pozo": "703", "aljibe": "160", "directa": "507", "no_declarado": "5", "informado": "18945", "pct_red": "92.768541", "path": "M-8105782,4551782a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8103382, 4551782]}, "09202": {"cut": "09202", "region": "La Araucanía", "comuna": "Collipulli", "elegibles": "8654", "red": "7281", "pozo": "639", "aljibe": "222", "directa": "510", "no_declarado": "2", "informado": "8652", "pct_red": "84.153953", "path": "M-8046868,4578014a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8044468, 4578014]}, "09203": {"cut": "09203", "region": "La Araucanía", "comuna": "Curacautín", "elegibles": "7073", "red": "5482", "pozo": "823", "aljibe": "206", "directa": "562", "no_declarado": "0", "informado": "7073", "pct_red": "77.506009", "path": "M-7993128,4639957a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7990728, 4639957]}, "09204": {"cut": "09204", "region": "La Araucanía", "comuna": "Ercilla", "elegibles": "2764", "red": "1715", "pozo": "464", "aljibe": "245", "directa": "340", "no_declarado": "0", "informado": "2764", "pct_red": "62.047757", "path": "M-8066736,4587337a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8064336, 4587337]}, "09205": {"cut": "09205", "region": "La Araucanía", "comuna": "Lonquimay", "elegibles": "3739", "red": "1883", "pozo": "172", "aljibe": "119", "directa": "1565", "no_declarado": "0", "informado": "3739", "pct_red": "50.361059", "path": "M-7926718,4650383a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7924318, 4650383]}, "09206": {"cut": "09206", "region": "La Araucanía", "comuna": "Los Sauces", "elegibles": "2690", "red": "1690", "pozo": "268", "aljibe": "360", "directa": "372", "no_declarado": "0", "informado": "2690", "pct_red": "62.825279", "path": "M-8104850,4577512a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8102450, 4577512]}, "09207": {"cut": "09207", "region": "La Araucanía", "comuna": "Lumaco", "elegibles": "3387", "red": "1737", "pozo": "193", "aljibe": "418", "directa": "1038", "no_declarado": "1", "informado": "3386", "pct_red": "51.299468", "path": "M-8134007,4618280a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8131607, 4618280]}, "09208": {"cut": "09208", "region": "La Araucanía", "comuna": "Purén", "elegibles": "4482", "red": "3385", "pozo": "85", "aljibe": "505", "directa": "507", "no_declarado": "0", "informado": "4482", "pct_red": "75.524320", "path": "M-8136256,4578792a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8133856, 4578792]}, "09209": {"cut": "09209", "region": "La Araucanía", "comuna": "Renaico", "elegibles": "3776", "red": "3091", "pozo": "540", "aljibe": "39", "directa": "104", "no_declarado": "2", "informado": "3774", "pct_red": "81.902491", "path": "M-8081339,4540640a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8078939, 4540640]}, "09210": {"cut": "09210", "region": "La Araucanía", "comuna": "Traiguén", "elegibles": "6958", "red": "5456", "pozo": "713", "aljibe": "492", "directa": "296", "no_declarado": "1", "informado": "6957", "pct_red": "78.424608", "path": "M-8092502,4614531a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8090102, 4614531]}, "09211": {"cut": "09211", "region": "La Araucanía", "comuna": "Victoria", "elegibles": "12362", "red": "9552", "pozo": "2091", "aljibe": "490", "directa": "227", "no_declarado": "2", "informado": "12360", "pct_red": "77.281553", "path": "M-8043524,4623046a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8041124, 4623046]}, "10101": {"cut": "10101", "region": "Los Lagos", "comuna": "Puerto Montt", "elegibles": "98794", "red": "91251", "pozo": "3739", "aljibe": "732", "directa": "3052", "no_declarado": "20", "informado": "98774", "pct_red": "92.383623", "path": "M-8082221,5088716a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8079821, 5088716]}, "10102": {"cut": "10102", "region": "Los Lagos", "comuna": "Calbuco", "elegibles": "13345", "red": "10574", "pozo": "1657", "aljibe": "179", "directa": "935", "no_declarado": "0", "informado": "13345", "pct_red": "79.235669", "path": "M-8150367,5115245a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8147967, 5115245]}, "10103": {"cut": "10103", "region": "Los Lagos", "comuna": "Cochamó", "elegibles": "1881", "red": "695", "pozo": "24", "aljibe": "2", "directa": "1160", "no_declarado": "0", "informado": "1881", "pct_red": "36.948432", "path": "M-8039036,5124200a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8036636, 5124200]}, "10104": {"cut": "10104", "region": "Los Lagos", "comuna": "Fresia", "elegibles": "4836", "red": "3596", "pozo": "931", "aljibe": "93", "directa": "216", "no_declarado": "0", "informado": "4836", "pct_red": "74.358974", "path": "M-8195830,5035881a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8193430, 5035881]}, "10105": {"cut": "10105", "region": "Los Lagos", "comuna": "Frutillar", "elegibles": "8081", "red": "6321", "pozo": "1530", "aljibe": "128", "directa": "102", "no_declarado": "0", "informado": "8081", "pct_red": "78.220517", "path": "M-8138458,5026203a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8136058, 5026203]}, "10106": {"cut": "10106", "region": "Los Lagos", "comuna": "Los Muermos", "elegibles": "6627", "red": "3650", "pozo": "2418", "aljibe": "45", "directa": "514", "no_declarado": "0", "informado": "6627", "pct_red": "55.077712", "path": "M-8192281,5069660a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8189881, 5069660]}, "10107": {"cut": "10107", "region": "Los Lagos", "comuna": "Llanquihue", "elegibles": "6095", "red": "4949", "pozo": "1000", "aljibe": "100", "directa": "46", "no_declarado": "0", "informado": "6095", "pct_red": "81.197703", "path": "M-8140880,5045591a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8138480, 5045591]}, "10108": {"cut": "10108", "region": "Los Lagos", "comuna": "Maullín", "elegibles": "5940", "red": "4376", "pozo": "1200", "aljibe": "40", "directa": "324", "no_declarado": "0", "informado": "5940", "pct_red": "73.670034", "path": "M-8182304,5107512a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8179904, 5107512]}, "10109": {"cut": "10109", "region": "Los Lagos", "comuna": "Puerto Varas", "elegibles": "18779", "red": "13529", "pozo": "4282", "aljibe": "124", "directa": "837", "no_declarado": "7", "informado": "18772", "pct_red": "72.070104", "path": "M-8056496,5032948a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8054096, 5032948]}, "10201": {"cut": "10201", "region": "Los Lagos", "comuna": "Castro", "elegibles": "17730", "red": "14985", "pozo": "1076", "aljibe": "114", "directa": "1554", "no_declarado": "1", "informado": "17729", "pct_red": "84.522534", "path": "M-8231387,5230202a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8228987, 5230202]}, "10202": {"cut": "10202", "region": "Los Lagos", "comuna": "Ancud", "elegibles": "15566", "red": "12357", "pozo": "1640", "aljibe": "254", "directa": "1315", "no_declarado": "0", "informado": "15566", "pct_red": "79.384556", "path": "M-8219173,5162600a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8216773, 5162600]}, "10203": {"cut": "10203", "region": "Los Lagos", "comuna": "Chonchi", "elegibles": "6308", "red": "4450", "pozo": "719", "aljibe": "79", "directa": "1060", "no_declarado": "0", "informado": "6308", "pct_red": "70.545339", "path": "M-8229021,5264249a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8226621, 5264249]}, "10204": {"cut": "10204", "region": "Los Lagos", "comuna": "Curaco de Vélez", "elegibles": "1418", "red": "896", "pozo": "40", "aljibe": "2", "directa": "480", "no_declarado": "0", "informado": "1418", "pct_red": "63.187588", "path": "M-8191713,5225503a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8189313, 5225503]}, "10205": {"cut": "10205", "region": "Los Lagos", "comuna": "Dalcahue", "elegibles": "5590", "red": "4008", "pozo": "428", "aljibe": "30", "directa": "1124", "no_declarado": "0", "informado": "5590", "pct_red": "71.699463", "path": "M-8212087,5208517a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8209687, 5208517]}, "10206": {"cut": "10206", "region": "Los Lagos", "comuna": "Puqueldón", "elegibles": "1546", "red": "933", "pozo": "146", "aljibe": "4", "directa": "463", "no_declarado": "0", "informado": "1546", "pct_red": "60.349288", "path": "M-8197601,5257169a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8195201, 5257169]}, "10207": {"cut": "10207", "region": "Los Lagos", "comuna": "Queilén", "elegibles": "2226", "red": "1298", "pozo": "190", "aljibe": "29", "directa": "709", "no_declarado": "0", "informado": "2226", "pct_red": "58.310872", "path": "M-8189051,5285441a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8186651, 5285441]}, "10208": {"cut": "10208", "region": "Los Lagos", "comuna": "Quellón", "elegibles": "10757", "red": "6621", "pozo": "987", "aljibe": "162", "directa": "2987", "no_declarado": "0", "informado": "10757", "pct_red": "61.550618", "path": "M-8242829,5330914a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8240429, 5330914]}, "10209": {"cut": "10209", "region": "Los Lagos", "comuna": "Quemchi", "elegibles": "3361", "red": "1487", "pozo": "509", "aljibe": "36", "directa": "1329", "no_declarado": "0", "informado": "3361", "pct_red": "44.242785", "path": "M-8186390,5180645a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8183990, 5180645]}, "10210": {"cut": "10210", "region": "Los Lagos", "comuna": "Quinchao", "elegibles": "3004", "red": "2233", "pozo": "227", "aljibe": "15", "directa": "529", "no_declarado": "0", "informado": "3004", "pct_red": "74.334221", "path": "M-8177373,5239432a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8174973, 5239432]}, "10301": {"cut": "10301", "region": "Los Lagos", "comuna": "Osorno", "elegibles": "61741", "red": "56796", "pozo": "3619", "aljibe": "1078", "directa": "246", "no_declarado": "2", "informado": "61739", "pct_red": "91.993715", "path": "M-8142514,4954542a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8140114, 4954542]}, "10302": {"cut": "10302", "region": "Los Lagos", "comuna": "Puerto Octay", "elegibles": "3310", "red": "1568", "pozo": "1163", "aljibe": "3", "directa": "576", "no_declarado": "0", "informado": "3310", "pct_red": "47.371601", "path": "M-8074169,5000753a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8071769, 5000753]}, "10303": {"cut": "10303", "region": "Los Lagos", "comuna": "Purranque", "elegibles": "7190", "red": "5507", "pozo": "1365", "aljibe": "115", "directa": "203", "no_declarado": "0", "informado": "7190", "pct_red": "76.592490", "path": "M-8175563,5002251a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8173163, 5002251]}, "10304": {"cut": "10304", "region": "Los Lagos", "comuna": "Puyehue", "elegibles": "4373", "red": "2818", "pozo": "1248", "aljibe": "42", "directa": "265", "no_declarado": "0", "informado": "4373", "pct_red": "64.440887", "path": "M-8060676,4969699a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8058276, 4969699]}, "10305": {"cut": "10305", "region": "Los Lagos", "comuna": "Río Negro", "elegibles": "5221", "red": "3745", "pozo": "1064", "aljibe": "193", "directa": "218", "no_declarado": "1", "informado": "5220", "pct_red": "71.743295", "path": "M-8175995,4978007a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8173595, 4978007]}, "10306": {"cut": "10306", "region": "Los Lagos", "comuna": "San Juan de la Costa", "elegibles": "3329", "red": "544", "pozo": "1140", "aljibe": "401", "directa": "1243", "no_declarado": "1", "informado": "3328", "pct_red": "16.346154", "path": "M-8188942,4937558a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8186542, 4937558]}, "10307": {"cut": "10307", "region": "Los Lagos", "comuna": "San Pablo", "elegibles": "4155", "red": "2298", "pozo": "1483", "aljibe": "87", "directa": "286", "no_declarado": "1", "informado": "4154", "pct_red": "55.320173", "path": "M-8141785,4927797a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8139385, 4927797]}, "10401": {"cut": "10401", "region": "Los Lagos", "comuna": "Chaitén", "elegibles": "1664", "red": "984", "pozo": "127", "aljibe": "0", "directa": "553", "no_declarado": "0", "informado": "1664", "pct_red": "59.134615", "path": "M-8072120,5311576a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8069720, 5311576]}, "10402": {"cut": "10402", "region": "Los Lagos", "comuna": "Futaleufú", "elegibles": "1326", "red": "847", "pozo": "26", "aljibe": "3", "directa": "450", "no_declarado": "0", "informado": "1326", "pct_red": "63.876320", "path": "M-8014801,5336891a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8012401, 5336891]}, "10403": {"cut": "10403", "region": "Los Lagos", "comuna": "Hualaihué", "elegibles": "3692", "red": "2673", "pozo": "155", "aljibe": "68", "directa": "796", "no_declarado": "0", "informado": "3692", "pct_red": "72.399783", "path": "M-8051908,5192267a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8049508, 5192267]}, "10404": {"cut": "10404", "region": "Los Lagos", "comuna": "Palena", "elegibles": "862", "red": "552", "pozo": "11", "aljibe": "1", "directa": "298", "no_declarado": "0", "informado": "862", "pct_red": "64.037123", "path": "M-8008513,5412615a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8006113, 5412615]}, "11101": {"cut": "11101", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Coyhaique", "elegibles": "22198", "red": "19303", "pozo": "832", "aljibe": "36", "directa": "2027", "no_declarado": "0", "informado": "22198", "pct_red": "86.958285", "path": "M-7995745,5699002a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7993345, 5699002]}, "11102": {"cut": "11102", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Lago Verde", "elegibles": "370", "red": "285", "pozo": "5", "aljibe": "0", "directa": "80", "no_declarado": "0", "informado": "370", "pct_red": "77.027027", "path": "M-8028704,5528189a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8026304, 5528189]}, "11201": {"cut": "11201", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Aysén", "elegibles": "8994", "red": "8256", "pozo": "89", "aljibe": "7", "directa": "642", "no_declarado": "0", "informado": "8994", "pct_red": "91.794530", "path": "M-8147710,5787893a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8145310, 5787893]}, "11202": {"cut": "11202", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Cisnes", "elegibles": "2171", "red": "1840", "pozo": "23", "aljibe": "4", "directa": "302", "no_declarado": "2", "informado": "2169", "pct_red": "84.831720", "path": "M-8100907,5524219a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8098507, 5524219]}, "11203": {"cut": "11203", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Guaitecas", "elegibles": "603", "red": "566", "pozo": "5", "aljibe": "3", "directa": "29", "no_declarado": "0", "informado": "603", "pct_red": "93.864013", "path": "M-8245499,5444144a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8243099, 5444144]}, "11301": {"cut": "11301", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Cochrane", "elegibles": "1449", "red": "1172", "pozo": "13", "aljibe": "4", "directa": "259", "no_declarado": "1", "informado": "1448", "pct_red": "80.939227", "path": "M-8108618,6007810a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8106218, 6007810]}, "11302": {"cut": "11302", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "O'Higgins", "elegibles": "291", "red": "238", "pozo": "6", "aljibe": "1", "directa": "46", "no_declarado": "0", "informado": "291", "pct_red": "81.786942", "path": "M-8108927,6183780a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8106527, 6183780]}, "11303": {"cut": "11303", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Tortel", "elegibles": "231", "red": "201", "pozo": "1", "aljibe": "0", "directa": "29", "no_declarado": "0", "informado": "231", "pct_red": "87.012987", "path": "M-8161129,6104519a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8158729, 6104519]}, "11401": {"cut": "11401", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Chile Chico", "elegibles": "2097", "red": "1854", "pozo": "27", "aljibe": "3", "directa": "213", "no_declarado": "0", "informado": "2097", "pct_red": "88.412017", "path": "M-8081307,5903200a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8078907, 5903200]}, "11402": {"cut": "11402", "region": "Aysén del General Carlos Ibáñez del Campo", "comuna": "Río Ibáñez", "elegibles": "1227", "red": "929", "pozo": "35", "aljibe": "3", "directa": "260", "no_declarado": "0", "informado": "1227", "pct_red": "75.713121", "path": "M-8060030,5827513a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8057630, 5827513]}, "12101": {"cut": "12101", "region": "Magallanes y de la Antártica Chilena", "comuna": "Punta Arenas", "elegibles": "48834", "red": "47286", "pozo": "363", "aljibe": "775", "directa": "403", "no_declarado": "7", "informado": "48827", "pct_red": "96.843959", "path": "M-7944428,7040100a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7942028, 7040100]}, "12102": {"cut": "12102", "region": "Magallanes y de la Antártica Chilena", "comuna": "Laguna Blanca", "elegibles": "95", "red": "41", "pozo": "21", "aljibe": "4", "directa": "29", "no_declarado": "0", "informado": "95", "pct_red": "43.157895", "path": "M-7938204,6856555a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7935804, 6856555]}, "12103": {"cut": "12103", "region": "Magallanes y de la Antártica Chilena", "comuna": "Río Verde", "elegibles": "63", "red": "3", "pozo": "31", "aljibe": "2", "directa": "27", "no_declarado": "0", "informado": "63", "pct_red": "4.761905", "path": "M-8089110,7000838a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8086710, 7000838]}, "12104": {"cut": "12104", "region": "Magallanes y de la Antártica Chilena", "comuna": "San Gregorio", "elegibles": "108", "red": "34", "pozo": "24", "aljibe": "4", "directa": "46", "no_declarado": "0", "informado": "108", "pct_red": "31.481481", "path": "M-7817044,6869604a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7814644, 6869604]}, "12201": {"cut": "12201", "region": "Magallanes y de la Antártica Chilena", "comuna": "Cabo de Hornos", "elegibles": "611", "red": "578", "pozo": "3", "aljibe": "9", "directa": "21", "no_declarado": "0", "informado": "611", "pct_red": "94.599018", "path": "M-7802040,7298389a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7799640, 7298389]}, "12202": {"cut": "12202", "region": "Magallanes y de la Antártica Chilena", "comuna": "Antártica", "elegibles": "0", "red": "-", "pozo": "-", "aljibe": "-", "directa": "-", "no_declarado": "-", "informado": "-", "pct_red": "-"}, "12301": {"cut": "12301", "region": "Magallanes y de la Antártica Chilena", "comuna": "Porvenir", "elegibles": "2729", "red": "2420", "pozo": "66", "aljibe": "169", "directa": "74", "no_declarado": "0", "informado": "2729", "pct_red": "88.677171", "path": "M-7680844,7053252a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7678444, 7053252]}, "12302": {"cut": "12302", "region": "Magallanes y de la Antártica Chilena", "comuna": "Primavera", "elegibles": "177", "red": "109", "pozo": "37", "aljibe": "16", "directa": "15", "no_declarado": "0", "informado": "177", "pct_red": "61.581921", "path": "M-7700944,6937727a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7698544, 6937727]}, "12303": {"cut": "12303", "region": "Magallanes y de la Antártica Chilena", "comuna": "Timaukel", "elegibles": "60", "red": "16", "pozo": "8", "aljibe": "7", "directa": "29", "no_declarado": "0", "informado": "60", "pct_red": "26.666667", "path": "M-7701055,7209818a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7698655, 7209818]}, "12401": {"cut": "12401", "region": "Magallanes y de la Antártica Chilena", "comuna": "Natales", "elegibles": "9352", "red": "8753", "pozo": "144", "aljibe": "180", "directa": "274", "no_declarado": "1", "informado": "9351", "pct_red": "93.604962", "path": "M-8219698,6526694a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8217298, 6526694]}, "12402": {"cut": "12402", "region": "Magallanes y de la Antártica Chilena", "comuna": "Torres del Paine", "elegibles": "98", "red": "34", "pozo": "27", "aljibe": "3", "directa": "34", "no_declarado": "0", "informado": "98", "pct_red": "34.693878", "path": "M-8120550,6636570a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8118150, 6636570]}, "13101": {"cut": "13101", "region": "Metropolitana de Santiago", "comuna": "Santiago", "elegibles": "199786", "red": "199481", "pozo": "89", "aljibe": "34", "directa": "71", "no_declarado": "111", "informado": "199675", "pct_red": "99.902842", "path": "M-7867634,3956191a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7865234, 3956191]}, "13102": {"cut": "13102", "region": "Metropolitana de Santiago", "comuna": "Cerrillos", "elegibles": "27195", "red": "26480", "pozo": "241", "aljibe": "317", "directa": "95", "no_declarado": "62", "informado": "27133", "pct_red": "97.593337", "path": "M-7874429,3962155a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7872029, 3962155]}, "13103": {"cut": "13103", "region": "Metropolitana de Santiago", "comuna": "Cerro Navia", "elegibles": "38532", "red": "38433", "pozo": "29", "aljibe": "12", "directa": "28", "no_declarado": "30", "informado": "38502", "pct_red": "99.820789", "path": "M-7876917,3952175a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7874517, 3952175]}, "13104": {"cut": "13104", "region": "Metropolitana de Santiago", "comuna": "Conchalí", "elegibles": "36971", "red": "36907", "pozo": "29", "aljibe": "16", "directa": "15", "no_declarado": "4", "informado": "36967", "pct_red": "99.837693", "path": "M-7869729,3946925a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7867329, 3946925]}, "13105": {"cut": "13105", "region": "Metropolitana de Santiago", "comuna": "El Bosque", "elegibles": "47417", "red": "47291", "pozo": "37", "aljibe": "19", "directa": "59", "no_declarado": "11", "informado": "47406", "pct_red": "99.757415", "path": "M-7870018,3969990a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7867618, 3969990]}, "13106": {"cut": "13106", "region": "Metropolitana de Santiago", "comuna": "Estación Central", "elegibles": "65017", "red": "64923", "pozo": "33", "aljibe": "14", "directa": "14", "no_declarado": "33", "informado": "64984", "pct_red": "99.906131", "path": "M-7873378,3956961a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7870978, 3956961]}, "13107": {"cut": "13107", "region": "Metropolitana de Santiago", "comuna": "Huechuraba", "elegibles": "29710", "red": "29387", "pozo": "62", "aljibe": "236", "directa": "23", "no_declarado": "2", "informado": "29708", "pct_red": "98.919483", "path": "M-7865976,3944359a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7863576, 3944359]}, "13108": {"cut": "13108", "region": "Metropolitana de Santiago", "comuna": "Independencia", "elegibles": "43811", "red": "43741", "pozo": "36", "aljibe": "11", "directa": "11", "no_declarado": "12", "informado": "43799", "pct_red": "99.867577", "path": "M-7868994,3949905a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7866594, 3949905]}, "13109": {"cut": "13109", "region": "Metropolitana de Santiago", "comuna": "La Cisterna", "elegibles": "36799", "red": "36761", "pozo": "9", "aljibe": "10", "directa": "12", "no_declarado": "7", "informado": "36792", "pct_red": "99.915743", "path": "M-7868658,3965632a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7866258, 3965632]}, "13110": {"cut": "13110", "region": "Metropolitana de Santiago", "comuna": "La Florida", "elegibles": "128554", "red": "128037", "pozo": "60", "aljibe": "241", "directa": "190", "no_declarado": "26", "informado": "128528", "pct_red": "99.617982", "path": "M-7855635,3966817a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7853235, 3966817]}, "13111": {"cut": "13111", "region": "Metropolitana de Santiago", "comuna": "La Granja", "elegibles": "35431", "red": "35394", "pozo": "20", "aljibe": "6", "directa": "7", "no_declarado": "4", "informado": "35427", "pct_red": "99.906851", "path": "M-7864104,3966832a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7861704, 3966832]}, "13112": {"cut": "13112", "region": "Metropolitana de Santiago", "comuna": "La Pintana", "elegibles": "50730", "red": "50616", "pozo": "35", "aljibe": "16", "directa": "51", "no_declarado": "12", "informado": "50718", "pct_red": "99.798888", "path": "M-7865506,3972542a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7863106, 3972542]}, "13113": {"cut": "13113", "region": "Metropolitana de Santiago", "comuna": "La Reina", "elegibles": "29714", "red": "29581", "pozo": "97", "aljibe": "16", "directa": "15", "no_declarado": "5", "informado": "29709", "pct_red": "99.569154", "path": "M-7854259,3954981a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7851859, 3954981]}, "13114": {"cut": "13114", "region": "Metropolitana de Santiago", "comuna": "Las Condes", "elegibles": "113948", "red": "113845", "pozo": "24", "aljibe": "14", "directa": "21", "no_declarado": "44", "informado": "113904", "pct_red": "99.948202", "path": "M-7852695,3951556a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7850295, 3951556]}, "13115": {"cut": "13115", "region": "Metropolitana de Santiago", "comuna": "Lo Barnechea", "elegibles": "31682", "red": "30994", "pozo": "295", "aljibe": "75", "directa": "306", "no_declarado": "12", "informado": "31670", "pct_red": "97.865488", "path": "M-7838366,3934551a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7835966, 3934551]}, "13116": {"cut": "13116", "region": "Metropolitana de Santiago", "comuna": "Lo Espejo", "elegibles": "25016", "red": "24981", "pozo": "15", "aljibe": "6", "directa": "10", "no_declarado": "4", "informado": "25012", "pct_red": "99.876059", "path": "M-7871507,3964675a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7869107, 3964675]}, "13117": {"cut": "13117", "region": "Metropolitana de Santiago", "comuna": "Lo Prado", "elegibles": "29844", "red": "29800", "pozo": "22", "aljibe": "7", "directa": "6", "no_declarado": "9", "informado": "29835", "pct_red": "99.882688", "path": "M-7875263,3954620a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7872863, 3954620]}, "13118": {"cut": "13118", "region": "Metropolitana de Santiago", "comuna": "Macul", "elegibles": "45703", "red": "45668", "pozo": "7", "aljibe": "7", "directa": "14", "no_declarado": "7", "informado": "45696", "pct_red": "99.938725", "path": "M-7861686,3960736a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7859286, 3960736]}, "13119": {"cut": "13119", "region": "Metropolitana de Santiago", "comuna": "Maipú", "elegibles": "162286", "red": "161018", "pozo": "375", "aljibe": "733", "directa": "78", "no_declarado": "82", "informado": "162204", "pct_red": "99.268822", "path": "M-7884809,3964667a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7882409, 3964667]}, "13120": {"cut": "13120", "region": "Metropolitana de Santiago", "comuna": "Ñuñoa", "elegibles": "105990", "red": "105939", "pozo": "13", "aljibe": "10", "directa": "8", "no_declarado": "20", "informado": "105970", "pct_red": "99.970746", "path": "M-7861651,3956572a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7859251, 3956572]}, "13121": {"cut": "13121", "region": "Metropolitana de Santiago", "comuna": "Pedro Aguirre Cerda", "elegibles": "29716", "red": "29648", "pozo": "17", "aljibe": "21", "directa": "19", "no_declarado": "11", "informado": "29705", "pct_red": "99.808113", "path": "M-7869956,3960287a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7867556, 3960287]}, "13122": {"cut": "13122", "region": "Metropolitana de Santiago", "comuna": "Peñalolén", "elegibles": "72642", "red": "71794", "pozo": "109", "aljibe": "42", "directa": "683", "no_declarado": "14", "informado": "72628", "pct_red": "98.851683", "path": "M-7852380,3959276a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7849980, 3959276]}, "13123": {"cut": "13123", "region": "Metropolitana de Santiago", "comuna": "Providencia", "elegibles": "67240", "red": "67215", "pozo": "6", "aljibe": "2", "directa": "8", "no_declarado": "9", "informado": "67231", "pct_red": "99.976201", "path": "M-7863082,3951999a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7860682, 3951999]}, "13124": {"cut": "13124", "region": "Metropolitana de Santiago", "comuna": "Pudahuel", "elegibles": "70285", "red": "68692", "pozo": "1315", "aljibe": "205", "directa": "38", "no_declarado": "35", "informado": "70250", "pct_red": "97.782206", "path": "M-7890831,3951231a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7888431, 3951231]}, "13125": {"cut": "13125", "region": "Metropolitana de Santiago", "comuna": "Quilicura", "elegibles": "63031", "red": "62530", "pozo": "147", "aljibe": "319", "directa": "26", "no_declarado": "9", "informado": "63022", "pct_red": "99.219320", "path": "M-7877253,3943125a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7874853, 3943125]}, "13126": {"cut": "13126", "region": "Metropolitana de Santiago", "comuna": "Quinta Normal", "elegibles": "43141", "red": "43092", "pozo": "15", "aljibe": "12", "directa": "13", "no_declarado": "9", "informado": "43132", "pct_red": "99.907261", "path": "M-7872721,3952845a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7870321, 3952845]}, "13127": {"cut": "13127", "region": "Metropolitana de Santiago", "comuna": "Recoleta", "elegibles": "52071", "red": "51943", "pozo": "45", "aljibe": "33", "directa": "33", "no_declarado": "17", "informado": "52054", "pct_red": "99.786760", "path": "M-7865528,3950083a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7863128, 3950083]}, "13128": {"cut": "13128", "region": "Metropolitana de Santiago", "comuna": "Renca", "elegibles": "43835", "red": "43756", "pozo": "40", "aljibe": "15", "directa": "17", "no_declarado": "7", "informado": "43828", "pct_red": "99.835721", "path": "M-7876094,3948526a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7873694, 3948526]}, "13129": {"cut": "13129", "region": "Metropolitana de Santiago", "comuna": "San Joaquín", "elegibles": "31562", "red": "31517", "pozo": "11", "aljibe": "8", "directa": "11", "no_declarado": "15", "informado": "31547", "pct_red": "99.904904", "path": "M-7864699,3961166a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7862299, 3961166]}, "13130": {"cut": "13130", "region": "Metropolitana de Santiago", "comuna": "San Miguel", "elegibles": "58485", "red": "58447", "pozo": "14", "aljibe": "5", "directa": "8", "no_declarado": "11", "informado": "58474", "pct_red": "99.953826", "path": "M-7867277,3961011a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7864877, 3961011]}, "13131": {"cut": "13131", "region": "Metropolitana de Santiago", "comuna": "San Ramón", "elegibles": "21797", "red": "21759", "pozo": "16", "aljibe": "11", "directa": "4", "no_declarado": "7", "informado": "21790", "pct_red": "99.857733", "path": "M-7866231,3966781a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7863831, 3966781]}, "13132": {"cut": "13132", "region": "Metropolitana de Santiago", "comuna": "Vitacura", "elegibles": "30770", "red": "30750", "pozo": "10", "aljibe": "1", "directa": "1", "no_declarado": "8", "informado": "30762", "pct_red": "99.960991", "path": "M-7857622,3945788a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7855222, 3945788]}, "13201": {"cut": "13201", "region": "Metropolitana de Santiago", "comuna": "Puente Alto", "elegibles": "178007", "red": "176923", "pozo": "219", "aljibe": "609", "directa": "164", "no_declarado": "92", "informado": "177915", "pct_red": "99.442430", "path": "M-7856093,3974752a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7853693, 3974752]}, "13202": {"cut": "13202", "region": "Metropolitana de Santiago", "comuna": "Pirque", "elegibles": "8918", "red": "7207", "pozo": "1090", "aljibe": "251", "directa": "370", "no_declarado": "0", "informado": "8918", "pct_red": "80.814084", "path": "M-7851607,3990841a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7849207, 3990841]}, "13203": {"cut": "13203", "region": "Metropolitana de Santiago", "comuna": "San José de Maipo", "elegibles": "6212", "red": "4595", "pozo": "342", "aljibe": "318", "directa": "954", "no_declarado": "3", "informado": "6209", "pct_red": "74.005476", "path": "M-7812542,3985668a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7810142, 3985668]}, "13301": {"cut": "13301", "region": "Metropolitana de Santiago", "comuna": "Colina", "elegibles": "49951", "red": "45306", "pozo": "3424", "aljibe": "1064", "directa": "148", "no_declarado": "9", "informado": "49942", "pct_red": "90.717232", "path": "M-7860765,3913701a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7858365, 3913701]}, "13302": {"cut": "13302", "region": "Metropolitana de Santiago", "comuna": "Lampa", "elegibles": "44627", "red": "36896", "pozo": "5933", "aljibe": "1732", "directa": "57", "no_declarado": "9", "informado": "44618", "pct_red": "82.693084", "path": "M-7890351,3931991a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7887951, 3931991]}, "13303": {"cut": "13303", "region": "Metropolitana de Santiago", "comuna": "Tiltil", "elegibles": "6431", "red": "5456", "pozo": "328", "aljibe": "602", "directa": "45", "no_declarado": "0", "informado": "6431", "pct_red": "84.839061", "path": "M-7893107,3905194a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7890707, 3905194]}, "13401": {"cut": "13401", "region": "Metropolitana de Santiago", "comuna": "San Bernardo", "elegibles": "95042", "red": "94218", "pozo": "316", "aljibe": "414", "directa": "79", "no_declarado": "15", "informado": "95027", "pct_red": "99.148663", "path": "M-7871237,3979966a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7868837, 3979966]}, "13402": {"cut": "13402", "region": "Metropolitana de Santiago", "comuna": "Buin", "elegibles": "36671", "red": "34829", "pozo": "1419", "aljibe": "345", "directa": "72", "no_declarado": "6", "informado": "36665", "pct_red": "94.992500", "path": "M-7874922,3994094a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7872522, 3994094]}, "13403": {"cut": "13403", "region": "Metropolitana de Santiago", "comuna": "Calera de Tango", "elegibles": "7683", "red": "6248", "pozo": "1235", "aljibe": "174", "directa": "26", "no_declarado": "0", "informado": "7683", "pct_red": "81.322400", "path": "M-7882885,3977639a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7880485, 3977639]}, "13404": {"cut": "13404", "region": "Metropolitana de Santiago", "comuna": "Paine", "elegibles": "25047", "red": "22005", "pozo": "2801", "aljibe": "160", "directa": "79", "no_declarado": "2", "informado": "25045", "pct_red": "87.861849", "path": "M-7876376,4010376a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7873976, 4010376]}, "13501": {"cut": "13501", "region": "Metropolitana de Santiago", "comuna": "Melipilla", "elegibles": "45253", "red": "41585", "pozo": "3255", "aljibe": "329", "directa": "70", "no_declarado": "14", "informado": "45239", "pct_red": "91.922898", "path": "M-7930954,3995245a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7928554, 3995245]}, "13502": {"cut": "13502", "region": "Metropolitana de Santiago", "comuna": "Alhué", "elegibles": "2704", "red": "2465", "pozo": "137", "aljibe": "80", "directa": "20", "no_declarado": "2", "informado": "2702", "pct_red": "91.228719", "path": "M-7916063,4033796a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7913663, 4033796]}, "13503": {"cut": "13503", "region": "Metropolitana de Santiago", "comuna": "Curacaví", "elegibles": "11755", "red": "9091", "pozo": "2039", "aljibe": "586", "directa": "36", "no_declarado": "3", "informado": "11752", "pct_red": "77.357046", "path": "M-7917189,3945660a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7914789, 3945660]}, "13504": {"cut": "13504", "region": "Metropolitana de Santiago", "comuna": "María Pinto", "elegibles": "5169", "red": "4618", "pozo": "531", "aljibe": "15", "directa": "4", "no_declarado": "1", "informado": "5168", "pct_red": "89.357585", "path": "M-7928658,3961668a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7926258, 3961668]}, "13505": {"cut": "13505", "region": "Metropolitana de Santiago", "comuna": "San Pedro", "elegibles": "3899", "red": "2021", "pozo": "1531", "aljibe": "333", "directa": "13", "no_declarado": "1", "informado": "3898", "pct_red": "51.847101", "path": "M-7958709,4018528a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7956309, 4018528]}, "13601": {"cut": "13601", "region": "Metropolitana de Santiago", "comuna": "Talagante", "elegibles": "23762", "red": "19264", "pozo": "4138", "aljibe": "303", "directa": "55", "no_declarado": "2", "informado": "23760", "pct_red": "81.077441", "path": "M-7893793,3986500a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7891393, 3986500]}, "13602": {"cut": "13602", "region": "Metropolitana de Santiago", "comuna": "El Monte", "elegibles": "11911", "red": "10537", "pozo": "1238", "aljibe": "97", "directa": "29", "no_declarado": "10", "informado": "11901", "pct_red": "88.538778", "path": "M-7909504,3984895a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7907104, 3984895]}, "13603": {"cut": "13603", "region": "Metropolitana de Santiago", "comuna": "Isla de Maipo", "elegibles": "12666", "red": "11016", "pozo": "1570", "aljibe": "64", "directa": "14", "no_declarado": "2", "informado": "12664", "pct_red": "86.986734", "path": "M-7901512,3995163a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7899112, 3995163]}, "13604": {"cut": "13604", "region": "Metropolitana de Santiago", "comuna": "Padre Hurtado", "elegibles": "25319", "red": "24364", "pozo": "880", "aljibe": "53", "directa": "14", "no_declarado": "8", "informado": "25311", "pct_red": "96.258544", "path": "M-7891613,3969016a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7889213, 3969016]}, "13605": {"cut": "13605", "region": "Metropolitana de Santiago", "comuna": "Peñaflor", "elegibles": "29792", "red": "27765", "pozo": "1828", "aljibe": "152", "directa": "41", "no_declarado": "6", "informado": "29786", "pct_red": "93.214933", "path": "M-7893745,3976412a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7891345, 3976412]}, "14101": {"cut": "14101", "region": "Los Ríos", "comuna": "Valdivia", "elegibles": "61524", "red": "55566", "pozo": "3258", "aljibe": "208", "directa": "2488", "no_declarado": "4", "informado": "61520", "pct_red": "90.321847", "path": "M-8149410,4841832a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8147010, 4841832]}, "14102": {"cut": "14102", "region": "Los Ríos", "comuna": "Corral", "elegibles": "2112", "red": "1606", "pozo": "38", "aljibe": "1", "directa": "465", "no_declarado": "2", "informado": "2110", "pct_red": "76.113744", "path": "M-8172302,4863386a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8169902, 4863386]}, "14103": {"cut": "14103", "region": "Los Ríos", "comuna": "Lanco", "elegibles": "6364", "red": "4774", "pozo": "412", "aljibe": "50", "directa": "1127", "no_declarado": "1", "informado": "6363", "pct_red": "75.027503", "path": "M-8081014,4797006a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8078614, 4797006]}, "14104": {"cut": "14104", "region": "Los Ríos", "comuna": "Los Lagos", "elegibles": "7841", "red": "5146", "pozo": "811", "aljibe": "109", "directa": "1773", "no_declarado": "2", "informado": "7839", "pct_red": "65.646128", "path": "M-8086518,4843946a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8084118, 4843946]}, "14105": {"cut": "14105", "region": "Los Ríos", "comuna": "Máfil", "elegibles": "2925", "red": "1874", "pozo": "773", "aljibe": "69", "directa": "209", "no_declarado": "0", "informado": "2925", "pct_red": "64.068376", "path": "M-8112490,4823478a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8110090, 4823478]}, "14106": {"cut": "14106", "region": "Los Ríos", "comuna": "Mariquina", "elegibles": "8134", "red": "6478", "pozo": "664", "aljibe": "185", "directa": "807", "no_declarado": "0", "informado": "8134", "pct_red": "79.641013", "path": "M-8134481,4794447a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8132081, 4794447]}, "14107": {"cut": "14107", "region": "Los Ríos", "comuna": "Paillaco", "elegibles": "7225", "red": "5218", "pozo": "998", "aljibe": "258", "directa": "751", "no_declarado": "0", "informado": "7225", "pct_red": "72.221453", "path": "M-8114582,4875040a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8112182, 4875040]}, "14108": {"cut": "14108", "region": "Los Ríos", "comuna": "Panguipulli", "elegibles": "13181", "red": "8577", "pozo": "973", "aljibe": "166", "directa": "3464", "no_declarado": "1", "informado": "13180", "pct_red": "65.075873", "path": "M-8025406,4832619a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8023006, 4832619]}, "14201": {"cut": "14201", "region": "Los Ríos", "comuna": "La Unión", "elegibles": "14460", "red": "11466", "pozo": "1785", "aljibe": "410", "directa": "797", "no_declarado": "2", "informado": "14458", "pct_red": "79.305575", "path": "M-8162598,4890813a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8160198, 4890813]}, "14202": {"cut": "14202", "region": "Los Ríos", "comuna": "Futrono", "elegibles": "5728", "red": "4509", "pozo": "260", "aljibe": "41", "directa": "918", "no_declarado": "0", "informado": "5728", "pct_red": "78.718575", "path": "M-8037385,4883549a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8034985, 4883549]}, "14203": {"cut": "14203", "region": "Los Ríos", "comuna": "Lago Ranco", "elegibles": "4065", "red": "2007", "pozo": "348", "aljibe": "131", "directa": "1577", "no_declarado": "2", "informado": "4063", "pct_red": "49.396997", "path": "M-8027437,4922160a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8025037, 4922160]}, "14204": {"cut": "14204", "region": "Los Ríos", "comuna": "Río Bueno", "elegibles": "12833", "red": "10072", "pozo": "2084", "aljibe": "281", "directa": "396", "no_declarado": "0", "informado": "12833", "pct_red": "78.485155", "path": "M-8084877,4934152a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8082477, 4934152]}, "15101": {"cut": "15101", "region": "Arica y Parinacota", "comuna": "Arica", "elegibles": "74708", "red": "68462", "pozo": "2126", "aljibe": "3793", "directa": "320", "no_declarado": "7", "informado": "74701", "pct_red": "91.648037", "path": "M-7794112,2093490a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7791712, 2093490]}, "15102": {"cut": "15102", "region": "Arica y Parinacota", "comuna": "Camarones", "elegibles": "427", "red": "194", "pozo": "15", "aljibe": "108", "directa": "110", "no_declarado": "0", "informado": "427", "pct_red": "45.433255", "path": "M-7763698,2149972a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7761298, 2149972]}, "15201": {"cut": "15201", "region": "Arica y Parinacota", "comuna": "Putre", "elegibles": "583", "red": "395", "pozo": "18", "aljibe": "14", "directa": "156", "no_declarado": "0", "informado": "583", "pct_red": "67.753002", "path": "M-7721189,2095340a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7718789, 2095340]}, "15202": {"cut": "15202", "region": "Arica y Parinacota", "comuna": "General Lagos", "elegibles": "217", "red": "52", "pozo": "9", "aljibe": "74", "directa": "81", "no_declarado": "1", "informado": "216", "pct_red": "24.074074", "path": "M-7745118,2017909a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7742718, 2017909]}, "16101": {"cut": "16101", "region": "Ñuble", "comuna": "Chillán", "elegibles": "68623", "red": "63917", "pozo": "4322", "aljibe": "326", "directa": "55", "no_declarado": "3", "informado": "68620", "pct_red": "93.146313", "path": "M-8022855,4387528a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8020455, 4387528]}, "16102": {"cut": "16102", "region": "Ñuble", "comuna": "Bulnes", "elegibles": "8668", "red": "6691", "pozo": "1737", "aljibe": "216", "directa": "24", "no_declarado": "0", "informado": "8668", "pct_red": "77.191970", "path": "M-8049422,4410013a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8047022, 4410013]}, "16103": {"cut": "16103", "region": "Ñuble", "comuna": "Chillán Viejo", "elegibles": "11522", "red": "10054", "pozo": "1029", "aljibe": "411", "directa": "27", "no_declarado": "1", "informado": "11521", "pct_red": "87.266730", "path": "M-8041240,4394924a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8038840, 4394924]}, "16104": {"cut": "16104", "region": "Ñuble", "comuna": "El Carmen", "elegibles": "4966", "red": "2715", "pozo": "1720", "aljibe": "293", "directa": "238", "no_declarado": "0", "informado": "4966", "pct_red": "54.671768", "path": "M-8003889,4428038a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8001489, 4428038]}, "16105": {"cut": "16105", "region": "Ñuble", "comuna": "Pemuco", "elegibles": "3207", "red": "2369", "pozo": "670", "aljibe": "147", "directa": "20", "no_declarado": "1", "informado": "3206", "pct_red": "73.892701", "path": "M-8038434,4434298a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8036034, 4434298]}, "16106": {"cut": "16106", "region": "Ñuble", "comuna": "Pinto", "elegibles": "4714", "red": "2998", "pozo": "1139", "aljibe": "177", "directa": "400", "no_declarado": "0", "informado": "4714", "pct_red": "63.597794", "path": "M-7960965,4423334a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7958565, 4423334]}, "16107": {"cut": "16107", "region": "Ñuble", "comuna": "Quillón", "elegibles": "7432", "red": "4464", "pozo": "2611", "aljibe": "278", "directa": "79", "no_declarado": "0", "informado": "7432", "pct_red": "60.064586", "path": "M-8073617,4412560a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8071217, 4412560]}, "16108": {"cut": "16108", "region": "Ñuble", "comuna": "San Ignacio", "elegibles": "6533", "red": "4313", "pozo": "2044", "aljibe": "145", "directa": "31", "no_declarado": "0", "informado": "6533", "pct_red": "66.018674", "path": "M-8018861,4413477a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8016461, 4413477]}, "16109": {"cut": "16109", "region": "Ñuble", "comuna": "Yungay", "elegibles": "7238", "red": "5719", "pozo": "1222", "aljibe": "222", "directa": "73", "no_declarado": "2", "informado": "7236", "pct_red": "79.035379", "path": "M-8006969,4452639a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8004569, 4452639]}, "16201": {"cut": "16201", "region": "Ñuble", "comuna": "Quirihue", "elegibles": "4586", "red": "3574", "pozo": "496", "aljibe": "352", "directa": "164", "no_declarado": "0", "informado": "4586", "pct_red": "77.932839", "path": "M-8078014,4334555a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8075614, 4334555]}, "16202": {"cut": "16202", "region": "Ñuble", "comuna": "Cobquecura", "elegibles": "2276", "red": "1242", "pozo": "480", "aljibe": "196", "directa": "358", "no_declarado": "0", "informado": "2276", "pct_red": "54.569420", "path": "M-8099713,4325816a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8097313, 4325816]}, "16203": {"cut": "16203", "region": "Ñuble", "comuna": "Coelemu", "elegibles": "5555", "red": "3865", "pozo": "985", "aljibe": "390", "directa": "315", "no_declarado": "0", "informado": "5555", "pct_red": "69.576958", "path": "M-8099517,4369839a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8097117, 4369839]}, "16204": {"cut": "16204", "region": "Ñuble", "comuna": "Ninhue", "elegibles": "2296", "red": "704", "pozo": "1003", "aljibe": "538", "directa": "50", "no_declarado": "1", "informado": "2295", "pct_red": "30.675381", "path": "M-8060906,4348981a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8058506, 4348981]}, "16205": {"cut": "16205", "region": "Ñuble", "comuna": "Portezuelo", "elegibles": "2019", "red": "1494", "pozo": "340", "aljibe": "149", "directa": "36", "no_declarado": "0", "informado": "2019", "pct_red": "73.997028", "path": "M-8071552,4375552a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8069152, 4375552]}, "16206": {"cut": "16206", "region": "Ñuble", "comuna": "Ránquil", "elegibles": "2586", "red": "1675", "pozo": "676", "aljibe": "142", "directa": "93", "no_declarado": "0", "informado": "2586", "pct_red": "64.771848", "path": "M-8084728,4388489a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8082328, 4388489]}, "16207": {"cut": "16207", "region": "Ñuble", "comuna": "Trehuaco", "elegibles": "2317", "red": "1356", "pozo": "731", "aljibe": "146", "directa": "84", "no_declarado": "0", "informado": "2317", "pct_red": "58.523953", "path": "M-8085842,4360455a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8083442, 4360455]}, "16301": {"cut": "16301", "region": "Ñuble", "comuna": "San Carlos", "elegibles": "20385", "red": "17783", "pozo": "2073", "aljibe": "492", "directa": "35", "no_declarado": "2", "informado": "20383", "pct_red": "87.244272", "path": "M-8019307,4353375a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8016907, 4353375]}, "16302": {"cut": "16302", "region": "Ñuble", "comuna": "Coihueco", "elegibles": "10350", "red": "8036", "pozo": "2012", "aljibe": "209", "directa": "92", "no_declarado": "1", "informado": "10349", "pct_red": "77.650014", "path": "M-7967467,4400839a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7965067, 4400839]}, "16303": {"cut": "16303", "region": "Ñuble", "comuna": "Ñiquén", "elegibles": "4869", "red": "3914", "pozo": "871", "aljibe": "66", "directa": "17", "no_declarado": "1", "informado": "4868", "pct_red": "80.402629", "path": "M-8010771,4340153a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8008371, 4340153]}, "16304": {"cut": "16304", "region": "Ñuble", "comuna": "San Fabián", "elegibles": "2007", "red": "1830", "pozo": "54", "aljibe": "7", "directa": "116", "no_declarado": "0", "informado": "2007", "pct_red": "91.180867", "path": "M-7926622,4391654a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-7924222, 4391654]}, "16305": {"cut": "16305", "region": "Ñuble", "comuna": "San Nicolás", "elegibles": "5364", "red": "4151", "pozo": "1041", "aljibe": "147", "directa": "25", "no_declarado": "0", "informado": "5364", "pct_red": "77.386279", "path": "M-8040691,4367928a2400,2400 0 1,0 4800,0a2400,2400 0 1,0 -4800,0Z", "center": [-8038291, 4367928]}};
-const $=s=>document.querySelector(s), map=$('#map'), place=$('#place'), source=$('#source');
-const names={red:'Red pública',pozo:'Pozo o noria',aljibe:'Camión aljibe',directa:'Captación directa, incluida lluvia'};
-const colors=['#d2e8c4','#87d3b7','#3aafa9','#10778b','#183f67'];
-const rows=Object.values(data).sort((a,b)=>a.comuna.localeCompare(b.comuna,'es'));
-const shapes=new Map();
-const num=x=>x==='-'?'-':Number(x).toLocaleString('es-CL');
-const pct=(r,k)=>+r.informado>0?100*r[k]/r.informado:null;
-const fmt=x=>x===null?'-':x.toFixed(1).replace('.',',');
-for(const r of rows){
- place.add(new Option(r.comuna,r.cut));
- if(!r.path)continue;
- const p=document.createElementNS(map.namespaceURI,'path');
- p.setAttribute('d',r.path);p.dataset.cut=r.cut;
- p.onclick=()=>{if(!moved)select(r.cut)};
- map.append(p);shapes.set(r.cut,p);
-}
-for(const [k,v] of Object.entries(names))source.add(new Option(v,k));
-$('#coverage').textContent=shapes.size+' de '+rows.length+' comunas con mapa · 16 regiones';
-$('#scale').innerHTML=colors.map((c,i)=>'<span style="border-color:'+c+'">'+['0–<20','20–<40','40–<60','60–<80','80–100'][i]+'</span>').join('');
-let current, cx,cy,span,drag,moved=false;
-function draw(){
- if(!current.path)return;
- const width=map.clientWidth,height=map.clientHeight;
- const u=span/Math.min(width,height*.77);
- map.setAttribute('viewBox',[cx-width*u/2,cy-height*u*.41,width*u,height*u].join(' '));
- $('#tag').style.left=width/2+(current.center[0]-cx)/u+'px';
- $('#tag').style.top=height*.41+(current.center[1]-cy)/u+'px';
-}
-function center(){
- if(ready)return focusGL();
- const box=shapes.get(current.cut).getBBox();
- cx=box.x+box.width/2;cy=box.y+box.height/2;
- span=Math.max(32000,Math.max(box.width,box.height)*1.65);
- draw();
-}
-function select(code){
- document.getElementById('volverPaisaje').href='portada.html?cut='+code+'#paisaje';place.value=code;if(data[code].path)current=data[code];
- const r=data[code],k=source.value;
- for(const [id,p] of shapes){
-   const x=pct(data[id],k);
-   p.style.setProperty('--fill',colors[Math.min(4,Math.floor(x/20))]);
-   p.setAttribute('fill','var(--fill)');
-   p.classList.toggle('active',id===code);
-   p.replaceChildren(document.createElementNS(map.namespaceURI,'title'));
-   p.firstChild.textContent=data[id].comuna+' · '+fmt(x)+' %';
- }
- $('#empty').hidden=!!r.path;
- $('#context').textContent='Referencia cartográfica de '+current.comuna+'.';
- map.append(shapes.get(current.cut));$('#tag').textContent=current.comuna;center();
- $('#legend').textContent=names[k]+' (% de respuestas P6)';
- $('#name').textContent=r.comuna;
- $('#region').textContent=r.region+' · CUT '+code;
- $('#metric').textContent=names[k];
- $('#value').textContent=fmt(pct(r,k))+(pct(r,k)===null?'':' %');
- $('#base').textContent=pct(r,k)===null?'Porcentaje indefinido. Se conservan los guiones del INE.':num(r[k])+' de '+num(r.informado)+' viviendas con P6 informado';
- $('tbody').innerHTML=Object.entries(names).map(([key,v])=>'<tr class="'+(key===k?'chosen':'')+'"><th scope="row">'+v+'</th><td>'+num(r[key])+'</td><td>'+fmt(pct(r,key))+'</td></tr>').join('');
- $('#eligible').textContent=num(r.elegibles)+' elegibles · Sin declaración '+num(r.no_declarado);
- $('#status').textContent=+r.elegibles?'Respuesta P6 del '+fmt(100*r.informado/r.elegibles)+' %':'Sin viviendas elegibles';
-}
-place.onchange=source.onchange=()=>select(place.value);
-$('#back').onclick=()=>select(current.cut);
-$('#fit').onclick=center;
-$('#plus').onclick=()=>{if(ready)return gl.zoomIn({duration:0});span=Math.max(200,span/1.6);draw()};
-$('#minus').onclick=()=>{if(ready)return gl.zoomOut({duration:0});span=Math.min(1e7,span*1.6);draw()};
-map.onpointerdown=e=>{moved=false;drag=[e.clientX,e.clientY,cx,cy,map.viewBox.baseVal.width/map.clientWidth]};
-map.onpointermove=e=>{
- if(!drag)return;
- const [x,y,a,b,u]=drag;
- if(Math.hypot(x-e.clientX,y-e.clientY)>4){
-   moved=true;map.setPointerCapture(e.pointerId);
-   cx=a+(x-e.clientX)*u;cy=b+(y-e.clientY)*u;draw();
- }
+</head>
+<body>
+<header class="obs-header">
+  <div class="obs-header-inner">
+    <a class="obs-brand" href="index.html">Observatorio Socioecológico de Chile</a>
+    <nav class="obs-nav" aria-label="Navegación principal">
+      <a href="index.html">Inicio</a>
+      <a href="red.html">Red de ideas</a>
+      <a href="agua.html" aria-current="page">Agua</a>
+      <a href="portada.html">Hemeroteca</a>
+      <a href="metodo.html">Marco</a>
+    </nav>
+    <a class="obs-cta" href="red.html">Participar en red</a>
+  </div>
+</header>
+
+<div class="atlas-bar">
+  <div class="atlas-bar-inner">
+    <div>
+      <span class="kicker">Censo 2024 · 345 comunas · Guía visual del agua en viviendas</span>
+      <h1>¿De dónde viene el agua de las viviendas?</h1>
+      <p class="muted" style="margin-top:6px;max-width:66ch">Cada color muestra qué porcentaje de hogares recibe agua por cañería, pozo, camión aljibe o río/lluvia. Haz clic en cualquier comuna o prueba un ejemplo:</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" aria-label="Casos guiados del agua">
+        <button type="button" class="btn agua-example" data-cut="05404" data-src="aljibe" style="min-height:34px;padding:5px 12px;font-size:12.5px">Petorca · Camión aljibe</button>
+        <button type="button" class="btn agua-example" data-cut="10202" data-src="directa" style="min-height:34px;padding:5px 12px;font-size:12.5px">Ancud · Lluvia y vertientes</button>
+        <button type="button" class="btn agua-example" data-cut="13101" data-src="red" style="min-height:34px;padding:5px 12px;font-size:12.5px">Santiago · Red pública</button>
+      </div>
+    </div>
+    <div class="atlas-controls">
+      <label>Comuna<select id="place"></select></label>
+      <label>Origen del agua<select id="source"></select></label>
+      <a id="volverPaisaje" class="btn" href="portada.html#paisaje">← Paisaje y pobreza</a>
+    </div>
+  </div>
+</div>
+
+<main class="atlas-grid">
+  <section class="atlas-stage-col" aria-label="Mapa comunal interactivo en MapLibre GL JS">
+    <div id="aguaMapStage" class="agua-map-mount"></div>
+
+    <div id="empty" hidden>
+      <b>Antártica · Sin polígono en esta capa</b>
+      <p id="context"></p>
+      <button id="back" class="btn" type="button">Volver a la comuna visible</button>
+    </div>
+  </section>
+
+  <article class="atlas-dossier" aria-live="polite">
+    <div class="atlas-card">
+      <h2 id="name"></h2>
+      <small id="region"></small>
+      <div id="metric"></div>
+      <strong id="value"></strong>
+      <p id="base"></p>
+
+      <table>
+        <thead>
+          <tr><th>Origen principal</th><th>Viviendas</th><th>%</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="atlas-meta-block">
+        <p id="eligible"></p>
+        <p id="status"></p>
+        <span id="engine" role="status">Cargando mapa cartográfico…</span>
+      </div>
+    </div>
+
+    <aside class="postit alt">
+      <span class="postit-label">Regla de interpretación · Pregunta P6</span>
+      <p>El origen declarado del agua no mide potabilidad ni continuidad del servicio.</p>
+      <p class="postit-note">La red pública incluye sistemas rurales y comunitarios (APR). El porcentaje corresponde al total comunal sin desagregar localidades ni islas, y conserva los guiones del INE donde faltan datos. <a href="metodo.html">Ver reglas de cruce →</a></p>
+    </aside>
+
+    <div>
+      <details open>
+        <summary>Fuentes y validación</summary>
+        <p><a href="https://censo2024.ine.gob.cl/resultados/" rel="noreferrer">INE · Censo 2024</a>, tabulado V4, hoja 2. Geometría comunal oficial <a href="https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/DPA/MapServer/5" rel="noreferrer">MINVU · DPA</a> triangulada para GPU con precisión sub-métrica. Totales nacionales verificados.</p>
+        <p>La <a href="https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/Manual_Censal_CPV2024.pdf#page=94" rel="noreferrer">pregunta P6</a> registra el origen principal de las viviendas particulares ocupadas con moradores presentes. Las islas se conservan en el inventario nacional.</p>
+      </details>
+      <details>
+        <summary>Motor cartográfico OpenGL / WebGL</summary>
+        <p>Los polígonos de las 345 comunas (más de 400 mil vértices) se descargan una sola vez en formato binario comprimido, se cargan en búferes de GPU y se dibujan en una única llamada por fotograma con selección exacta por píxel. Puedes arrastrar para desplazarte, usar la rueda del ratón o hacer doble clic para acercar. <a href="metodo.html">Consultar documentación completa</a>.</p>
+      </details>
+    </div>
+  </article>
+</main>
+
+<script type="module">
+import {
+  PALETTES,
+  normalizeCut,
+  formatMetricValue,
+  formatInteger,
+} from '/lib/map-core.mjs';
+import {
+  loadObservatorioData,
+  createObservatorioMap,
+} from '/lib/observatorio-maplibre.mjs';
+
+const $ = (s) => document.querySelector(s);
+const place = $('#place');
+const source = $('#source');
+const engineEl = $('#engine');
+const mapStage = $('#aguaMapStage');
+
+const SOURCE_CONFIG = {
+  red: {
+    key: 'pct_red',
+    countKey: 'red',
+    label: 'Red pública',
+    unit: '%',
+    description: '% de viviendas con P6 informado',
+    breaks: [0, 50, 75, 85, 95, 100],
+    palette: PALETTES.aguaRed,
+  },
+  pozo: {
+    key: 'pct_pozo',
+    countKey: 'pozo',
+    label: 'Pozo o noria',
+    unit: '%',
+    description: '% de viviendas con P6 informado',
+    breaks: [0, 2, 6, 15, 25, 100],
+    palette: PALETTES.aguaPozo,
+  },
+  aljibe: {
+    key: 'pct_aljibe',
+    countKey: 'aljibe',
+    label: 'Camión aljibe',
+    unit: '%',
+    description: '% de viviendas con P6 informado',
+    breaks: [0, 1, 3, 7, 15, 100],
+    palette: PALETTES.aguaAljibe,
+  },
+  directa: {
+    key: 'pct_directa',
+    countKey: 'directa',
+    label: 'Captación directa, incluida lluvia',
+    unit: '%',
+    description: '% de viviendas con P6 informado',
+    breaks: [0, 1, 5, 15, 30, 100],
+    palette: PALETTES.aguaDirecta,
+  },
 };
-window.onpointerup=window.onpointercancel=()=>drag=null;
-const glDiv=$('#gl'), engine=$('#engine'), retry=$('#retry');
-let gl=null,timer,ready=false;
-function coord([x,y]){
- const r=6378137;
- return [x/r*180/Math.PI, Math.atan(Math.sinh(-y/r))*180/Math.PI];
+
+for (const [k, cfg] of Object.entries(SOURCE_CONFIG)) {
+  source.add(new Option(cfg.label, k));
 }
-function feature(r){
- const rings=r.path.slice(1,-1).split('ZM').map(line=>line.split(' ').map(pt=>coord(pt.split(',').map(Number))));
- let offset=0;
- const coordinates=r.rings.map(n=>rings.slice(offset,offset+=n));
- if(offset!==rings.length)throw Error('Anillos incompletos');
- const properties={cut:r.cut};
- for(const k in names)properties[k]=colors[Math.min(4,Math.floor(pct(r,k)/20))];
- return {type:'Feature',properties,geometry:{type:'MultiPolygon',coordinates}};
+
+let comunasByCut = {};
+let lastVisibleCut = '10202';
+let selectedCut = '10202';
+let mapInstance = null;
+
+function formatTableCount(val) {
+  return val === null || val === undefined ? '-' : formatInteger(val);
 }
-function show(){
- clearTimeout(timer);
- $('#splash').classList.add('done');
- $('#splash').inert=true;
- $('main').inert=$('nav').inert=false;
- setTimeout(()=>$('#splash').hidden=true,400);
+
+function formatTablePct(val) {
+  if (val === null || val === undefined) return 'Sin dato';
+  return Number(val).toFixed(1).replace('.', ',');
 }
-function fallback(msg){
- ready=false;document.body.classList.remove('ready');
- const old=gl;gl=null;
- engine.textContent=msg+' · Mapa SVG activo.';retry.hidden=false;
- center();show();
- if(old)try{old.remove()}catch{}
+
+function renderDossier(cut) {
+  const r = comunasByCut[cut] || comunasByCut['10202'];
+  if (!r) return;
+
+  selectedCut = r.cut;
+  const k = source.value;
+  const cfg = SOURCE_CONFIG[k];
+  const agua = r.agua || {};
+
+  $('#volverPaisaje').href = 'portada.html?cut=' + r.cut + '#paisaje';
+  place.value = r.cut;
+
+  const hasGeom = Boolean(r.tiene_geometria);
+  if (hasGeom) lastVisibleCut = r.cut;
+
+  $('#empty').hidden = hasGeom;
+  const refComuna = comunasByCut[lastVisibleCut]?.comuna || 'Ancud';
+  $('#context').textContent = 'Referencia cartográfica visible: ' + refComuna + '.';
+
+  $('#name').textContent = r.comuna;
+  $('#region').textContent = r.region + ' · CUT ' + r.cut;
+  $('#metric').textContent = cfg.label;
+
+  const val = agua[cfg.key];
+  const valueEl = $('#value');
+  if (val === null || val === undefined) {
+    valueEl.textContent = 'Sin dato';
+    valueEl.classList.add('is-nodata');
+    $('#base').textContent = 'Sin dato disponible. Se conservan los guiones del INE.';
+  } else {
+    valueEl.textContent = formatMetricValue(val, '%', 1);
+    valueEl.classList.remove('is-nodata');
+    const count = agua[cfg.countKey];
+    const zeroNote = val === 0 ? ' (valor cero observado)' : '';
+    $('#base').textContent =
+      formatInteger(count) +
+      ' de ' +
+      formatInteger(agua.informado) +
+      ' viviendas con P6 informado' +
+      zeroNote;
+  }
+
+  $('tbody').innerHTML = Object.entries(SOURCE_CONFIG)
+    .map(([key, item]) => {
+      const rowVal = agua[item.key];
+      return (
+        '<tr class="' +
+        (key === k ? 'chosen' : '') +
+        '"><th scope="row">' +
+        item.label +
+        '</th><td>' +
+        formatTableCount(agua[item.countKey]) +
+        '</td><td>' +
+        formatTablePct(rowVal) +
+        '</td></tr>'
+      );
+    })
+    .join('');
+
+  $('#eligible').textContent =
+    formatTableCount(agua.elegibles) +
+    ' viviendas elegibles · Sin declaración ' +
+    formatTableCount(agua.no_declarado);
+
+  if (agua.elegibles && agua.informado !== null) {
+    const cov = (100 * agua.informado) / agua.elegibles;
+    $('#status').textContent = 'Cobertura de respuesta P6: ' + formatMetricValue(cov, '%', 1);
+  } else {
+    $('#status').textContent = 'Sin viviendas elegibles registradas en el censo';
+  }
 }
-function marker(){
- const pt=gl.project(coord(current.center));
- $('#tag').style.left=pt.x+'px';$('#tag').style.top=pt.y+'px';
+
+function selectComuna(cut, opts = {}) {
+  const norm = normalizeCut(cut);
+  const validCut = norm && comunasByCut[norm] ? norm : '10202';
+  renderDossier(validCut);
+
+  if (mapInstance) {
+    const hasGeom = Boolean(comunasByCut[validCut]?.tiene_geometria);
+    mapInstance.selectComuna(hasGeom ? validCut : lastVisibleCut, {
+      focus: opts.focus !== false && hasGeom,
+      animate: opts.animate !== false,
+      silent: true,
+    });
+  }
 }
-function focusGL(){
- const b=shapes.get(current.cut).getBBox();
- gl.setFilter('borde',['==',['get','cut'],place.value]);
- gl.setPaintProperty('agua','fill-color',['get',source.value]);
- gl.fitBounds([coord([b.x,b.y+b.height]),coord([b.x+b.width,b.y])],{
-   padding:{top:45,bottom:Math.min(glDiv.clientHeight*.4,$("footer").offsetHeight+30),left:36,right:55},duration:0,maxZoom:13
- });
- marker();
+
+async function initAguaAtlas() {
+  try {
+    const { indicadores } = await loadObservatorioData();
+    comunasByCut = indicadores.comunas || {};
+
+    const sortedRows = Object.values(comunasByCut).sort((a, b) =>
+      a.comuna.localeCompare(b.comuna, 'es')
+    );
+    place.innerHTML = '';
+    for (const r of sortedRows) {
+      place.add(new Option(r.comuna, r.cut));
+    }
+
+    const wanted = normalizeCut(new URLSearchParams(location.search).get('cut'));
+    const initialCut = wanted && comunasByCut[wanted] ? wanted : '10202';
+    renderDossier(initialCut);
+
+    const activeCfg = SOURCE_CONFIG[source.value];
+    mapInstance = await createObservatorioMap(mapStage, {
+      dataset: 'agua',
+      metric: {
+        key: activeCfg.key,
+        label: activeCfg.label,
+        unit: activeCfg.unit,
+        description: activeCfg.description,
+        breaks: activeCfg.breaks,
+        palette: activeCfg.palette,
+        decimals: 1,
+      },
+      initialCut: comunasByCut[initialCut]?.tiene_geometria ? initialCut : '10202',
+      initialFit: 'comuna',
+      attributionExtra: 'Límites: MINVU DPA · Datos: INE Censo 2024',
+      onSelect: (cut) => {
+        if (comunasByCut[cut]) {
+          renderDossier(cut);
+        }
+      },
+      onReady: ({ stats }) => {
+        engineEl.textContent =
+          'MapLibre GL JS · OpenFreeMap Positron · AWS Terrain · ' +
+          stats.totalGeometries +
+          ' comunas';
+      },
+    });
+  } catch (err) {
+    engineEl.textContent =
+      'No se pudieron cargar los datos cartográficos (' +
+      (err && err.message ? err.message : 'error de red') +
+      ').';
+  }
 }
-window.onresize=()=>{if(ready){gl.resize();marker()}else draw()};
-$('main').inert=$('nav').inert=true;
-if(rows.length!==346||shapes.size!==345)throw Error('Faltan fichas o geometrías');
-const wanted=new URLSearchParams(location.search).get('cut');select(shapes.has(wanted)?wanted:'10202');if(wanted==='12202')select(wanted);
-window.removeEventListener('error',fatal);
-retry.onclick=()=>location.reload();
-show();
-engine.textContent='Puntos aproximados · Consultando límites MINVU…';
-limites(paths=>{
- if([...shapes.keys()].some(k=>!paths.has(k)))throw Error()
- for(const [id,p] of shapes)p.setAttribute('d',trazar(paths.get(id)))
- select(place.value)
- engine.textContent='Límites orientativos del MINVU · SVG'
-},()=>{engine.textContent='Solo puntos aproximados. Límites MINVU no disponibles.';retry.hidden=false})
-</script></html>
+
+place.addEventListener('change', () => {
+  selectComuna(place.value, { focus: true, animate: true });
+});
+
+source.addEventListener('change', () => {
+  const cfg = SOURCE_CONFIG[source.value];
+  renderDossier(selectedCut);
+  if (mapInstance && cfg) {
+    mapInstance.setMetric({
+      key: cfg.key,
+      label: cfg.label,
+      unit: cfg.unit,
+      description: cfg.description,
+      breaks: cfg.breaks,
+      palette: cfg.palette,
+      decimals: 1,
+    });
+  }
+});
+
+$('#back').addEventListener('click', () => {
+  selectComuna(lastVisibleCut, { focus: true, animate: true });
+});
+
+document.querySelectorAll('.agua-example').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.src && SOURCE_CONFIG[btn.dataset.src]) {
+      source.value = btn.dataset.src;
+      source.dispatchEvent(new Event('change'));
+    }
+    if (btn.dataset.cut && comunasByCut[btn.dataset.cut]) {
+      selectComuna(btn.dataset.cut, { focus: true, animate: true });
+    }
+  });
+});
+
+initAguaAtlas();
+</script>
+</body>
+</html>

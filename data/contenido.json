@@ -1,0 +1,311 @@
+{
+  "sitio": {
+    "nombre": "Observatorio Socioecológico de Chile",
+    "nombreCorto": "Observatorio Socioecológico · Chile",
+    "territorio": "Chile",
+    "etiquetaPortada": "Territorio, agua y ecosistemas · Chile",
+    "frasePortada": "Comprender los conflictos socioecológicos de Chile con lenguaje claro, contexto territorial y datos ordenados.",
+    "bajadaPortada": "Un espacio editorial abierto para mirar qué pasa en nuestras cuencas, humedales, bosques y costas, a quién afecta y qué caminos de cuidado se proponen.",
+    "imagenPortada": "/src/assets/images/chile_territorio_portada_1798393513329.jpg",
+    "altImagenPortada": "Ilustración editorial del territorio chileno desde la cordillera de los Andes, bosques y ríos hasta humedales y el océano Pacífico",
+    "pieImagenPortada": "De la cordillera al mar: cada valle y bahía conecta naturaleza, actividades productivas y vida cotidiana.",
+    "avisoDemostracion": "Los valores numéricos incluidos en esta versión inicial son ejemplos de DEMOSTRACIÓN para probar el formato y pueden reemplazarse en cualquier momento desde el archivo de cifras.",
+    "pieEditorial": "Observatorio Socioecológico de Chile · Edición abierta y liviana. Textos y cifras editables sin modificar el diseño."
+  },
+  "territorio": {
+    "titulo": "Un país largo de cordillera a mar",
+    "introduccion": "Chile concentra en una franja angosta climas muy distintos: desiertos y salares en el norte, valles mediterráneos densamente poblados en el centro, bosques templados y humedales en el sur, y fiordos e islas en la zona austral.",
+    "descripcion": "Esa diversidad explica por qué un mismo proceso —como la falta de lluvias, el cambio de uso de suelo o la presión industrial— tiene efectos muy distintos según la cuenca, la costa y las comunidades que habitan cada lugar. Este observatorio organiza la lectura nacional en cuatro grandes macrozonas para contextualizar cada problemática sin perder claridad.",
+    "notaMapa": "Selecciona una macrozona en el mapa para leer su descripción y ver qué problemáticas tienen mayor presencia en esa zona.",
+    "macrozonas": [
+      {
+        "id": "norte",
+        "nombre": "Norte Grande y Chico",
+        "regiones": "Arica y Parinacota, Tarapacá, Antofagasta, Atacama y Coquimbo",
+        "resumen": "Territorios áridos y semiáridos marcados por salares, quebradas, valles transversales y bahías portuarias donde el agua es un bien especialmente escaso.",
+        "ecosistemas": "Salares altoandinos, oasis, valles transversales, borde costero y corrientes de surgencia.",
+        "problematicasDestacadas": [
+          "escasez-de-agua",
+          "contaminacion-costera-o-industrial"
+        ]
+      },
+      {
+        "id": "centro",
+        "nombre": "Zona Central",
+        "regiones": "Valparaíso, Metropolitana, O'Higgins y Maule",
+        "resumen": "Concentra la mayor parte de la población del país, una intensa actividad agrícola e industrial y cuencas de clima mediterráneo sometidas a sequía prolongada.",
+        "ecosistemas": "Bosque esclerófilo, glaciares de montaña, ríos de régimen nivopluvial y humedales costeros.",
+        "problematicasDestacadas": [
+          "escasez-de-agua",
+          "perdida-de-humedales",
+          "incendios-forestales",
+          "expansion-agricola-y-forestal",
+          "contaminacion-costera-o-industrial"
+        ]
+      },
+      {
+        "id": "sur",
+        "nombre": "Zona Sur",
+        "regiones": "Ñuble, Biobío, La Araucanía, Los Ríos y Los Lagos",
+        "resumen": "Paisajes de ríos caudalosos, lagos, humedales urbanos y rurales, bosques nativos templados y extensas superficies agrícolas y forestales.",
+        "ecosistemas": "Bosque templado lluvioso, humedales fluviales y costeros, turberas y estuarios.",
+        "problematicasDestacadas": [
+          "perdida-de-humedales",
+          "incendios-forestales",
+          "expansion-agricola-y-forestal",
+          "contaminacion-costera-o-industrial"
+        ]
+      },
+      {
+        "id": "austral",
+        "nombre": "Zona Austral",
+        "regiones": "Aysén y Magallanes",
+        "resumen": "Extenso archipiélago de fiordos, campos de hielo, turberas y estepas con baja densidad poblacional, alta fragilidad ecológica y crecientes presiones sobre el borde marino.",
+        "ecosistemas": "Campos de hielo, turberas subantárticas, bosques de lenga y canales patagónicos.",
+        "problematicasDestacadas": [
+          "perdida-de-humedales",
+          "contaminacion-costera-o-industrial"
+        ]
+      }
+    ]
+  },
+  "problematicas": [
+    {
+      "slug": "escasez-de-agua",
+      "titulo": "Escasez de agua",
+      "color": "#1D5B79",
+      "colorSuave": "#EEF5F8",
+      "icono": "water",
+      "resumenCorto": "Menos lluvias, sobreotorgamiento de derechos y alta demanda productiva tensionan ríos, napas y el agua potable rural.",
+      "ilustracion": "/src/assets/images/prob_escasez_agua_1798393515370.jpg",
+      "altIlustracion": "Ilustración editorial de un valle chileno con cauce de río reducido, laderas secas y un estanque comunitario de agua",
+      "zonasMapa": ["norte", "centro"],
+      "quePasa": "Diversas cuencas del norte chico y la zona central acumulan más de una década con menos lluvias y menos nieve en la cordillera. Al mismo tiempo, la demanda agrícola, urbana y minera supera la capacidad de recarga natural de ríos y acuíferos. El resultado son cauces debilitados y localidades rurales que dependen de reparto de emergencia.",
+      "donde": {
+        "zona": "Norte Chico y Zona Central (con foco en cuencas semiáridas y secano)",
+        "descripcion": "Aunque la falta de agua se siente en distintos puntos del país, sus efectos más prolongados se concentran entre Atacama, Coquimbo, Valparaíso, la Región Metropolitana, O'Higgins y el Maule, especialmente en sectores rurales alejados de grandes redes urbanas."
+      },
+      "porQue": {
+        "causa": "Menos precipitaciones y retroceso nival combinados con derechos de aprovechamiento concentrados y riego intensivo en laderas.",
+        "problema": "Los ríos y napas subterráneas se vacían más rápido de lo que logran recargarse cada invierno.",
+        "efecto": "Racionamiento en comunidades rurales, alza de costos productivos locales y deterioro de ecosistemas ribereños."
+      },
+      "cifrasNota": "Indicadores de ejemplo leídos automáticamente desde el archivo de cifras. Todos los números están marcados como DEMOSTRACIÓN.",
+      "aQuienAfecta": {
+        "comunidades": [
+          "Familias de zonas rurales que dependen de Servicios Sanitarios Rurales (SSR) o camiones aljibe para el consumo diario.",
+          "Pequeña agricultura campesina y crianceros que pierden cosechas o praderas de pastoreo por falta de riego."
+        ],
+        "ecosistemas": [
+          "Ríos, esteros y vegas cordilleranas que pierden caudal ecológico y conectividad hacia el mar.",
+          "Acuíferos subterráneos con descenso sostenido del nivel freático y riesgo de salinización cerca de la costa."
+        ]
+      },
+      "queSeEstaHaciendo": {
+        "actores": "Comités de Agua Potable Rural (APR/SSR), municipalidades, Dirección General de Aguas (DGA), universidades y organizaciones locales de defensa de cuencas.",
+        "normas": "Reforma al Código de Aguas (Ley 21.435), que reconoce el consumo humano como prioridad y promueve Planes Estratégicos de Recursos Hídricos por cuenca.",
+        "propuestas": "Gestión integrada por cuenca con participación comunitaria, medición transparente de extracciones, restauración de cabeceras y eficiencia en riego."
+      },
+      "fuentes": [
+        "Dirección General de Aguas (DGA) — Marco general de cuencas y decretos de escasez hídrica (referencia contextual).",
+        "Biblioteca del Congreso Nacional (BCN) — Ley N.º 21.435 que reforma el Código de Aguas.",
+        "Nota de transparencia: los valores numéricos de la sección 4 son datos de DEMOSTRACIÓN listos para reemplazar en el archivo CSV."
+      ]
+    },
+    {
+      "slug": "perdida-de-humedales",
+      "titulo": "Pérdida de humedales",
+      "color": "#2D6A4F",
+      "colorSuave": "#EEF6F1",
+      "icono": "wetland",
+      "resumenCorto": "Rellenos urbanos, drenajes y fragmentación reducen ecosistemas clave que filtran agua, albergan aves y amortiguan inundaciones.",
+      "ilustracion": "/src/assets/images/prob_perdida_humedales_1798393516575.jpg",
+      "altIlustracion": "Ilustración editorial de un humedal costero chileno con juncos, garzas blancas y avance de viviendas en el horizonte",
+      "zonasMapa": ["centro", "sur", "austral"],
+      "quePasa": "Los humedales costeros, urbanos, fluviales y turberas cumplen funciones vitales como almacenar agua, limpiar contaminantes y frenar crecidas. En varias ciudades y zonas rurales de Chile han sido rellenados, drenados o cercados por expansión inmobiliaria y vial. Su pérdida vuelve más vulnerables tanto a la fauna como a los barrios vecinos.",
+      "donde": {
+        "zona": "Borde costero central, cuencas del sur y turberas australes",
+        "descripcion": "Se observan presiones intensas en humedales urbanos y estuarios de Valparaíso, Biobío, Los Ríos y Los Lagos, además de drenaje y extracción en turberas de Chiloé y la Patagonia."
+      },
+      "porQue": {
+        "causa": "Expansión urbana sin planificación ecológica, rellenos con escombros, drenajes agrícolas y extracción de turba.",
+        "problema": "Disminución de la superficie inundable, pérdida de vegetación ribereña y corte del flujo natural de agua.",
+        "efecto": "Mayor riesgo de anegamientos en ciudades, desaparición de hábitats de aves y pérdida de reservas de carbono y agua."
+      },
+      "cifrasNota": "Indicadores de ejemplo leídos automáticamente desde el archivo de cifras. Todos los números están marcados como DEMOSTRACIÓN.",
+      "aQuienAfecta": {
+        "comunidades": [
+          "Barrios cercanos que pierden su barrera natural frente a lluvias intensas, marejadas y anegamientos invernales.",
+          "Comunidades locales que pierden espacios de recreación, educación ambiental y abastecimiento de agua dulce."
+        ],
+        "ecosistemas": [
+          "Aves migratorias, anfibios nativos y peces de estuario que dependen del juncal para anidar y alimentarse.",
+          "Turberas y suelos húmedos que almacenan agua durante meses secos y retienen grandes volúmenes de carbono."
+        ]
+      },
+      "queSeEstaHaciendo": {
+        "actores": "Agrupaciones vecinales por los humedales, municipios, Ministerio del Medio Ambiente, centros de investigación y escuelas locales.",
+        "normas": "Ley de Humedales Urbanos (Ley 21.202) y Ley de Protección Ambiental de Turberas (Ley 21.660).",
+        "propuestas": "Ampliar la protección a humedales rurales, integrar límites ecológicos en planes reguladores y crear senderos educativos comunitarios."
+      },
+      "fuentes": [
+        "Ministerio del Medio Ambiente (MMA) — Inventario Nacional de Humedales y marco de la Ley 21.202 (referencia contextual).",
+        "Biblioteca del Congreso Nacional (BCN) — Ley N.º 21.660 sobre protección ambiental de las turberas.",
+        "Nota de transparencia: los valores numéricos de la sección 4 son datos de DEMOSTRACIÓN listos para reemplazar en el archivo CSV."
+      ]
+    },
+    {
+      "slug": "incendios-forestales",
+      "titulo": "Incendios forestales",
+      "color": "#B44C2E",
+      "colorSuave": "#FAF0EC",
+      "icono": "fire",
+      "resumenCorto": "Olas de calor, paisajes altamente inflamables y zonas donde el bosque toca viviendas aumentan la frecuencia y severidad del fuego.",
+      "ilustracion": "/src/assets/images/prob_incendios_forestales_1798393518288.jpg",
+      "altIlustracion": "Ilustración editorial de cerros del centro-sur de Chile con plantaciones forestales, bosque nativo, cortafuegos y columnas suaves de humo",
+      "zonasMapa": ["centro", "sur"],
+      "quePasa": "Las temporadas de incendios en Chile se han vuelto más largas y difíciles de controlar por olas de calor más intensas y vegetación seca. La continuidad de plantaciones homogéneas junto a quebradas y asentamientos urbanos facilita que el fuego avance rápido. Cada gran incendio deja secuelas duraderas en viviendas, salud, suelos y cuencas.",
+      "donde": {
+        "zona": "Macrozona centro-sur e interfaz urbano-rural",
+        "descripcion": "Los episodios de mayor recurrencia se concentran entre Valparaíso, O'Higgins, Maule, Ñuble, Biobío y La Araucanía, especialmente en cerros donde se mezclan barrios, predios rurales y masas forestales."
+      },
+      "porQue": {
+        "causa": "Igniciones mayoritariamente humanas combinadas con sequía, temperaturas extremas y grandes paños continuos de combustible seco.",
+        "problema": "Propagación acelerada del fuego en zonas de interfaz entre cerros forestales y viviendas.",
+        "efecto": "Pérdida de hogares, exposición a humo tóxico, degradación de suelos y erosión de cuencas con las lluvias siguientes."
+      },
+      "cifrasNota": "Indicadores de ejemplo leídos automáticamente desde el archivo de cifras. Todos los números están marcados como DEMOSTRACIÓN.",
+      "aQuienAfecta": {
+        "comunidades": [
+          "Habitantes de cerros periurbanos y localidades rurales expuestos a evacuaciones, pérdida de viviendas y humo persistente.",
+          "Brigadistas, bomberos voluntarios y economías locales agrícolas, apícolas y turísticas afectadas tras el paso del fuego."
+        ],
+        "ecosistemas": [
+          "Remanentes de bosque nativo esclerófilo y templado que tardan décadas en regenerarse después de incendios severos.",
+          "Suelos desnudos que pierden fertilidad y arrastran cenizas y sedimentos hacia ríos y esteros en invierno."
+        ]
+      },
+      "queSeEstaHaciendo": {
+        "actores": "Bomberos de Chile, CONAF, SENAPRED, municipios, brigadas comunitarias de prevención y redes científicas de paisaje.",
+        "normas": "Sistema Nacional de Prevención y Respuesta ante Desastres (Ley 21.364) y ordenanzas municipales de limpieza de cortafuegos.",
+        "propuestas": "Diversificar paisajes con franjas de bosque nativo y cultivos cortafuego, ordenar la interfaz urbano-rural y fortalecer planes vecinales de evacuación."
+      },
+      "fuentes": [
+        "CONAF y SENAPRED — Lineamientos de prevención y gestión del riesgo de incendios forestales (referencia contextual).",
+        "Centro de Ciencia del Clima y la Resiliencia (CR2) — Informes sobre megasequía e incendios en Chile.",
+        "Nota de transparencia: los valores numéricos de la sección 4 son datos de DEMOSTRACIÓN listos para reemplazar en el archivo CSV."
+      ]
+    },
+    {
+      "slug": "expansion-agricola-y-forestal",
+      "titulo": "Expansión agrícola y forestal",
+      "color": "#9A6B1F",
+      "colorSuave": "#FBF5EA",
+      "icono": "forest",
+      "resumenCorto": "La sustitución de bosque nativo y matorrales por monocultivos transforma el paisaje, la tenencia de la tierra y el ciclo del agua.",
+      "ilustracion": "/src/assets/images/prob_expansion_agroforestal_1798393519320.jpg",
+      "altIlustracion": "Ilustración editorial de laderas chilenas donde cultivos ordenados y plantaciones forestales avanzan junto a un parche de bosque nativo",
+      "zonasMapa": ["centro", "sur"],
+      "quePasa": "Durante las últimas décadas, extensas laderas y valles cambiaron su cobertura original para dar paso a frutales de exportación y plantaciones forestales exóticas. Aunque estas industrias generan empleo y divisas, su concentración en ciertas comunas reduce la diversidad del paisaje. El desafío es equilibrar producción, agua disponible y bienestar rural.",
+      "donde": {
+        "zona": "Valles interiores de la Zona Central y cordillera de la costa del Sur",
+        "descripcion": "La expansión frutícola destaca en laderas de Valparaíso, Metropolitana, O'Higgins y Maule, mientras que la cobertura forestal intensiva se concentra especialmente entre Maule, Ñuble, Biobío, La Araucanía y Los Ríos."
+      },
+      "porQue": {
+        "causa": "Incentivos históricos a monocultivos de rápida rotación, apertura a mercados de exportación y baja regulación del uso de suelo en laderas.",
+        "problema": "Fragmentación del bosque nativo y homogenización productiva de amplias cuencas rurales.",
+        "efecto": "Menor diversidad biológica, mayor presión sobre el agua y suelos, y alta dependencia económica de un solo rubro."
+      },
+      "cifrasNota": "Indicadores de ejemplo leídos automáticamente desde el archivo de cifras. Todos los números están marcados como DEMOSTRACIÓN.",
+      "aQuienAfecta": {
+        "comunidades": [
+          "Comunidades rurales e indígenas que ven reducido el acceso a agua, leña nativa, recolección y economías diversificadas.",
+          "Trabajadores de temporada expuestos a empleos estacionales y cambios en los modos de vida locales."
+        ],
+        "ecosistemas": [
+          "Bosque esclerófilo y bosque nativo templado fragmentados en parches pequeños y aislados.",
+          "Suelos de ladera con mayor exposición a erosión, pérdida de materia orgánica y uso de agroquímicos."
+        ]
+      },
+      "queSeEstaHaciendo": {
+        "actores": "Pequeños productores agroecológicos, comunidades locales, INDAP, CONAF, universidades y plataformas de monitoreo satelital.",
+        "normas": "Ley sobre Recuperación del Bosque Nativo y Fomento Forestal (Ley 20.283) y programas de ordenamiento territorial regional.",
+        "propuestas": "Fomentar agroecología y mosaicos productivos, proteger quebradas con vegetación nativa y transparentar el cambio de uso de suelo por cuenca."
+      },
+      "fuentes": [
+        "MapBiomas Chile — Metodología abierta de seguimiento de cobertura y uso del suelo (referencia contextual).",
+        "ODEPA e INE — Censos Agropecuarios y Forestales de referencia nacional.",
+        "Nota de transparencia: los valores numéricos de la sección 4 son datos de DEMOSTRACIÓN listos para reemplazar en el archivo CSV."
+      ]
+    },
+    {
+      "slug": "contaminacion-costera-o-industrial",
+      "titulo": "Contaminación costera o industrial",
+      "color": "#475569",
+      "colorSuave": "#F1F5F8",
+      "icono": "coast",
+      "resumenCorto": "Emisiones industriales, descargas marinas y puertos concentrados en bahías específicas afectan la salud local y el maritorio.",
+      "ilustracion": "/src/assets/images/prob_contaminacion_costera_1798393517258.jpg",
+      "altIlustracion": "Ilustración editorial de una bahía chilena con un bote de pesca artesanal frente a silos industriales y columnas suaves de vapor en la costa",
+      "zonasMapa": ["norte", "centro", "sur", "austral"],
+      "quePasa": "A lo largo de la costa chilena existen bahías donde se acumulan complejos energéticos, portuarios, químicos o centros de cultivo marino intensivo. Esta concentración genera episodios de contaminación del aire, el agua y los sedimentos marinos. Las consecuencias recaen principalmente en vecinos, escuelas cercanas y caletas de pesca artesanal.",
+      "donde": {
+        "zona": "Bahías industriales del norte y centro, y fiordos del sur-austral",
+        "descripcion": "Se expresan dos realidades complementarias: cordones industriales y portuarios en bahías del norte y centro-sur (como Mejillones, Huasco, Quintero-Puchuncaví o Coronel), y presiones orgánicas y de residuos en canales y costas del sur y la zona austral."
+      },
+      "porQue": {
+        "causa": "Concentración histórica de industrias de alto impacto en bahías sin normas ambientales acumulativas ni distancia suficiente a zonas habitadas.",
+        "problema": "Sobrecarga de contaminantes en el aire, suelos costeros y columna de agua marina.",
+        "efecto": "Problemas de salud en comunidades vecinas, pérdida de recursos marinos para la pesca artesanal y degradación del fondo costero."
+      },
+      "cifrasNota": "Indicadores de ejemplo leídos automáticamente desde el archivo de cifras. Todos los números están marcados como DEMOSTRACIÓN.",
+      "aQuienAfecta": {
+        "comunidades": [
+          "Niños, personas mayores y familias que habitan cerca de parques industriales costeros expuestos a episodios de contaminación.",
+          "Pescadores artesanales, algueras y recolectores de orilla cuyos medios de vida dependen de una bahía sana."
+        ],
+        "ecosistemas": [
+          "Praderas de algas, bancos de mariscos y fondos marinos alterados por descargas, metales o exceso de nutrientes.",
+          "Aves y mamíferos marinos expuestos a ruido portuario, residuos plásticos y pérdida de alimento."
+        ]
+      },
+      "queSeEstaHaciendo": {
+        "actores": "Organizaciones socioambientales locales, sindicatos de pesca artesanal, municipios, Superintendencia del Medio Ambiente y equipos de salud pública.",
+        "normas": "Planes de Prevención y Descontaminación Atmosférica (PPDA), normativa de emisiones industriales y estándares de calidad de aguas marinas.",
+        "propuestas": "Monitoreo ambiental público en tiempo real, evaluación de impactos acumulativos por bahía, transición energética justa y restauración costera."
+      },
+      "fuentes": [
+        "Superintendencia del Medio Ambiente (SMA) y Ministerio del Medio Ambiente — Redes públicas de fiscalización y planes de descontaminación (referencia contextual).",
+        "Instituto Nacional de Derechos Humanos (INDH) — Mapa de Conflictos Socioambientales en Chile.",
+        "Nota de transparencia: los valores numéricos de la sección 4 son datos de DEMOSTRACIÓN listos para reemplazar en el archivo CSV."
+      ]
+    }
+  ],
+  "acercaDe": {
+    "titulo": "Acerca del observatorio",
+    "introduccion": "El Observatorio Socioecológico de Chile es un sitio editorial abierto pensado para acercar información territorial a cualquier persona, sin exigir formación técnica previa.",
+    "objetivo": "Reunir en un solo lugar lecturas claras sobre las principales tensiones socioecológicas del país, conectando qué ocurre en el paisaje, dónde se expresa, por qué sucede, a quién afecta y qué caminos existen para enfrentarlo.",
+    "metodo": "Cada problemática sigue exactamente la misma estructura de siete secciones para facilitar la comparación y evitar la sobrecarga visual. Separamos siempre el relato editorial de las cifras, distinguimos cuatro dimensiones de análisis (ecológica, social, económica y gobernanza) y marcamos de manera explícita cualquier dato de demostración o vacío de información.",
+    "guiaEdicion": [
+      {
+        "titulo": "1. Editar textos, portadas y artículos (archivo JSON)",
+        "descripcion": "Abre el archivo de textos editoriales (data/contenido.json) en cualquier editor simple. Allí puedes cambiar frases de portada, agregar una nueva problemática con su color o actualizar actores, normas y fuentes sin tocar el HTML ni los estilos."
+      },
+      {
+        "titulo": "2. Editar o reemplazar cifras (archivo CSV)",
+        "descripcion": "Abre el archivo de cifras (data/indicadores.csv) en Excel, LibreOffice Calc o Google Sheets. Mantén las ocho columnas exactas (problematica, dimension, indicador, valor, unidad, anio, lugar, fuente) y guarda en formato CSV UTF-8. Las páginas de cada problemática y la tabla de Datos se actualizarán automáticamente."
+      },
+      {
+        "titulo": "3. Regla de transparencia",
+        "descripcion": "Cuando cargues cifras oficiales verificadas, reemplaza la etiqueta DEMOSTRACIÓN por el nombre completo de la fuente, el año del levantamiento y su cobertura territorial."
+      }
+    ],
+    "fuentesGenerales": [
+      "Dirección General de Aguas (DGA) — Ministerio de Obras Públicas.",
+      "Ministerio del Medio Ambiente (MMA) y Superintendencia del Medio Ambiente (SMA).",
+      "Corporación Nacional Forestal (CONAF) y Servicio Nacional de Prevención y Respuesta ante Desastres (SENAPRED).",
+      "Instituto Nacional de Estadísticas (INE) y Biblioteca del Congreso Nacional (BCN).",
+      "MapBiomas Chile, Centro de Ciencia del Clima y la Resiliencia (CR2) e Instituto Nacional de Derechos Humanos (INDH)."
+    ]
+  }
+}

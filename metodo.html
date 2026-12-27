@@ -1,16 +1,650 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fuentes y métodos · Pulso territorial</title>
-<style>body{background:#f4f4ed;color:#163f36;font:17px/1.65 system-ui;max-width:760px;margin:4vh auto;padding:0 5%}a{color:#096453}h1,h2{font:normal 2em Georgia}h1{font-size:clamp(2.3em,6vw,4em)}nav{display:flex;flex-wrap:wrap;gap:1.4em;border-bottom:1px solid #bfcbc6;padding-bottom:1rem}</style>
-<nav><a href="index.html">Pulso territorial</a><a href="portada.html">Hemeroteca</a><a href="agua.html">Agua</a><a href="sensibilidad.html">Simulación</a></nav>
-<h1>Fuentes y métodos</h1>
-<p>Edición del 27 de diciembre de 2026 · Observatorio Socioecológico de Chile. La fecha de publicación de la web difiere del periodo de cada registro. El botón Actualizar comprueba si hay una edición nueva en este sitio.</p>
-<h2>Cobertura del suelo</h2>
-<p>MapBiomas – Colección 2 de la Serie Anual de Mapas de Cobertura y Uso del Suelo de Chile, consultada el 27 de diciembre de 2026 a través del <a href="https://chile.mapbiomas.org/wp-content/uploads/sites/7/2026/08/statistics_lulc_chile_col2_political_level_234.xlsx">tabulado territorial</a>. El contador agrega seis clases por separado en hectáreas, con correspondencias provisionales para 343 comunas.</p>
-<p>MapBiomas – Colección 3 de la Serie Anual de Mapas de Cobertura y Uso del Suelo de Chile, consultada el 27 de diciembre de 2026 a través del <a href="https://chile.mapbiomas.org/">portal de MapBiomas Chile</a>. La vista de paisaje presenta resúmenes regionales. Evite concatenar las dos colecciones. <a href="https://chile.mapbiomas.org/terminos-de-uso/">Licencia CC BY y condiciones del productor</a>. Selección, cálculos y gráficos del Observatorio.</p>
-<h2>Viviendas y territorio</h2>
-<p><a href="https://censo2024.ine.gob.cl/resultados/">INE, Censo 2024</a>, V4, hoja 2. Cada porcentaje divide viviendas que declaran una fuente por viviendas que informaron origen. Hay 346 fichas y 345 denominadores positivos. Los resultados describen viviendas, sin medir calidad del suministro. Los indicadores sociales de BCN cubren una selección intencional de 23 comunas. Las fichas de monitoreo enlazan sus fuentes y detallan escala y limitaciones.</p>
-<p>Los puntos orientativos representan comunas. El navegador solicita límites simplificados al <a href="https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/DPA/MapServer/5">servicio DPA del MINVU</a>. Sin respuesta se mantienen los puntos. Antártica solo tiene ficha. Evite usar esta referencia para deslindes o superficies.</p>
-<h2>Comparación y simulación</h2>
-<p>De 343 candidatas, se formaron 155 pares sin repetir comunas, dentro de la misma región, con distancia máxima de 150 km entre puntos interiores y razón máxima de 4 a 1 en viviendas elegibles. Se minimizó la suma de distancias. La mediana fue 23,54 km y el máximo 121,62 km. Los umbrales son exploratorios y la selección carece de representatividad nacional.</p>
-<p>La simulación usa diferencias hipotéticas de 155 pares y evalúa la repetición en 40 pares. Se aplican dos pruebas t bilaterales con ajuste de Holm al 5 %. Cada escenario independiente usa 50.000 réplicas y el análisis espacial usa 100.000. Los intervalos de Wilson al 95 % describen el error de Monte Carlo. Ningún escenario prueba un efecto agrícola observado.</p>
-<h2>Archivo histórico</h2><p>Las fichas contienen lecturas editoriales propias y enlaces a las fuentes. La selección de medios es intencional. Los derechos sobre los originales corresponden a sus titulares. Las notas de lectura se guardan en el navegador de este dispositivo.</p></html>
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marco y método · Observatorio Socioecológico de Chile</title>
+<meta name="description" content="Marco de investigación, metodología multiescalar, criterios de validación, red colaborativa de preguntas abiertas y fuentes del Observatorio Socioecológico de Chile.">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="observatorio.css">
+<style>
+.method-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.75fr);
+  gap: 32px;
+  align-items: start;
+  padding: 36px 0 30px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.method-hero h1 {
+  margin-top: 8px;
+}
+
+.method-lead {
+  font-size: clamp(1.06rem, 1.45vw, 1.24rem);
+  line-height: 1.58;
+  color: var(--ink-soft);
+  max-width: 64ch;
+  margin-top: 14px;
+}
+
+.method-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 42px;
+  align-items: start;
+  padding-top: 32px;
+}
+
+.toc {
+  position: sticky;
+  top: 24px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.toc-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.toc a {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--paper-deep);
+}
+
+.toc li:last-child a {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--rust);
+}
+
+.toc-meta {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.prose {
+  min-width: 0;
+}
+
+.chapter {
+  padding-bottom: 36px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapter:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rust);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.chapter h2 {
+  margin-bottom: 16px;
+}
+
+.chapter h3 {
+  margin: 22px 0 8px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.chapter p {
+  max-width: 68ch;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+  line-height: 1.66;
+}
+
+.rule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 16px;
+}
+
+.rule-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.rule-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.04rem;
+  font-weight: 600;
+}
+
+.rule-card p {
+  font-size: 14.5px;
+  line-height: 1.56;
+  margin: 0;
+}
+
+.callout-exhibit {
+  background: var(--slate);
+  color: var(--slate-ink);
+  border: 1px solid var(--slate-border);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  margin: 22px 0;
+}
+
+.callout-exhibit .kicker {
+  color: var(--lime);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.callout-exhibit p {
+  color: var(--slate-ink);
+  margin: 0;
+  max-width: 66ch;
+}
+
+.status-table {
+  margin: 18px 0;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.status-table table th,
+.status-table table td {
+  text-align: left;
+  padding: 11px 14px;
+}
+
+.method-plate {
+  margin: 22px 0;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.method-plate .specimen-frame {
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  aspect-ratio: 4 / 3;
+}
+
+.method-plate-cap {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.method-plate-cap h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.method-plate-cap p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: var(--ink-soft);
+}
+
+/* Obsidian Forum & Network Portal Banner inside Section 06 ---------------- */
+
+.network-portal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+  background: var(--slate);
+  color: var(--slate-ink);
+  border: 1px solid var(--slate-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin: 20px 0 24px;
+}
+
+.network-portal .specimen-frame {
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  aspect-ratio: 4 / 3;
+}
+
+.network-portal-copy {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.network-portal-copy h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.35rem;
+}
+
+.network-portal-copy p {
+  margin: 0;
+  color: var(--slate-muted);
+  font-size: 14.5px;
+}
+
+.network-portal .specimen-frame {
+  border: 0;
+  border-radius: 0;
+  min-height: 210px;
+}
+
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+
+.q-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms var(--ease), transform 160ms var(--ease), background 160ms var(--ease);
+}
+
+.q-card:hover {
+  border-color: var(--rust);
+  background: var(--postit);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.q-card p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.q-card-foot {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--rust);
+  font-weight: 600;
+}
+
+.edition-note {
+  background: var(--card-warm);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  font-size: 14.5px;
+}
+
+@media (max-width: 960px) {
+  .method-hero,
+  .method-layout,
+  .rule-grid,
+  .method-plate,
+  .network-portal {
+    grid-template-columns: 1fr;
+  }
+  .toc {
+    position: static;
+  }
+}
+</style>
+</head>
+<body>
+<header class="obs-header">
+  <div class="obs-header-inner">
+    <a class="obs-brand" href="index.html">Observatorio Socioecológico de Chile</a>
+    <nav class="obs-nav" aria-label="Navegación principal">
+      <a href="index.html">Inicio</a>
+      <a href="red.html">Red de ideas</a>
+      <a href="agua.html">Agua</a>
+      <a href="portada.html">Hemeroteca</a>
+      <a href="metodo.html" aria-current="page">Marco</a>
+    </nav>
+    <a class="obs-cta" href="red.html">Participar en red</a>
+  </div>
+</header>
+
+<main class="obs-main">
+  <section class="method-hero">
+    <div>
+      <span class="kicker">Marco de investigación · De lo simple al rigor metodológico</span>
+      <h1>Cómo investigamos y por qué cuidamos cada dato</h1>
+      <p class="method-lead">Este marco explica cómo estudiamos la historia productiva de Chile, quién recibe sus beneficios y quién asume sus costos humanos y ecológicos. Empieza por el resumen ciudadano en 3 reglas o recorre el protocolo completo.</p>
+    </div>
+    <aside class="postit" aria-label="Principio metodológico">
+      <span class="postit-label">Resumen en 30 segundos</span>
+      <p>1) No mezclamos escalas sin cuidado. 2) Mostramos qué datos faltan. 3) Abrimos las preguntas a toda la ciudadanía.</p>
+      <p class="postit-note">¿Buscas empezar por lo más simple? <a href="index.html#cap-claves">Ver guía visual introductoria →</a> · <a href="red.html">Ir a la Red de ideas</a></p>
+    </aside>
+  </section>
+
+  <div class="method-layout">
+    <aside class="toc" aria-label="Índice del marco">
+      <span class="toc-title">Índice metodológico</span>
+      <ol>
+        <li><a href="#validacion">01. Validación nacional multiescalar</a></li>
+        <li><a href="#cruce">02. Metodología para cruzar datos</a></li>
+        <li><a href="#poder">03. Poder y construcción del conocimiento</a></li>
+        <li><a href="#identidad">04. Fundamentos e identidad social</a></li>
+        <li><a href="#fuentes-historicas">05. Alcance y contraste de fuentes</a></li>
+        <li><a href="#preguntas">06. Red de preguntas abiertas</a></li>
+        <li><a href="#edicion">07. Fuentes y notas técnicas</a></li>
+      </ol>
+      <div class="toc-meta">
+        Escalas: píxel · parcela · localidad · comuna · cuenca · región · país<br>
+        <a href="sensibilidad.html" style="display:inline-block;margin-top:8px">Simulación espacial →</a>
+      </div>
+    </aside>
+
+    <div class="prose">
+      <article class="chapter" id="validacion">
+        <span class="chapter-num">01. Primera validación</span>
+        <h2>Primera validación nacional multiescalar</h2>
+
+        <div class="rule-grid">
+          <div class="rule-card">
+            <h3>Decisión de partida</h3>
+            <p>Caracterizar primero el conjunto de Chile mediante indicadores comunes a varias escalas. Usar la línea base para seleccionar después estudios locales de transformaciones productivas, vulnerabilidad y bienestar. La reconstrucción histórica de largo plazo se mantiene en el alcance del observatorio.</p>
+          </div>
+          <div class="rule-card">
+            <h3>Horizontes temporales independientes</h3>
+            <p>Incorporar cada serie desde su primer registro disponible, conservando la frecuencia original, las lagunas y los cambios metodológicos. Definir períodos comunes para cada análisis según la pregunta y la comparabilidad. Registrar cuándo un dato describe un período anterior a su publicación.</p>
+          </div>
+        </div>
+
+        <figure class="method-plate">
+          <div class="specimen-frame">
+            <img src="/src/assets/images/mamut_comparar_paises_1798390236456.jpg" alt="Ilustración educativa de un mamut pesando en una balanza el territorio real frente al mapa de Chile para explicar comparaciones justas entre escalas" referrerPolicy="no-referrer">
+          </div>
+          <figcaption class="method-plate-cap">
+            <span class="kicker">Lámina educativa · Comparar en igualdad de condiciones</span>
+            <h3>La balanza de las escalas y la evidencia</h3>
+            <p>Un dato nacional o satelital pesa distinto que una encuesta comunal. Antes de sacar conclusiones, comprobamos si un patrón se mantiene al comparar territorios de clima, ruralidad y ecología equivalentes.</p>
+          </figcaption>
+        </figure>
+
+        <h3>Ejemplo de cobertura y vigencia</h3>
+        <p><strong>MapBiomas Chile</strong>, colección 3 documenta mapas continentales de 1996 a 2025, mientras que los tabulados de la colección 2 cubren 1999 a 2024. Es indispensable identificar la colección de cada análisis y evitar concatenarlas como si fueran una misma serie. Asimismo, deben mantenerse los territorios insulares en el inventario nacional aunque falten capas ambientales. El Censo Agropecuario y Forestal corresponde al año agrícola 2020/2021 y el Censo de Población y Vivienda tiene su propio período de referencia.</p>
+
+        <h3>Criterio de validación propuesto</h3>
+        <p>Para cada territorio, el observatorio distingue explícitamente entre cuatro estados de registro, comprueba si las diferencias persisten al cambiar de escala y al comparar territorios de características ecológicas similares, y señala por separado falta de cobertura y vulnerabilidad. La elección de casos deberá poder reconstruirse a partir de los indicadores y sus limitaciones.</p>
+
+        <div class="status-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Estado del dato</th>
+                <th>Tratamiento en el observatorio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Observado</th>
+                <td>Medición directa o censo completo con período de referencia y denominador verificables.</td>
+              </tr>
+              <tr>
+                <th scope="row">Estimado</th>
+                <td>Encuesta muestral o modelación territorial (como CASEN comunal) con intervalo de error explícito.</td>
+              </tr>
+              <tr>
+                <th scope="row">Reservado</th>
+                <td>Dato existente pero suprimido por secreto estadístico o acceso restringido; no equivale a cero.</td>
+              </tr>
+              <tr>
+                <th scope="row">Ausente</th>
+                <td>Sin levantamiento, sin cobertura satelital o sin denominador (como Antártica en P6); se registra como laguna.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="chapter" id="cruce">
+        <span class="chapter-num">02. Integración multiescalar</span>
+        <h2>Metodología propuesta para cruzar datos</h2>
+
+        <h3>Escala y parámetros estimables</h3>
+        <p>El sistema está diseñado para manejar miles de parámetros. Sin embargo, debe distinguirse siempre el inventario de variables disponibles de los parámetros que efectivamente se pueden estimar para cada pregunta según la cantidad de observaciones independientes y la calidad de los datos.</p>
+
+        <h3>Sistema territorial multiescalar</h3>
+        <p>Cada registro conservará su escala original. Se vincularán píxeles satelitales, parcelas, localidades, comunas, cuencas, regiones y el país. Una comuna puede intersectar varias cuencas y una cuenca puede abarcar varias comunas.</p>
+
+        <div class="callout-exhibit">
+          <span class="kicker">Regla de cruce propuesta · Prohibición de reparto ingenuo</span>
+          <p>Registrar la geometría y sus fechas de vigencia, el período observado, la fecha de publicación, la versión, la fuente, las unidades y la incertidumbre. Medir la superficie agrícola dentro de cada intersección. <strong>Si el 40 % de una comuna cae en una cuenca, ese porcentaje no permite asignarle el 40 % de los hogares, los votos ni el empleo.</strong> Mantener esos indicadores en su escala válida y evitar contar dos veces la misma observación.</p>
+        </div>
+
+        <div class="rule-grid">
+          <div class="rule-card">
+            <h3>Producción y ecosistemas</h3>
+            <p>Contrastar cambios de cobertura agrícola en MapBiomas Chile con series de caudal, precipitación y calidad del agua de la DGA. Identificar los terrenos aguas arriba de cada estación. Distinguir el cambio de cobertura, la actividad productiva y el daño ecológico. Reconstruir cambios de propiedad, reglas de acceso, trabajo e infraestructura mediante fuentes históricas.</p>
+          </div>
+          <div class="rule-card">
+            <h3>Bienestar y política</h3>
+            <p>Respetar el diseño de Casen y usar estimaciones comunales específicas donde existan. Comparar resultados del Servel por elección y territorio sin atribuir motivaciones individuales al voto agregado.</p>
+          </div>
+          <div class="rule-card">
+            <h3>Límite de la comparación histórica</h3>
+            <p>Las estimaciones comunales de pobreza permiten comparar comunas en un mismo corte. El informe metodológico de 2024 (p. 11) advierte que los cambios de modelo impiden comparar las estimaciones comunales de distintos años. Para estudiar tendencias, revisar la comparabilidad de las series regionales o buscar otra fuente local.</p>
+          </div>
+          <div class="rule-card">
+            <h3>Movimientos sociales y cobertura</h3>
+            <p>Separar organizaciones, acontecimientos y publicaciones. Un mismo conflicto puede producir muchas noticias. El informe de COES de 2015 y 2016 ilustra la dependencia de la prensa. Buscar registros comunitarios independientes para evaluar omisiones.</p>
+          </div>
+        </div>
+
+        <h3>Validación empírica y cautela causal</h3>
+        <p>Contrastar cada explicación con alternativas, documentar faltantes y comprobar si el resultado se mantiene al cambiar de escala o período. Informar tamaño muestral efectivo, magnitudes e incertidumbre. Reservar conclusiones causales para comparaciones que las justifiquen. Mostrar por separado impactos humanos y ecológicos, su distribución y los criterios empleados para valorarlos.</p>
+      </article>
+
+      <article class="chapter" id="poder">
+        <span class="chapter-num">03. Epistemología y poder</span>
+        <h2>Eje de investigación: el poder y la construcción del conocimiento</h2>
+        <p>En cada época se investigará quién podía definir las categorías de un registro, qué saberes se reconocían como prueba, quién podía cuestionarlos y quién decidía qué conservar y difundir. Las diferencias entre épocas forman parte sustantiva de la investigación y no son un mero ruido técnico.</p>
+        <p>Como criterio de análisis, cada indicador público, catastro o archivo se lee doblemente: primero por lo que logra medir sobre las condiciones de vida o del territorio, y segundo por la arquitectura institucional que produjo esas categorías, fijó sus umbrales y dejó fuera otras experiencias o nombres.</p>
+      </article>
+
+      <article class="chapter" id="identidad">
+        <span class="chapter-num">04. Validación identitaria</span>
+        <h2>Fundamentos del método e identidad social</h2>
+        <p>El observatorio trabaja en la tensión entre dos evidencias complementarias: por un lado, existen procesos materiales verificables —escasez hídrica, pérdida de bosque nativo, deterioro del suelo, precariedad habitacional o desigualdad de ingresos— que afectan de modo concreto a las comunidades; por otro, ningún instrumento de medición es neutro ni agota esa realidad.</p>
+        <p>En Chile, las categorías censales y las encuestas sobre identidad social ofrecen una prueba directa de validación metodológica. Los cambios en la formulación de preguntas sobre pertenencia a pueblos originarios entre los censos de 1992 y 2002, así como los contrastes con series longitudinales como <strong>ELSOC</strong> (COES) o la <strong>Encuesta Bicentenario UC</strong>, obligan a separar lo que cambia por autoidentificación y clima político de lo que cambia por diseño del cuestionario o por transformación demográfica.</p>
+      </article>
+
+      <article class="chapter" id="fuentes-historicas">
+        <span class="chapter-num">05. Larga duración</span>
+        <h2>Alcance histórico y contraste de fuentes</h2>
+        <p>La pregunta por los modos de producción en Chile exige una mirada de larga duración: comprender formas de ocupación territorial previas a la conquista, los quiebres coloniales y las resistencias, la formación de la hacienda y la minería republicana, y las reestructuraciones agrarias, forestales, pesqueras y urbanas del siglo XX —incluyendo la posguerra, la reforma agraria, la dictadura y la transición— contrastando siempre las cifras que circularon en el debate público con la evidencia verificable de archivo.</p>
+        <div class="rule-grid">
+          <div class="rule-card">
+            <h3>Archivos históricos y memoria comunitaria</h3>
+            <p>Cruzar estadísticas estatales con acervos documentales y comunitarios: el <strong>Archivo Nacional</strong>, la <strong>Comunidad de Historia Mapuche</strong>, el <strong>Archivo Sonoro Mapuche</strong>, actas locales, prensa obrera y registros regionales que permiten detectar ausencias en las series oficiales.</p>
+          </div>
+          <div class="rule-card">
+            <h3>Circulación pública contemporánea</h3>
+            <p>Documentar cómo se producen y conservan declaraciones y normas en la <strong>Biblioteca del Congreso Nacional (BCN)</strong>, la <strong>Presidencia</strong> y copias archivadas en <strong>Wayback Machine</strong>, reconociendo las limitaciones de conservación, muestreo y borrado en plataformas como YouTube y X.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="chapter" id="preguntas">
+        <span class="chapter-num">06. Foro colaborativo tipo Obsidian</span>
+        <h2>Red de preguntas abiertas</h2>
+        <p>Las nueve interrogantes del observatorio están conectadas a un espacio web tipo Obsidian donde cada participante puede redactar un cuaderno de texto en Markdown, enlazar otras respuestas con <code>[[wikilinks]]</code> y construir el mapa de redes entre ideas.</p>
+
+        <div class="network-portal">
+          <div class="network-portal-copy">
+            <span class="kicker" style="color:var(--lime)">Espacio de cuadernos y grafo interactivo</span>
+            <h3>Explorar y contribuir en la Red de ideas</h3>
+            <p>Cada respuesta publicada se convierte en un nodo del grafo. Selecciona una pregunta abajo para entrar directamente a su nodo, leer los cuadernos del foro y tejer nuevas conexiones.</p>
+            <div style="margin-top:6px">
+              <a class="btn btn-rust" href="red.html">Abrir espacio Obsidian y mapa de redes →</a>
+            </div>
+          </div>
+          <div class="specimen-frame">
+            <img src="/src/assets/images/mamut_pizarra_ideas_1798390236893.jpg" alt="Ilustración de un mamut conectando cuadernos y notas adhesivas con hilos sobre un gran mapa de Chile en la Red de ideas" referrerPolicy="no-referrer">
+          </div>
+        </div>
+
+        <div class="q-grid" aria-label="Preguntas abiertas enlazadas al espacio Obsidian">
+          <a class="q-card" href="red.html?node=P01">
+            <div>
+              <span class="postit-label">P01 · Modos de producción</span>
+              <p>¿Qué criterios permiten distinguir con rigor un cambio de cobertura satelital de una reestructuración productiva y de un daño ecológico acumulativo?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+          <a class="q-card" href="red.html?node=P02">
+            <div>
+              <span class="postit-label">P02 · Comuna y cuenca</span>
+              <p>¿Cómo enlazar series hidrológicas de estaciones DGA con indicadores socioeconómicos comunales sin incurrir en repartos proporcionales inválidos?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+          <a class="q-card" href="red.html?node=P03">
+            <div>
+              <span class="postit-label">P03 · Territorios insulares</span>
+              <p>¿Qué fuentes locales deben integrarse para que Rapa Nui, Juan Fernández y zonas extremas no desaparezcan cuando faltan capas satelitales continentales?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+          <a class="q-card" href="red.html?node=P04">
+            <div>
+              <span class="postit-label">P04 · Series de pobreza</span>
+              <p>¿Qué combinaciones de series regionales CASEN y registros administrativos permiten reconstruir tendencias locales sin violar el límite de comparabilidad 2024?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+          <a class="q-card" href="red.html?node=P05">
+            <div>
+              <span class="postit-label">P05 · Poder y categorías</span>
+              <p>¿Qué voces y formas de tenencia quedaron invisibilizadas cuando el Estado definió las categorías censales y agropecuarias de cada siglo?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+          <a class="q-card" href="red.html?node=P06">
+            <div>
+              <span class="postit-label">P06 · Prensa y conflicto</span>
+              <p>¿Cuánto subestima la prensa nacional los conflictos socioambientales fuera de la Región Metropolitana frente a los catastros comunitarios independientes?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+          <a class="q-card" href="red.html?node=P07">
+            <div>
+              <span class="postit-label">P07 · Potencia y pares</span>
+              <p>¿Qué variables de clima, ruralidad y tenencia del suelo deben sumarse a los 155 pares comunales antes de contrastar hipótesis sobre agua y agricultura?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+          <a class="q-card" href="red.html?node=P08">
+            <div>
+              <span class="postit-label">P08 · Identidad y encuesta</span>
+              <p>¿Cómo documentar los cambios de pregunta entre censos, ELSOC y Encuesta Bicentenario sin confundir redefinición categorial con cambio social?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+          <a class="q-card" href="red.html?node=P09">
+            <div>
+              <span class="postit-label">P09 · Cuidado y valoración</span>
+              <p>¿Con qué métricas separadas y transparentes evaluar simultáneamente el cuidado de las personas, el equilibrio de las cuencas y la distribución de costos?</p>
+            </div>
+            <span class="q-card-foot">Abrir nodo y cuadernos →</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="chapter" id="edicion">
+        <span class="chapter-num">07. Trazabilidad y atribución</span>
+        <h2>Fuentes, atribución y notas técnicas de esta edición</h2>
+        <div class="edition-note">
+          <strong>Edición del 27 de diciembre de 2026 · Observatorio Socioecológico de Chile.</strong> La fecha de publicación de la web difiere del periodo de cada registro. El botón <em>Actualizar</em> comprueba si hay una edición nueva en este sitio.
+        </div>
+
+        <h3>Cobertura del suelo</h3>
+        <p>MapBiomas – Colección 2 de la Serie Anual de Mapas de Cobertura y Uso del Suelo de Chile, consultada el 27 de diciembre de 2026 a través del <a href="https://chile.mapbiomas.org/wp-content/uploads/sites/7/2026/08/statistics_lulc_chile_col2_political_level_234.xlsx">tabulado territorial</a>. El contador agrega seis clases por separado en hectáreas, con correspondencias provisionales para 343 comunas.</p>
+        <p>MapBiomas – Colección 3 de la Serie Anual de Mapas de Cobertura y Uso del Suelo de Chile, consultada el 27 de diciembre de 2026 a través del <a href="https://chile.mapbiomas.org/">portal de MapBiomas Chile</a>. La vista de paisaje presenta resúmenes regionales. Evite concatenar las dos colecciones. <a href="https://chile.mapbiomas.org/terminos-de-uso/">Licencia CC BY y condiciones del productor</a>. Selección, cálculos y gráficos del Observatorio.</p>
+
+        <h3>Viviendas, agua y cartografía WebGL</h3>
+        <p><a href="https://censo2024.ine.gob.cl/resultados/">INE, Censo 2024</a>, V4, hoja 2. Cada porcentaje divide viviendas que declaran una fuente por viviendas que informaron origen. Hay 346 fichas y 345 denominadores positivos. Los resultados describen viviendas, sin medir calidad del suministro. Los indicadores sociales de BCN cubren una selección intencional de 23 comunas. Las fichas de monitoreo enlazan sus fuentes y detallan escala y limitaciones.</p>
+        <p>La cartografía interactiva del sitio renderiza mediante OpenGL / WebGL los 345 polígonos comunales obtenidos desde el <a href="https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/DPA/MapServer/5">servicio DPA del MINVU</a> y triangulados en el servidor para garantizar resolución limpia y selección exacta por comuna. Antártica solo tiene ficha censal sin geometría. Evite usar esta referencia para deslindes legales o cálculo de superficies oficiales.</p>
+
+        <h3>Comparación y simulación</h3>
+        <p>De 343 candidatas, se formaron 155 pares sin repetir comunas, dentro de la misma región, con distancia máxima de 150 km entre puntos interiores y razón máxima de 4 a 1 en viviendas elegibles. Se minimizó la suma de distancias. La mediana fue 23,54 km y el máximo 121,62 km. Los umbrales son exploratorios y la selección carece de representatividad nacional.</p>
+        <p>La simulación usa diferencias hipotéticas de 155 pares y evalúa la repetición en 40 pares. Se aplican dos pruebas t bilaterales con ajuste de Holm al 5 %. Cada escenario independiente usa 50.000 réplicas y el análisis espacial usa 100.000. Los intervalos de Wilson al 95 % describen el error de Monte Carlo. Ningún escenario prueba un efecto agrícola observado.</p>
+
+        <h3>Archivo histórico y foro de cuadernos</h3>
+        <p>Las fichas de la hemeroteca contienen lecturas editoriales propias y enlaces a las fuentes. La selección de medios es intencional. Los derechos sobre los originales corresponden a sus titulares. Los cuadernos y conexiones publicados en la <a href="red.html">Red de ideas</a> se almacenan en Firestore asociados a la cuenta verificada de cada participante.</p>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="obs-footer">
+  <span>Observatorio Socioecológico de Chile · Marco de investigación y metodología</span>
+  <div class="obs-footer-links">
+    <a href="index.html">Pulso territorial</a>
+    <a href="red.html">Red de ideas</a>
+    <a href="portada.html">Hemeroteca</a>
+    <a href="agua.html">Atlas del agua</a>
+    <a href="sensibilidad.html">Simulación</a>
+  </div>
+</footer>
+</body>
+</html>

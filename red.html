@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red de ideas y cuadernos · Observatorio Socioecológico de Chile</title>
+<meta name="description" content="Espacio colaborativo tipo Obsidian para responder preguntas abiertas con cuadernos de texto en Markdown y tejer mapas de redes entre ideas del Observatorio Socioecológico de Chile.">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="observatorio.css">
+<style>
+html, body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Workspace Instrument Ribbon --------------------------------------------- */
+
+.vault-ribbon {
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vault-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 260px;
+}
+
+.vault-filters input[type="search"] {
+  width: min(280px, 100%);
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13.5px;
+}
+
+.vault-filters select {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.segmented button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 11px;
+  min-height: 32px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(11, 19, 32, 0.08);
+}
+
+.vault-auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.auth-user {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3-Pane Obsidian Shell --------------------------------------------------- */
+
+.obsidian-shell {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 285px minmax(0, 1.05fr) minmax(380px, 0.95fr);
+  min-height: calc(100vh - 122px);
+  background: var(--paper);
+}
+
+.obsidian-shell.mode-graph {
+  grid-template-columns: 270px 0px minmax(0, 1fr);
+}
+
+.obsidian-shell.mode-graph .pane-reader {
+  display: none;
+}
+
+.obsidian-shell.mode-note {
+  grid-template-columns: 285px minmax(0, 1fr) 0px;
+}
+
+.obsidian-shell.mode-note .pane-graph {
+  display: none;
+}
+
+/* Left Pane: Vault Tree --------------------------------------------------- */
+
+.pane-vault {
+  background: var(--card);
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
+}
+
+.vault-group {
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 14px 12px;
+}
+
+.vault-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.vault-group-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.vault-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--rust);
+}
+
+.vault-list {
+  display: grid;
+  gap: 3px;
+}
+
+.vault-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  cursor: pointer;
+  display: grid;
+  gap: 3px;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.vault-item:hover {
+  background: var(--paper);
+  border-color: var(--rule);
+}
+
+.vault-item.active {
+  background: var(--postit);
+  border-color: var(--postit-border);
+}
+
+.vault-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vault-item-title {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.vault-item-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rust);
+  flex-shrink: 0;
+}
+
+.vault-item-code.follower {
+  color: var(--forest);
+}
+
+.vault-item-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Center Pane: Notebook Reader & Composer --------------------------------- */
+
+.pane-reader {
+  background: var(--paper);
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
+  padding: 26px clamp(18px, 3vw, 36px) 48px;
+}
+
+.doc-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: clamp(20px, 2.5vw, 30px);
+  max-width: 78ch;
+  margin-inline: auto;
+  box-shadow: var(--shadow-card);
+}
+
+.doc-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 18px;
+}
+
+.doc-meta-line {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.doc-meta-line strong {
+  color: var(--rust);
+  font-weight: 600;
+}
+
+.doc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.doc-actions .btn {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+
+.doc-title {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.doc-summary {
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.doc-tags {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--rust);
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.md-body {
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.md-body h2 {
+  font-size: 1.32rem;
+  margin: 22px 0 8px;
+}
+
+.md-body h3 {
+  font-size: 1.1rem;
+  margin: 18px 0 6px;
+}
+
+.md-body p {
+  margin: 0 0 13px;
+}
+
+.md-body ul {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}
+
+.md-body li {
+  margin-bottom: 6px;
+}
+
+.md-body blockquote {
+  margin: 14px 0;
+  padding: 12px 16px;
+  background: var(--postit);
+  border: 1px solid var(--postit-border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-style: italic;
+}
+
+.md-body code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--paper-deep);
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--ink);
+}
+
+.wikilink {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--rust);
+  background: var(--postit);
+  border: 1px solid var(--postit-border);
+  padding: 1px 6px;
+  border-radius: 3px;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.wikilink:hover {
+  background: #d8f3f9;
+  border-color: var(--rust);
+  text-decoration: none;
+}
+
+.wikilink.unresolved {
+  color: var(--muted);
+  background: var(--paper-deep);
+  border-color: var(--rule);
+  border-style: dashed;
+}
+
+/* Connections & Backlinks Drawer inside Reader ---------------------------- */
+
+.synapse-section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 16px;
+}
+
+.synapse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.synapse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.synapse-col h4 {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.synapse-list {
+  display: grid;
+  gap: 8px;
+}
+
+.synapse-item {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--paper);
+  display: grid;
+  gap: 4px;
+}
+
+.synapse-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.synapse-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rust);
+  cursor: pointer;
+}
+
+.synapse-link:hover {
+  text-decoration: underline;
+}
+
+.synapse-rel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.synapse-rel.contrasta { color: var(--amber); }
+.synapse-rel.evidencia { color: var(--rust); }
+.synapse-rel.conecta_escala { color: var(--cobalt); }
+
+.synapse-note {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.synapse-del {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  justify-self: start;
+}
+
+.synapse-del:hover {
+  color: #b91c1c;
+  text-decoration: underline;
+}
+
+/* Composer Form ----------------------------------------------------------- */
+
+.composer-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.composer-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.composer-toolbar select {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+
+.composer-textarea {
+  width: 100%;
+  min-height: 270px;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.62;
+  resize: vertical;
+}
+
+.composer-preview {
+  min-height: 270px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--paper);
+}
+
+.form-msg {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--rust);
+}
+
+.form-msg.error {
+  color: #b91c1c;
+}
+
+/* Right Pane: Obsidian Force-Directed Knowledge Graph --------------------- */
+
+.pane-graph {
+  position: relative;
+  background: var(--slate);
+  border-left: 1px solid var(--slate-border);
+  min-height: calc(100vh - 120px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.graph-hud-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.graph-hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.graph-btn {
+  padding: 6px 10px;
+  min-height: 32px;
+  border: 1px solid var(--slate-border);
+  border-radius: var(--radius-sm);
+  background: rgba(20, 36, 56, 0.9);
+  color: var(--slate-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms var(--ease), color 140ms var(--ease), background 140ms var(--ease);
+}
+
+.graph-btn:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.graph-btn[aria-pressed="true"] {
+  background: rgba(123, 214, 226, 0.18);
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.graph-canvas {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.graph-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 8;
+  background: rgba(20, 36, 56, 0.92);
+  border: 1px solid var(--slate-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--slate-muted);
+}
+
+.legend-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.graph-stats {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 8;
+  background: rgba(20, 36, 56, 0.92);
+  border: 1px solid var(--slate-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--slate-muted);
+}
+
+.graph-tooltip {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  background: rgba(20, 36, 56, 0.96);
+  border: 1px solid var(--slate-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+  color: var(--slate-ink);
+  max-width: 260px;
+  box-shadow: 0 10px 26px rgba(20, 36, 56, 0.35);
+}
+
+.graph-tooltip strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.graph-tooltip span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--lime);
+  display: block;
+}
+
+.graph-tooltip small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--slate-muted);
+  line-height: 1.35;
+}
+
+/* Modal for Weaving a New Semantic Connection ----------------------------- */
+
+dialog.conn-dialog {
+  width: min(520px, 94vw);
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(20, 36, 56, 0.28);
+}
+
+dialog.conn-dialog::backdrop {
+  background: rgba(20, 36, 56, 0.65);
+}
+
+.conn-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 1120px) {
+  .obsidian-shell,
+  .obsidian-shell.mode-graph,
+  .obsidian-shell.mode-note {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .pane-vault,
+  .pane-reader {
+    max-height: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pane-graph {
+    min-height: 520px;
+    border-left: 0;
+  }
+  .synapse-grid,
+  .composer-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+<header class="obs-header">
+  <div class="obs-header-inner">
+    <a class="obs-brand" href="index.html">Observatorio Socioecológico de Chile</a>
+    <nav class="obs-nav" aria-label="Navegación principal">
+      <a href="index.html">Inicio</a>
+      <a href="red.html" aria-current="page">Red de ideas</a>
+      <a href="agua.html">Agua</a>
+      <a href="portada.html">Hemeroteca</a>
+      <a href="metodo.html">Marco</a>
+    </nav>
+    <button class="obs-cta" id="btnNewTop" type="button">+ Nuevo cuaderno</button>
+  </div>
+</header>
+
+<section class="guide-banner" id="redGuideBanner" aria-label="Guía rápida para comenzar">
+  <div class="guide-banner-inner">
+    <span class="kicker" style="color:var(--rust);white-space:nowrap">¿Primera vez aquí?</span>
+    <div class="guide-steps-inline">
+      <div class="guide-step-cell"><span class="guide-step-num">01</span><div><strong>Elige una pregunta</strong> a la izquierda para leer qué investiga el observatorio y qué han respondido otras personas.</div></div>
+      <div class="guide-step-cell"><span class="guide-step-num">02</span><div><strong>Escribe tu cuaderno</strong> entrando con Google: usa lenguaje simple, tu experiencia local o una fuente verificable.</div></div>
+      <div class="guide-step-cell"><span class="guide-step-num">03</span><div><strong>Explora el mapa de puntos</strong> a la derecha: cada línea muestra cómo se conectan ideas entre comunas y temas.</div></div>
+    </div>
+    <button type="button" class="btn" id="btnHideRedGuide" style="min-height:34px;padding:5px 12px;font-size:12.5px">Entendido</button>
+  </div>
+</section>
+
+<section class="vault-ribbon" aria-label="Controles del espacio de conocimiento">
+  <div class="vault-filters">
+    <input type="search" id="vaultSearch" placeholder="Buscar ideas, comunas, autores o etiquetas…" aria-label="Buscar en la red de cuadernos">
+    <select id="filterQuestion" aria-label="Filtrar por pregunta abierta">
+      <option value="">Todas las preguntas (P01–P09)</option>
+    </select>
+    <select id="filterScale" aria-label="Filtrar por escala territorial">
+      <option value="">Todas las escalas</option>
+      <option value="pixel">Píxel</option>
+      <option value="parcela">Parcela</option>
+      <option value="localidad">Localidad</option>
+      <option value="comuna">Comuna</option>
+      <option value="cuenca">Cuenca</option>
+      <option value="region">Región</option>
+      <option value="pais">País</option>
+      <option value="multiescalar">Multiescalar</option>
+    </select>
+    <div class="segmented" role="group" aria-label="Modo de vista">
+      <button type="button" data-mode="split" aria-pressed="true">Lectura + Mapa</button>
+      <button type="button" data-mode="graph" aria-pressed="false">Solo mapa</button>
+      <button type="button" data-mode="note" aria-pressed="false">Solo lectura</button>
+    </div>
+    <button type="button" class="btn" id="btnShowRedGuide" style="min-height:34px;padding:5px 11px;font-size:12.5px" hidden>¿Cómo funciona?</button>
+  </div>
+  <div class="vault-auth" id="authZone">
+    <span class="auth-user" id="authStatus">Modo lectura</span>
+    <button class="btn btn-rust" id="btnSignIn" type="button">Entrar con Google</button>
+    <button class="btn" id="btnSignOut" type="button" hidden>Salir</button>
+  </div>
+</section>
+
+<main class="obsidian-shell" id="shell">
+  <!-- Pane 1: Vault Explorer -->
+  <aside class="pane-vault" aria-label="Explorador de preguntas y cuadernos">
+    <div class="vault-group">
+      <div class="vault-group-head">
+        <span class="vault-group-title">Preguntas abiertas</span>
+        <span class="vault-count" id="countQuestions">9</span>
+      </div>
+      <div class="vault-list" id="listQuestions"></div>
+    </div>
+
+    <div class="vault-group">
+      <div class="vault-group-head">
+        <span class="vault-group-title">Cuadernos del foro</span>
+        <span class="vault-count" id="countForum">0</span>
+      </div>
+      <div class="vault-list" id="listForum"></div>
+    </div>
+
+    <div class="vault-group">
+      <div class="vault-group-head">
+        <span class="vault-group-title">Notas base del observatorio</span>
+        <span class="vault-count" id="countSeeds">6</span>
+      </div>
+      <div class="vault-list" id="listSeeds"></div>
+    </div>
+  </aside>
+
+  <!-- Pane 2: Obsidian Reader / Markdown Composer -->
+  <section class="pane-reader" id="readerPane" aria-live="polite">
+    <div class="doc-card" id="docCard">
+      <p class="muted">Cargando cuadernos y conexiones del observatorio…</p>
+    </div>
+  </section>
+
+  <!-- Pane 3: Force-Directed Knowledge Graph Canvas -->
+  <section class="pane-graph" aria-label="Mapa interactivo de redes entre ideas">
+    <div class="graph-hud-top">
+      <div class="graph-hud-group">
+        <button class="graph-btn" id="btnLocalGraph" type="button" aria-pressed="false">Grafo local</button>
+        <button class="graph-btn" id="btnLabels" type="button" aria-pressed="true">Etiquetas</button>
+        <button class="graph-btn" id="btnFitGraph" type="button">Ajustar red</button>
+      </div>
+      <div class="graph-hud-group">
+        <button class="graph-btn" id="btnZoomIn" type="button" aria-label="Acercar grafo">+</button>
+        <button class="graph-btn" id="btnZoomOut" type="button" aria-label="Alejar grafo">−</button>
+      </div>
+    </div>
+
+    <canvas class="graph-canvas" id="graphCanvas" aria-label="Grafo interactivo de preguntas abiertas y cuadernos del foro"></canvas>
+
+    <div class="graph-tooltip" id="graphTooltip" hidden></div>
+
+    <div class="graph-legend" aria-label="Leyenda del grafo">
+      <span class="legend-key"><i class="legend-swatch" style="background:#7bd6e2"></i>Pregunta abierta</span>
+      <span class="legend-key"><i class="legend-swatch" style="background:#68cf9e"></i>Cuaderno del foro</span>
+      <span class="legend-key"><i class="legend-swatch" style="background:#f6d876"></i>Nota base</span>
+    </div>
+
+    <div class="graph-stats" id="graphStats">0 nodos · 0 conexiones</div>
+  </section>
+</main>
+
+<!-- Modal: Weave Semantic Connection -->
+<dialog class="conn-dialog" id="connDialog" aria-labelledby="connTitle">
+  <div class="conn-head">
+    <h3 id="connTitle">Tejer conexión en la red</h3>
+    <button class="btn" id="connClose" type="button" style="min-height:32px;padding:4px 10px">Cerrar</button>
+  </div>
+  <form id="connForm" class="composer-grid">
+    <div class="field">
+      <span>Nodo de origen</span>
+      <input type="text" id="connSourceLabel" readonly>
+      <input type="hidden" id="connSourceId">
+    </div>
+    <label class="field">
+      <span>Conectar con cuaderno o pregunta</span>
+      <select id="connTargetId" required></select>
+    </label>
+    <label class="field">
+      <span>Tipo de vínculo científico</span>
+      <select id="connRelation" required>
+        <option value="extiende">Extiende — profundiza o suma hipótesis</option>
+        <option value="contrasta">Contrasta — cuestiona o plantea evidencia opuesta</option>
+        <option value="evidencia">Evidencia — aporta datos, archivo o cita</option>
+        <option value="conecta_escala">Conecta escala — cruza cuenca, comuna o periodo</option>
+        <option value="pregunta">Abre pregunta — formula una nueva interrogante</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Justificación del enlace (máx. 240 caracteres)</span>
+      <textarea id="connNote" rows="3" maxlength="240" placeholder="Explica brevemente qué une o tensiona estas dos ideas…" style="padding:10px;border:1px solid var(--rule);border-radius:4px"></textarea>
+    </label>
+    <p class="form-msg" id="connMsg"></p>
+    <div style="display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn" type="button" id="connCancel">Cancelar</button>
+      <button class="btn btn-rust" type="submit" id="connSubmit">Guardar conexión</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="obsidian-forum.js"></script>
+<script>
+(() => {
+  const banner = document.getElementById('redGuideBanner');
+  const hideBtn = document.getElementById('btnHideRedGuide');
+  const showBtn = document.getElementById('btnShowRedGuide');
+  const KEY = 'obs_red_guide_dismissed';
+  function apply(hidden) {
+    if (banner) banner.hidden = hidden;
+    if (showBtn) showBtn.hidden = !hidden;
+  }
+  try {
+    apply(localStorage.getItem(KEY) === '1');
+  } catch (_) {}
+  if (hideBtn) hideBtn.addEventListener('click', () => {
+    apply(true);
+    try { localStorage.setItem(KEY, '1'); } catch (_) {}
+  });
+  if (showBtn) showBtn.addEventListener('click', () => {
+    apply(false);
+    try { localStorage.removeItem(KEY); } catch (_) {}
+  });
+})();
+</script>
+</body>
+</html>

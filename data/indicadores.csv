@@ -1,0 +1,16 @@
+problematica,dimension,indicador,valor,unidad,anio,lugar,fuente
+Escasez de agua,ecológica,Variación de caudal medio anual (DEMOSTRACIÓN),-28,%,2024,Cuencas centro-norte,DEMOSTRACIÓN · Valor ilustrativo editable
+Escasez de agua,social,Localidades rurales con reparto en camión aljibe (DEMOSTRACIÓN),42,%,2024,Secano costero e interior,DEMOSTRACIÓN · Valor ilustrativo editable
+Escasez de agua,gobernanza,Cuencas con mesa de gestión hídrica activa (DEMOSTRACIÓN),6,cuencas,2025,Chile continental,DEMOSTRACIÓN · Valor ilustrativo editable
+Pérdida de humedales,ecológica,Humedales urbanos con presión de relleno (DEMOSTRACIÓN),35,%,2024,Litoral centro-sur,DEMOSTRACIÓN · Valor ilustrativo editable
+Pérdida de humedales,gobernanza,Humedales urbanos con declaratoria vigente (DEMOSTRACIÓN),112,sitios,2025,Chile continental,DEMOSTRACIÓN · Valor ilustrativo editable
+Pérdida de humedales,social,Barrios cercanos con riesgo de anegamiento (DEMOSTRACIÓN),24,sectores,2024,Ciudades costeras y fluviales,DEMOSTRACIÓN · Valor ilustrativo editable
+Incendios forestales,ecológica,Superficie afectada en temporada crítica (DEMOSTRACIÓN),120,mil ha,2024,Macrozona centro-sur,DEMOSTRACIÓN · Valor ilustrativo editable
+Incendios forestales,social,Sectores de interfaz urbano-rural en alerta alta (DEMOSTRACIÓN),58,localidades,2025,Valparaíso a La Araucanía,DEMOSTRACIÓN · Valor ilustrativo editable
+Incendios forestales,económica,Predios rurales con pérdida productiva estimada (DEMOSTRACIÓN),310,predios,2024,Secano interior centro-sur,DEMOSTRACIÓN · Valor ilustrativo editable
+Expansión agrícola y forestal,económica,Superficie de monocultivos en cuencas piloto (DEMOSTRACIÓN),48,%,2024,Valles centrales y cordillera de la costa,DEMOSTRACIÓN · Valor ilustrativo editable
+Expansión agrícola y forestal,ecológica,Fragmentación de remanentes de bosque nativo (DEMOSTRACIÓN),31,%,2023,Centro-sur de Chile,DEMOSTRACIÓN · Valor ilustrativo editable
+Expansión agrícola y forestal,social,Comunas rurales con alta dependencia de un rubro (DEMOSTRACIÓN),64,comunas,2024,Maule a Los Ríos,DEMOSTRACIÓN · Valor ilustrativo editable
+Contaminación costera o industrial,social,Bahías con monitoreo comunitario activo (DEMOSTRACIÓN),5,bahías,2025,Litoral norte y centro,DEMOSTRACIÓN · Valor ilustrativo editable
+Contaminación costera o industrial,ecológica,Puntos costeros con alerta de calidad de agua (DEMOSTRACIÓN),18,estaciones,2024,Bahías industriales y fiordos,DEMOSTRACIÓN · Valor ilustrativo editable
+Contaminación costera o industrial,gobernanza,Planes de descontaminación en seguimiento (DEMOSTRACIÓN),7,planes,2025,Territorio nacional,DEMOSTRACIÓN · Valor ilustrativo editable

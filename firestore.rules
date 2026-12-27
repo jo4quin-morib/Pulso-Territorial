@@ -1,0 +1,200 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Hardened Global Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'joaco.morib@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 2
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isQuestionId(id) {
+      return id in ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09'];
+    }
+
+    function isSeedNodeId(id) {
+      return id in [
+        'ref-cuencas-dga',
+        'ref-casen-2024',
+        'ref-mapbiomas-c2-c3',
+        'ref-archivo-categorias',
+        'ref-coes-prensa',
+        'ref-pares-espaciales'
+      ];
+    }
+
+    function isValidScale(scale) {
+      return scale in [
+        'pixel',
+        'parcela',
+        'localidad',
+        'comuna',
+        'cuenca',
+        'region',
+        'pais',
+        'multiescalar'
+      ];
+    }
+
+    function isValidRelation(rel) {
+      return rel in [
+        'extiende',
+        'contrasta',
+        'evidencia',
+        'conecta_escala',
+        'pregunta'
+      ];
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 128));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidNotebook(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'questionId', 'summary', 'body', 'scale',
+          'tags', 'linkedIds', 'authorId', 'authorName', 'authorRole',
+          'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'questionId', 'summary', 'body', 'scale',
+          'tags', 'linkedIds', 'authorId', 'authorName', 'authorRole',
+          'visibility', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.questionId is string && isQuestionId(data.questionId)
+        && data.summary is string && data.summary.size() <= 280
+        && data.body is string && data.body.size() >= 10 && data.body.size() <= 12000
+        && data.scale is string && isValidScale(data.scale)
+        && isValidStringList(data.tags, 8)
+        && isValidStringList(data.linkedIds, 25)
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.authorRole is string && data.authorRole.size() <= 60
+        && data.visibility is string && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConnection(data) {
+      return data.keys().hasAll([
+          'sourceId', 'targetId', 'relation', 'note',
+          'authorId', 'authorName', 'visibility', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'sourceId', 'targetId', 'relation', 'note',
+          'authorId', 'authorName', 'visibility', 'createdAt'
+        ])
+        && data.sourceId is string && isValidId(data.sourceId)
+        && data.targetId is string && isValidId(data.targetId)
+        && data.sourceId != data.targetId
+        && data.relation is string && isValidRelation(data.relation)
+        && data.note is string && data.note.size() <= 240
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.visibility is string && data.visibility == 'public'
+        && data.createdAt is timestamp;
+    }
+
+    function nodeExists(nodeId) {
+      return isQuestionId(nodeId)
+        || isSeedNodeId(nodeId)
+        || exists(/databases/$(database)/documents/notebooks/$(nodeId));
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /notebooks/{notebookId}
+    // -------------------------------------------------------------------------
+    match /notebooks/{notebookId} {
+      allow get: if isValidId(notebookId) && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+
+      allow create: if isVerifiedUser()
+        && isValidId(notebookId)
+        && isValidNotebook(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(notebookId)
+        && isValidNotebook(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().authorId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'slug', 'questionId', 'summary', 'body', 'scale',
+              'tags', 'linkedIds', 'authorName', 'authorRole', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(notebookId)
+        && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /connections/{connectionId}
+    // -------------------------------------------------------------------------
+    match /connections/{connectionId} {
+      allow get: if isValidId(connectionId) && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+
+      allow create: if isVerifiedUser()
+        && isValidId(connectionId)
+        && isValidConnection(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && nodeExists(incoming().sourceId)
+        && nodeExists(incoming().targetId);
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(connectionId)
+        && (existing().authorId == request.auth.uid || isAdmin());
+    }
+  }
+}

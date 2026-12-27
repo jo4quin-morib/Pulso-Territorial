@@ -1,1 +1,132 @@
-#monitor{margin:32px 0;padding:25px 0;border-top:2px solid #1d5746}#monitor h2{font-size:clamp(29px,3.5vw,43px)}#monitor .tools{margin:20px 0;justify-content:start}#monitor .tools select{min-width:0}#monitor .tools label{flex:auto}#summaryMonitor{margin:14px 0;font-weight:600}#measurements{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;align-items:start}.measure{background:#fffef8;border:1px solid #d5dcd1;border-radius:14px;padding:20px;overflow-wrap:anywhere}.measure h3{font-size:17px;font-weight:500;min-height:2.8em;margin:14px 0 0}.reading{font-size:clamp(25px,3vw,36px);letter-spacing:-.04em;display:block}.measure .muted{margin-top:5px;min-height:3em}.measure details{margin:14px 0 0;border-bottom:0;padding:13px 0 0}.measure ol{padding-left:20px;max-height:270px;overflow:auto}.measure li{padding:6px}.pill{font-size:12px;padding:4px 8px;border-radius:5px;background:#e6f1df}.due{background:#ffe6bd;color:#70420d}.missing{padding:18px 0;color:#526960}.jump{display:inline-block;color:#1d5746;margin:8px 0;font-size:15px;font-weight:600}#monitor a{overflow-wrap:anywhere}#where{color:#396c5c}#monitor p{max-width:80ch}
+/* Monitoreo socioecológico — integrado en la paleta enciclopédica cálida */
+
+.jump {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--rust);
+}
+
+#monitor {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+}
+
+#monitor h2 {
+  margin: 8px 0 8px;
+}
+
+#monitor .tools {
+  margin: 18px 0 12px;
+}
+
+#monitor .tools select {
+  min-width: 230px;
+}
+
+#monitor #saveMonitor {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fffdf9;
+}
+
+#monitor #saveMonitor:hover {
+  background: var(--rust);
+  border-color: var(--rust);
+}
+
+#summaryMonitor {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+#measurements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.measure {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.measure .meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.measure h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.measure b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.measure p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.measure .dates {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+
+.measure a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rust);
+}
+
+.scope {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--rust);
+}
+
+.scope.pending {
+  color: var(--amber);
+}
+
+@media (max-width: 850px) {
+  #measurements {
+    grid-template-columns: 1fr;
+  }
+  .measure {
+    padding: 16px;
+  }
+}

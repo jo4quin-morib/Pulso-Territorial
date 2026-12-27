@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "Notebook": {
+      "title": "Notebook",
+      "description": "Cuaderno de texto en Markdown publicado por un participante del foro en respuesta a una pregunta abierta del observatorio, con conexiones tipo Obsidian.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Título breve de la idea o cuaderno de investigación."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Identificador limpio para enlazar el cuaderno con sintaxis [[slug]]."
+        },
+        "questionId": {
+          "type": "string",
+          "enum": ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09"],
+          "description": "Pregunta abierta principal a la que responde el cuaderno."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 280,
+          "description": "Tesis o síntesis corta visible en la lista del espacio y al inspeccionar el nodo."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 12000,
+          "description": "Cuerpo completo en Markdown con enlaces [[...]], referencias y notas de campo."
+        },
+        "scale": {
+          "type": "string",
+          "enum": ["pixel", "parcela", "localidad", "comuna", "cuenca", "region", "pais", "multiescalar"],
+          "description": "Escala territorial principal del análisis."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Lista acotada de hasta 8 etiquetas temáticas."
+        },
+        "linkedIds": {
+          "type": "array",
+          "description": "Lista acotada de hasta 25 IDs de preguntas o cuadernos enlazados."
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de Firebase Auth del autor del cuaderno."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nombre público visible del autor sin exponer PII."
+        },
+        "authorRole": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Disciplina, territorio o rol declarado opcionalmente."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibilidad pública explícita para habilitar consultas seguras en el foro."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor al crear el cuaderno."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor en la última edición."
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "questionId",
+        "summary",
+        "body",
+        "scale",
+        "tags",
+        "linkedIds",
+        "authorId",
+        "authorName",
+        "authorRole",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Connection": {
+      "title": "Connection",
+      "description": "Arista semántica explícita creada por un participante para unir dos cuadernos o un cuaderno con otra pregunta abierta.",
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID del nodo de origen (cuaderno o pregunta P01-P09)."
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID del nodo de destino (cuaderno o pregunta P01-P09)."
+        },
+        "relation": {
+          "type": "string",
+          "enum": ["extiende", "contrasta", "evidencia", "conecta_escala", "pregunta"],
+          "description": "Tipo científico de vínculo entre las dos ideas."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Justificación breve del puente conceptual o empírico."
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de Firebase Auth de quien propuso la conexión."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nombre público de quien propuso la conexión."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibilidad pública explícita para las consultas del grafo."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor al registrar la conexión."
+        }
+      },
+      "required": [
+        "sourceId",
+        "targetId",
+        "relation",
+        "note",
+        "authorId",
+        "authorName",
+        "visibility",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/notebooks/{notebookId}": {
+      "schema": { "$ref": "#/entities/Notebook" },
+      "description": "Cuadernos de texto públicos en Markdown publicados por seguidores para responder preguntas abiertas y enlazarse entre sí."
+    },
+    "/connections/{connectionId}": {
+      "schema": { "$ref": "#/entities/Connection" },
+      "description": "Conexiones semánticas entre cuadernos y preguntas abiertas que construyen el grafo de conocimiento."
+    }
+  }
+}

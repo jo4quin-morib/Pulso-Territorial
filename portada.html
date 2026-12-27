@@ -1,69 +1,967 @@
 <!doctype html>
-<html lang="es-CL"><head><script src="mapa.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Observatorio Socioecológico de Chile</title>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hemeroteca y memoria · Observatorio Socioecológico de Chile</title>
+<meta name="description" content="Hemeroteca histórica 1812–2026, mapa nacional WebGL, paisaje y pobreza comunal, medios y 155 pares comparables en Chile.">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="observatorio.css">
+<link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+<link rel="stylesheet" href="/lib/observatorio-maplibre.css">
 <style>
-*{box-sizing:border-box}body{margin:0;color:#103349;background:#f5fafb;font:17px/1.5 "Segoe UI",sans-serif}
-header,.hero,nav{display:flex;align-items:center;justify-content:space-between;padding:0 8vw;background:#103349;color:white}
-header{padding-block:18px;border-bottom:1px solid #406071;font-size:15px}header span+span{color:#95e4d6}
-.hero{padding-block:36px;gap:3vw}
-h1,h2{font:normal clamp(42px,5.9vw,92px)/1 Georgia,serif;letter-spacing:-.045em;margin:0}
-.hero p{max-width:42ch;color:#d3e8ee;margin:24px 0 32px}
-a{color:#006562;font-weight:600;text-underline-offset:5px}
-.go{display:inline-block;background:#ffc274;color:#103349;text-decoration:none;padding:13px 23px;border-radius:5px}
-.go:hover{background:#ffdaa9}
-figure{margin:0;width:46%;text-align:center;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:52px 52px}
-svg{display:block;width:100%;height:clamp(330px,33vw,510px)}
-svg>path{stroke:#103349;stroke-width:900;fill-rule:evenodd}figcaption{color:#b5d7e2;font-size:14px}
-nav{background:#76d7c9;justify-content:start;gap:6vw;padding-block:20px}
-nav a{color:#103349}a:hover{text-decoration-thickness:3px}
-section{max-width:1100px;margin:auto;padding:55px 5vw}section>a:first-child{float:right;font-size:14px}
-h2{font-size:clamp(32px,4vw,52px);margin-right:100px}section p{max-width:68ch}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
-td,th{text-align:right;padding:9px 6px;border-bottom:1px solid #cbdee4}th:first-child{text-align:left}tbody th{font-weight:400}tbody tr:last-child>*{font-weight:bold}
-td:last-child{position:relative;width:25%;isolation:isolate}i{position:absolute;z-index:-1;background:#bceee6;left:0;top:16%;height:68%}
-@media(max-width:740px){.hero{flex-direction:column;align-items:start}figure{width:100%}svg{height:235px}header,.hero,nav,section{padding-inline:5vw}nav,header{font-size:14px}table{font-size:12px}th,td{padding:8px 2px}td:last-child{width:15%}th{overflow-wrap:anywhere}h1{font-size:10.9vw}section>a:first-child{float:none}h2{margin:15px 0}}
-figure svg{height:clamp(460px,43vw,650px)}figure svg path{stroke:#103349;stroke-width:.6;fill-rule:evenodd}figure svg text{fill:white;font-size:19px}figure svg a:hover path{fill:#ffc274}figure a{color:white}.hero .mapnote{font-size:15px;color:#acd9d9;max-width:38ch}.years{max-width:760px;margin:30px 0}.years a{display:grid;align-items:center;grid-template-columns:55px 1fr 55px;gap:12px;margin:15px 0}.years span{background:#dfeced}.years b{display:block;background:#087e79;height:22px}section+section,details{border-top:1px solid #c6dadd}summary{cursor:pointer;font-weight:bold;padding:14px 0}select{padding:9px;max-width:100%;font:inherit;color:inherit}
-@media(max-width:740px){figure svg{height:460px}header{gap:14px}nav{justify-content:space-between}}
-body{background-color:#f5efdf;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.10' filter='url(%23n)' d='M0 0H170V170H0z'/%3E%3C/svg%3E");color:#252920;--ink:#252920;--red:#a8311c;--rule:#ada690}
-.paper{width:min(92%,1390px);margin:auto;padding:20px 0 34px}
-.paper button,dialog button,.essay button{cursor:pointer;font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left}
-.paper a,section a,dialog a{color:var(--red)}button:hover,.paper a:hover{text-decoration:underline;text-underline-offset:4px}
-.paper button:disabled{opacity:.35;cursor:default}
-.mast,.banner,.ribbon,.railEnd,.closeBar,.mast div,#issues{display:flex;align-items:center;justify-content:space-between;gap:15px}
-.mast,.ribbon,.railEnd,.closeBar,.type,.art,.banner span,.scope summary,.compareBox{font:600 13px/1.45 'Courier New',monospace}
-.mast{border-bottom:1px solid;padding-bottom:12px}.mast div{gap:24px}.mast a{color:inherit;text-decoration:none}.mast>span{text-transform:uppercase;letter-spacing:.065em}.mast button{color:var(--red)}
-.banner{padding:16px 0 20px;border-bottom:5px double}.banner h1{font:bold clamp(45px,6.95vw,112px)/1 Georgia;letter-spacing:-.075em;text-align:center;margin:0}.banner span{text-transform:uppercase;letter-spacing:.09em}.banner span:last-child{text-align:right}
-.desk{display:grid;grid-template-columns:36% 37% 21%;gap:3%;align-items:center;padding:36px 0 30px}
-.art{font-size:11px;font-weight:400;line-height:1.3}.art canvas{display:block;width:100%;border:1px solid;outline:1px solid;outline-offset:4px;margin:6px 0 12px;mix-blend-mode:multiply}
-#reader h2{font:normal clamp(34px,3.5vw,62px)/1 Georgia;letter-spacing:-.05em;margin:12px 0}
-#reader p,dialog p,.essay p{font:normal clamp(17px,1.37vw,22px)/1.48 Georgia;margin:14px 0}
-.type{text-transform:uppercase;letter-spacing:.075em;color:var(--red)}.meta{font:italic 16px Georgia}
-.ref{font:14px/1.45 'Segoe UI',sans-serif;color:#544f45}.ref a{display:inline-block;margin-top:5px}
-.post{position:relative;background:#ffe892;padding:26px 20px 18px;transform:rotate(2.7deg);box-shadow:1px 6px 10px #51472124,0 1px 1px #675d3755;margin:5px 6px 30px}
-.post:before{content:"";position:absolute;background:#d3c39985;box-shadow:0 1px 2px #4432;top:-9px;left:26%;width:48%;height:23px;transform:rotate(-7deg)}
-.post>div,.post button{font:600 13px 'Courier New'}.post p{font:italic clamp(20px,1.65vw,28px)/1.22 Georgia;margin:14px 0 20px}.post button{border-bottom:1px dashed}
-.compareBox{border-top:1px solid;padding:12px 0 0}.compareBox button,.essay button{color:var(--red)}#mate{font-weight:400;margin-top:4px}
-.ribbon{border-top:2px solid;padding-top:14px}.ribbon strong{margin-right:auto;text-transform:uppercase}.ribbon select,dialog select,dialog input{max-width:100%;background:#fff9e9;color:inherit;font:inherit;padding:6px;border:1px solid var(--rule)}
-.ribbon button{font:22px Georgia;border:1px solid;border-radius:50%;width:36px;height:36px;text-align:center}
-#rail{display:flex;overflow:auto;padding:12px 0 6px;scrollbar-width:thin}
-#rail button{position:relative;text-align:center;flex:1 0 66px;padding:25px 0 6px;font:bold 17px Georgia}
-#rail button:before{content:"";position:absolute;background:var(--ink);height:1px;top:10px;left:0;right:0}
-#rail button:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#f5efdf;border:1px solid;top:5px;left:calc(50% - 5px)}
-#rail button[aria-pressed=true]:after{background:var(--red);box-shadow:0 0 0 4px #f5efdf,0 0 0 5px var(--red)}
-#rail button[aria-pressed=true],#issues button[aria-pressed=true],.railEnd>button{color:var(--red);text-decoration:underline;text-underline-offset:5px}
-#issues{justify-content:start;flex-wrap:wrap}.railEnd{margin:10px 0 18px;min-height:30px}.scope{border-block:1px solid var(--rule)}.scope p{max-width:72ch}
-dialog{width:min(880px,94%);background:#f8f1dc;color:inherit;max-height:86vh;border:1px solid;padding:24px;box-shadow:6px 6px #21291f}dialog::backdrop{background:#18201899}
-.closeBar{border-bottom:3px double;padding-bottom:12px;margin-bottom:20px}dialog h3{font:30px/1.05 Georgia;margin:15px 0}.two,.essay{display:grid;grid-template-columns:1fr 1fr;gap:25px}.two>div{min-width:0}.two select{width:100%}.two p:last-child{font-style:italic;border-top:1px solid var(--rule);padding-top:12px}dialog textarea{font:20px/1.5 Georgia;background:#ffe892;border:0;width:100%;padding:18px;resize:vertical}dialog .action{background:var(--ink);color:white;padding:10px 16px;margin:12px 10px 0 0}dialog .hit{display:block;width:100%;padding:12px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}dialog input{width:100%}
-.essay{grid-template-columns:repeat(3,1fr);margin-top:25px}.essay button{font:bold 21px Georgia}
-.hero{background:#233c39;padding-block:42px}.hero h2{margin:0}.go{color:#26251d;background:#ffd66d}.years b,td i{background:#54766a}.years span,td i{background-color:#d7dbbc}section+section,details{border-color:var(--rule)}
-nav{background:#ddd7bd}nav a{color:var(--ink)}
-@media(prefers-reduced-motion:no-preference){#reader.flip{animation:page .35s ease-out}@keyframes page{from{opacity:.25;transform:translateY(7px)}}}
-@media(max-width:960px){.desk{grid-template-columns:38% 58%;gap:24px 4%}.margin{grid-column:1/-1;display:flex;align-items:center;gap:5%}.post{width:60%;margin:5px;transform:rotate(-1deg)}.mast{flex-wrap:wrap}.mast div{flex-wrap:wrap;gap:10px 20px}.banner span{display:none}.banner{justify-content:center}.essay{grid-template-columns:1fr}}
-@media(max-width:650px){.mast{font-size:12px}.banner h1{font-size:9.25vw}.paper{padding-top:12px}.desk{display:flex;flex-direction:column;align-items:stretch;padding-top:14px}.art{width:96%;margin:auto}.art canvas{height:180px;object-fit:cover}.margin{display:block}.post{width:96%;margin:10px auto 24px}.ribbon,.railEnd{flex-wrap:wrap;gap:10px}.ribbon label{order:4;width:100%}.two{grid-template-columns:1fr}dialog{padding:14px}.hero h2{font-size:36px}.meta{line-height:1.35}#issues{gap:12px}.paper button{min-height:32px}}
-#paisaje{overflow-wrap:anywhere}#paisaje h2{font-family:Georgia,serif;line-height:1.08}#paisaje h3{font-size:1.5rem;margin-top:2em}.controles{display:flex;gap:14px;flex-wrap:wrap;margin:24px 0}.controles label{display:grid;gap:5px;max-width:100%;font-size:15px;font-weight:600}.controles select,#criterio{background:white;color:#103349;border:1px solid #7da4ab;border-radius:4px;min-width:0}#serie{padding:24px;background:#103349;color:white;border-radius:6px}#serie strong{color:#92e5d6}.barras{display:flex;align-items:end;height:155px;gap:1%;border-bottom:1px solid #9fbcbd;background:repeating-linear-gradient(to top,transparent 0 24%,#ffffff20 24% 25%)}.barras span{flex:1;background:#74d9c9}.barras span:first-child,.barras span:last-child{background:#ffc274}.eje{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}.listaSocial{max-height:310px;overflow:auto;margin-top:16px}.listaSocial thead{position:sticky;top:0;background:#103349;color:white;z-index:1}.listaSocial td:last-child{width:49%}.listaSocial button{border:0;background:transparent;text-align:left;cursor:pointer;color:#006562;font:inherit;text-decoration:underline}#social,#sistema{padding:1px 18px;background:#e1f2ef;border-left:4px solid #087e79;margin:15px 0}#paisaje summary{white-space:normal}</style></head><body>
+.paper {
+  width: min(1240px, 92vw);
+  margin: auto;
+  padding: 22px 0 34px;
+}
+
+.paper button,
+dialog button,
+.essay button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.paper button:hover,
+dialog button:hover,
+.essay button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.paper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.banner,
+.ribbon,
+.railEnd,
+.closeBar,
+#issues {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.ribbon,
+.railEnd,
+.closeBar,
+.type,
+.art,
+.banner span,
+.scope summary,
+.compareBox {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.banner {
+  padding: 18px 0 22px;
+  border-bottom: 5px double var(--rule-strong);
+}
+
+.banner h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 5.8vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-align: center;
+  margin: 0;
+}
+
+.banner span {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.banner span:last-child {
+  text-align: right;
+}
+
+.desk {
+  display: grid;
+  grid-template-columns: 36% 37% 21%;
+  gap: 3%;
+  align-items: center;
+  padding: 32px 0 28px;
+}
+
+.art {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.art canvas {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--rule-strong);
+  outline: 1px solid var(--rule-strong);
+  outline-offset: 4px;
+  margin: 6px 0 12px;
+  mix-blend-mode: multiply;
+}
+
+#reader h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.85rem, 3.1vw, 3.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  margin: 10px 0;
+}
+
+#reader p,
+dialog p,
+.essay p {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.25vw, 1.22rem);
+  line-height: 1.52;
+  margin: 12px 0;
+  color: var(--ink-soft);
+}
+
+.type {
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--rust);
+  font-weight: 600;
+}
+
+.meta {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15.5px;
+  color: var(--ink-soft);
+}
+
+.ref {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.ref a {
+  display: inline-block;
+  margin-top: 6px;
+}
+
+.post {
+  position: relative;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--rust);
+  padding: 20px 18px 18px;
+  box-shadow: var(--shadow-sm);
+  margin: 5px 6px 26px;
+  border-radius: var(--radius-sm);
+  transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+
+.post:hover {
+  border-color: var(--rust);
+  box-shadow: var(--shadow-md);
+}
+
+.post > div,
+.post button {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+.post p {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1.02rem, 1.3vw, 1.25rem);
+  line-height: 1.38;
+  margin: 12px 0 18px;
+  color: var(--ink);
+}
+
+.post button {
+  border-bottom: 1px solid var(--rust);
+  color: var(--ink);
+}
+
+.compareBox {
+  border-top: 1px solid var(--rule-strong);
+  padding: 12px 0 0;
+}
+
+.compareBox button,
+.essay button {
+  color: var(--rust);
+  font-weight: 600;
+}
+
+#mate {
+  font-weight: 400;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.ribbon {
+  border-top: 2px solid var(--rule-strong);
+  padding-top: 14px;
+}
+
+.ribbon strong {
+  margin-right: auto;
+  text-transform: uppercase;
+}
+
+.ribbon select,
+dialog select,
+dialog input {
+  max-width: 100%;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-body);
+  padding: 7px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.ribbon button {
+  font-family: var(--font-display);
+  font-size: 20px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  text-align: center;
+  background: var(--card);
+}
+
+#rail {
+  display: flex;
+  overflow: auto;
+  padding: 12px 0 6px;
+  scrollbar-width: thin;
+}
+
+#rail button {
+  position: relative;
+  text-align: center;
+  flex: 1 0 66px;
+  padding: 25px 0 6px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+#rail button::before {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+  height: 1px;
+  top: 10px;
+  left: 0;
+  right: 0;
+}
+
+#rail button::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  top: 5px;
+  left: calc(50% - 5px);
+}
+
+#rail button[aria-pressed="true"]::after {
+  background: var(--rust);
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--rust);
+}
+
+#rail button[aria-pressed="true"],
+#issues button[aria-pressed="true"],
+.railEnd > button {
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+#issues {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.railEnd {
+  margin: 10px 0 18px;
+  min-height: 30px;
+}
+
+.scope {
+  border-block: 1px solid var(--rule);
+}
+
+dialog {
+  width: min(880px, 94%);
+  background: var(--card);
+  color: var(--ink);
+  max-height: 86vh;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: 8px 8px 0 rgba(32, 36, 29, 0.2);
+}
+
+dialog::backdrop {
+  background: rgba(24, 32, 24, 0.6);
+}
+
+.closeBar {
+  border-bottom: 3px double var(--rule-strong);
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+
+dialog h3 {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  margin: 14px 0;
+}
+
+.two,
+.essay {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.two > div {
+  min-width: 0;
+}
+
+.two select {
+  width: 100%;
+}
+
+.two p:last-child {
+  font-style: italic;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+
+dialog textarea {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.5;
+  background: var(--postit);
+  color: var(--postit-ink);
+  border: 1px solid var(--postit-border);
+  width: 100%;
+  padding: 16px;
+  resize: vertical;
+  border-radius: 2px;
+}
+
+dialog .action {
+  background: var(--slate);
+  color: var(--slate-ink);
+  padding: 10px 16px;
+  margin: 12px 10px 0 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+dialog .hit {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+dialog input {
+  width: 100%;
+}
+
+/* Sections & Reading Rhythm ------------------------------------------------ */
+
+section {
+  width: min(1240px, 92vw);
+  margin: auto;
+  padding: 48px 0;
+}
+
+section + section {
+  border-top: 1px solid var(--rule);
+}
+
+section > a:first-child {
+  float: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+section h2 {
+  font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+  margin-bottom: 14px;
+  max-width: 24ch;
+}
+
+section h3 {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  margin: 28px 0 10px;
+}
+
+section p {
+  max-width: 68ch;
+  margin: 10px 0;
+  color: var(--ink-soft);
+}
+
+.essay {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 22px;
+}
+
+.essay > div {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.essay button {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* National WebGL Map Exhibit Band ------------------------------------------ */
+
+.hero {
+  background: var(--slate);
+  color: var(--slate-ink);
+  border-block: 3px double var(--rule-strong);
+  padding: 40px 0;
+}
+
+.hero-inner {
+  width: min(1240px, 92vw);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+  gap: 32px;
+  align-items: stretch;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.hero h2 {
+  color: var(--slate-ink);
+  font-size: clamp(2rem, 3.8vw, 3.3rem);
+  margin: 0;
+}
+
+.hero p {
+  color: var(--slate-muted);
+  max-width: 44ch;
+}
+
+.hero label {
+  display: grid;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--lime);
+}
+
+.hero select {
+  background: var(--card);
+  color: var(--ink);
+  max-width: 320px;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 44px;
+  background: var(--postit);
+  color: var(--postit-ink);
+  border: 1px solid var(--postit-border);
+  text-decoration: none;
+  padding: 11px 20px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.go:hover {
+  background: #f5df86;
+  color: var(--postit-ink);
+  text-decoration: none;
+}
+
+.hero .mapnote {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--slate-muted);
+}
+
+.hero .mapnote a {
+  color: var(--lime);
+}
+
+.hero figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.national-stage {
+  height: clamp(500px, 60vh, 660px);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #e8ecef;
+}
+
+.nat-ficha {
+  background: rgba(255, 253, 249, 0.08);
+  border: 1px solid rgba(182, 197, 214, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--slate-ink);
+  display: grid;
+  gap: 8px;
+}
+
+.nat-ficha[hidden] {
+  display: none;
+}
+
+.nat-ficha-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.nat-ficha-head strong {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: #fffdf9;
+}
+
+.nat-ficha-cut {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--lime);
+  white-space: nowrap;
+}
+
+.nat-ficha-region {
+  font-size: 12px;
+  color: var(--slate-muted);
+}
+
+.nat-ficha-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(182, 197, 214, 0.2);
+}
+
+.nat-ficha-kpi {
+  display: grid;
+  gap: 2px;
+}
+
+.nat-ficha-kpi span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--slate-muted);
+}
+
+.nat-ficha-kpi b {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #fffdf9;
+}
+
+.nat-ficha-kpi b.is-nodata {
+  color: #cbd5e1;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.nat-ficha-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding-top: 4px;
+}
+
+.nat-ficha-actions a,
+.nat-ficha-actions button {
+  color: var(--lime);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero figcaption {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--slate-muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero figcaption a {
+  color: var(--lime);
+}
+
+/* Sub-navigation Strip ----------------------------------------------------- */
+
+.subnav {
+  background: var(--card);
+  border-bottom: 1px solid var(--rule);
+  padding: 13px 0;
+}
+
+.subnav-inner {
+  width: min(1240px, 92vw);
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+}
+
+.subnav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.subnav a:hover {
+  color: var(--rust);
+  text-decoration: underline;
+}
+
+/* Landscape, Poverty, Media, and Tables ------------------------------------ */
+
+#paisaje {
+  overflow-wrap: anywhere;
+}
+
+.controles {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+
+.controles label {
+  display: grid;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+#serie {
+  padding: 24px;
+  background: var(--slate);
+  color: var(--slate-ink);
+  border-radius: var(--radius-md);
+  border: 1px solid #10201b;
+}
+
+#serie strong {
+  color: var(--lime);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+#serie p {
+  color: var(--slate-muted);
+}
+
+#serie b {
+  color: #ffffff;
+}
+
+.barras {
+  display: flex;
+  align-items: flex-end;
+  height: 155px;
+  gap: 1%;
+  margin-top: 14px;
+  border-bottom: 1px solid rgba(183, 204, 190, 0.45);
+  background: repeating-linear-gradient(to top, transparent 0 24%, rgba(255, 255, 255, 0.1) 24% 25%);
+}
+
+.barras span {
+  flex: 1;
+  background: #77a896;
+}
+
+.barras span:first-child,
+.barras span:last-child {
+  background: var(--postit);
+}
+
+.eje {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--slate-muted);
+  margin-top: 6px;
+}
+
+#social,
+#sistema {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin: 16px 0;
+  box-shadow: var(--shadow-card);
+}
+
+.listaSocial {
+  max-height: 310px;
+  overflow: auto;
+  margin-top: 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+}
+
+.listaSocial thead {
+  position: sticky;
+  top: 0;
+  background: var(--slate);
+  color: var(--slate-ink);
+  z-index: 1;
+}
+
+.listaSocial thead th {
+  color: var(--slate-ink);
+  border-bottom-color: var(--slate);
+}
+
+.listaSocial td:last-child {
+  width: 49%;
+}
+
+.listaSocial button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--rust);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+td:last-child {
+  position: relative;
+  isolation: isolate;
+}
+
+td i {
+  position: absolute;
+  z-index: -1;
+  background: var(--postit-alt);
+  left: 0;
+  top: 16%;
+  height: 68%;
+}
+
+.years {
+  max-width: 720px;
+  margin: 26px 0;
+}
+
+.years a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 58px 1fr 58px;
+  gap: 12px;
+  margin: 12px 0;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.years a:hover {
+  color: var(--rust);
+}
+
+.years span {
+  background: var(--paper-deep);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.years b {
+  display: block;
+  background: var(--forest);
+  height: 20px;
+}
+
+#pareja {
+  background: var(--postit-alt);
+  border: 1px solid var(--postit-border);
+  padding: 14px 18px;
+  border-radius: 2px;
+  margin: 14px 0;
+  color: var(--postit-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #reader.flip {
+    animation: page 0.35s ease-out;
+  }
+  @keyframes page {
+    from { opacity: 0.25; transform: translateY(7px); }
+  }
+}
+
+@media (max-width: 960px) {
+  .desk {
+    grid-template-columns: 40% 56%;
+    gap: 24px 4%;
+  }
+  .margin {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 5%;
+  }
+  .post {
+    width: 60%;
+    margin: 5px;
+  }
+  .banner span {
+    display: none;
+  }
+  .banner {
+    justify-content: center;
+  }
+  .essay,
+  .hero-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .desk {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 14px;
+  }
+  .art {
+    width: 100%;
+  }
+  .art canvas {
+    height: 190px;
+    object-fit: cover;
+  }
+  .margin {
+    display: block;
+  }
+  .post {
+    width: 100%;
+    margin: 10px 0 22px;
+  }
+  .ribbon,
+  .railEnd {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ribbon label {
+    order: 4;
+    width: 100%;
+  }
+  .two {
+    grid-template-columns: 1fr;
+  }
+  dialog {
+    padding: 16px;
+  }
+  section > a:first-child {
+    float: none;
+    display: block;
+    margin-bottom: 8px;
+  }
+}
+</style>
+</head>
+<body>
+<header class="obs-header">
+  <div class="obs-header-inner">
+    <a class="obs-brand" href="index.html">Observatorio Socioecológico de Chile</a>
+    <nav class="obs-nav" aria-label="Navegación principal">
+      <a href="index.html">Inicio</a>
+      <a href="red.html">Red de ideas</a>
+      <a href="agua.html">Agua</a>
+      <a href="portada.html" aria-current="page">Hemeroteca</a>
+      <a href="metodo.html">Marco</a>
+    </nav>
+    <button id="myNotes" class="obs-cta" type="button">Mis notas · <span id="totalNotes">0</span></button>
+  </div>
+</header>
+
 <main>
 <div id="inicio" class="paper">
-<div class="mast"><span>✳ &nbsp; Observatorio Socioecológico de Chile</span><div><a href="#mapa">Mapa nacional</a><a href="#paisaje">Paisaje y pobreza</a><a href="index.html">Pulso territorial</a><button id="myNotes">Mis notas <span id="totalNotes">0</span></button></div></div>
 <div class="banner"><span>Hemeroteca<br>digital</span><h1>¿Quién cuenta Chile?</h1><span>1812 — 2026<br>Edición pública</span></div>
 <div class="desk">
 <div class="art"><canvas id="harbour" width="1050" height="735" role="img" aria-label="Ilustración original de un velero frente a un puerto entre cerros"></canvas><div>Puerto imaginado · Ilustración del Observatorio</div></div>
@@ -349,16 +1247,44 @@ document.addEventListener('pieceYear',e=>{
 })
 })();
 </script>
-<div class="hero" id="mapa"><div>
-<h2>Un lugar en el mapa</h2>
-<p><label>Capa territorial <select id="capa" style="color:#103349"><option value="-1">Comunas · acceso al Censo</option><option value="1">Pobreza por ingresos 2022</option><option value="3">Pobreza multidimensional 2022</option></select></label></p><p id="leyenda"></p>
-<a class="go" href="agua.html">Abrir el mapa comunal</a>
-<p class="mapnote">16 regiones · Las islas se muestran a otra escala. <a href="#inicio" style="color:white">Volver al archivo ↑</a></p>
+<div class="hero" id="mapa">
+<div class="hero-inner">
+  <div class="hero-copy">
+    <span class="kicker" style="color:var(--lime)">Cartografía vectorial · OpenGL / WebGL · MINVU DPA</span>
+    <h2>Un lugar en el mapa</h2>
+    <p>Explora las 345 comunas continentales e insulares en alta resolución. Cambia de capa para contrastar acceso al Censo 2024 o el piloto comunal de pobreza 2022.</p>
+    <label for="capa">Capa territorial
+      <select id="capa">
+        <option value="-1">Comunas · acceso al Censo</option>
+        <option value="1">Pobreza por ingresos 2022</option>
+        <option value="3">Pobreza multidimensional 2022</option>
+      </select>
+    </label>
+    <p id="leyenda"></p>
+    <div id="natFicha" class="nat-ficha" aria-live="polite" hidden></div>
+    <a class="go" href="agua.html">Abrir el atlas comunal completo →</a>
+    <p class="mapnote">16 regiones · Rapa Nui y Juan Fernández con salto directo. <a href="#inicio">Volver al archivo ↑</a></p>
+  </div>
+  <figure>
+    <div id="nationalStage" class="national-stage" aria-label="Mapa nacional interactivo en MapLibre GL JS de las 345 comunas de Chile"></div>
+    <figcaption>
+      <span id="estadoMapa">Cargando cartografía en MapLibre GL JS…</span>
+      <span><a href="agua.html?cut=12202">Antártica · ficha sin geometría</a></span>
+    </figcaption>
+  </figure>
 </div>
-<figure>
-<svg viewBox="0 0 500 760" role="img" aria-label="Chile de Arica al extremo austral y recuadros insulares"><a href="agua.html?cut=11302" tabindex="-1"><title>O&#x27;Higgins</title><path fill="#77ddca" d="M145.47,560.34m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05503" tabindex="-1"><title>Hijuelas</title><path fill="#77ddca" d="M169.98,267.35m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08308" tabindex="-1"><title>Quilaco</title><path fill="#b2ebd9" d="M162.78,356.22m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09209" tabindex="-1"><title>Renaico</title><path fill="#77ddca" d="M148.97,351.66m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09202" tabindex="-1"><title>Collipulli</title><path fill="#77ddca" d="M153.35,356.41m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=15201" tabindex="-1"><title>Putre</title><path fill="#77ddca" d="M194.71,41.11m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07110" tabindex="-1"><title>San Rafael</title><path fill="#77ddca" d="M164.45,308.83m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08311" tabindex="-1"><title>Santa Bárbara</title><path fill="#b2ebd9" d="M159.75,350.08m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12102" tabindex="-1"><title>Laguna Blanca</title><path fill="#b2ebd9" d="M167.15,645.78m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11303" tabindex="-1"><title>Tortel</title><path fill="#77ddca" d="M138.84,550.27m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07203" tabindex="-1"><title>Pelluhue</title><path fill="#77ddca" d="M149.14,319.46m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08309" tabindex="-1"><title>Quilleco</title><path fill="#b2ebd9" d="M158.97,345.82m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14202" tabindex="-1"><title>Futrono</title><path fill="#b2ebd9" d="M154.56,395.21m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09111" tabindex="-1"><title>Nueva Imperial</title><path fill="#77ddca" d="M143.54,369.31m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06309" tabindex="-1"><title>Pumanque</title><path fill="#b2ebd9" d="M161.60,296.78m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13130" tabindex="-1"><title>San Miguel</title><path fill="#77ddca" d="M176.16,278.05m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03303" tabindex="-1"><title>Freirina</title><path fill="#77ddca" d="M168.24,199.46m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04204" tabindex="-1"><title>Salamanca</title><path fill="#b2ebd9" d="M176.19,251.44m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13118" tabindex="-1"><title>Macul</title><path fill="#77ddca" d="M176.87,278.01m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07309" tabindex="-1"><title>Vichuquén</title><path fill="#77ddca" d="M156.94,300.96m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06205" tabindex="-1"><title>Navidad</title><path fill="#b2ebd9" d="M159.75,286.87m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03201" tabindex="-1"><title>Chañaral</title><path fill="#77ddca" d="M179.01,162.47m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04202" tabindex="-1"><title>Canela</title><path fill="#b2ebd9" d="M165.03,244.05m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16203" tabindex="-1"><title>Coelemu</title><path fill="#b2ebd9" d="M146.67,329.97m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13119" tabindex="-1"><title>Maipú</title><path fill="#77ddca" d="M173.93,278.51m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06301" tabindex="-1"><title>San Fernando</title><path fill="#b2ebd9" d="M177.09,299.34m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07108" tabindex="-1"><title>Río Claro</title><path fill="#77ddca" d="M167.58,308.95m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16204" tabindex="-1"><title>Ninhue</title><path fill="#b2ebd9" d="M151.57,327.32m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13123" tabindex="-1"><title>Providencia</title><path fill="#77ddca" d="M176.69,276.90m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16101" tabindex="-1"><title>Chillán</title><path fill="#b2ebd9" d="M156.40,332.22m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13131" tabindex="-1"><title>San Ramón</title><path fill="#77ddca" d="M176.29,278.78m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10105" tabindex="-1"><title>Frutillar</title><path fill="#b2ebd9" d="M141.72,413.33m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13120" tabindex="-1"><title>Ñuñoa</title><path fill="#77ddca" d="M176.88,277.48m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=01403" tabindex="-1"><title>Colchane</title><path fill="#77ddca" d="M202.99,53.91m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05602" tabindex="-1"><title>Algarrobo</title><path fill="#77ddca" d="M162.88,275.35m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12101" tabindex="-1"><title>Punta Arenas</title><path fill="#b2ebd9" d="M166.36,669.09m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05803" tabindex="-1"><title>Olmué</title><path fill="#77ddca" d="M169.86,270.43m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13603" tabindex="-1"><title>Isla de Maipo</title><path fill="#77ddca" d="M171.81,282.39m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04304" tabindex="-1"><title>Punitaqui</title><path fill="#b2ebd9" d="M165.91,235.43m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13601" tabindex="-1"><title>Talagante</title><path fill="#77ddca" d="M172.79,281.29m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16304" tabindex="-1"><title>San Fabián</title><path fill="#b2ebd9" d="M168.62,332.74m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08111" tabindex="-1"><title>Tomé</title><path fill="#b2ebd9" d="M144.53,331.71m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08108" tabindex="-1"><title>San Pedro de La paz</title><path fill="#b2ebd9" d="M141.50,336.71m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04105" tabindex="-1"><title>Paihuano</title><path fill="#b2ebd9" d="M179.85,223.57m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10304" tabindex="-1"><title>Puyehue</title><path fill="#b2ebd9" d="M151.60,406.15m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07102" tabindex="-1"><title>Constitución</title><path fill="#77ddca" d="M153.82,309.94m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09101" tabindex="-1"><title>Temuco</title><path fill="#77ddca" d="M148.17,368.62m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06114" tabindex="-1"><title>Quinta de Tilcoco</title><path fill="#b2ebd9" d="M171.23,292.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04102" tabindex="-1"><title>Coquimbo</title><path fill="#b2ebd9" d="M166.55,223.56m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05402" tabindex="-1"><title>Cabildo</title><path fill="#77ddca" d="M173.19,260.00m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02102" tabindex="-1"><title>Mejillones</title><path fill="#b2ebd9" d="M183.54,107.63m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10103" tabindex="-1"><title>Cochamó</title><path fill="#b2ebd9" d="M154.35,425.77m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10108" tabindex="-1"><title>Maullín</title><path fill="#b2ebd9" d="M136.15,423.65m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10106" tabindex="-1"><title>Los Muermos</title><path fill="#b2ebd9" d="M134.89,418.85m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10107" tabindex="-1"><title>Llanquihue</title><path fill="#b2ebd9" d="M141.41,415.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04203" tabindex="-1"><title>Los Vilos</title><path fill="#b2ebd9" d="M167.66,251.94m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05501" tabindex="-1"><title>Quillota</title><path fill="#77ddca" d="M167.05,267.99m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09103" tabindex="-1"><title>Cunco</title><path fill="#77ddca" d="M156.68,373.96m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02104" tabindex="-1"><title>Taltal</title><path fill="#b2ebd9" d="M188.42,145.11m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02202" tabindex="-1"><title>Ollagüe</title><path fill="#b2ebd9" d="M208.75,86.00m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06303" tabindex="-1"><title>Chimbarongo</title><path fill="#b2ebd9" d="M171.08,299.26m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05506" tabindex="-1"><title>Nogales</title><path fill="#77ddca" d="M168.92,264.58m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09114" tabindex="-1"><title>Pitrufquén</title><path fill="#77ddca" d="M144.35,376.57m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13102" tabindex="-1"><title>Cerrillos</title><path fill="#77ddca" d="M175.25,278.19m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16301" tabindex="-1"><title>San Carlos</title><path fill="#b2ebd9" d="M156.85,327.88m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06110" tabindex="-1"><title>Mostazal</title><path fill="#b2ebd9" d="M176.88,285.78m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13113" tabindex="-1"><title>La Reina</title><path fill="#77ddca" d="M177.81,277.28m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08202" tabindex="-1"><title>Arauco</title><path fill="#b2ebd9" d="M137.54,344.13m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07302" tabindex="-1"><title>Hualañé</title><path fill="#77ddca" d="M161.80,303.10m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06104" tabindex="-1"><title>Coltauco</title><path fill="#b2ebd9" d="M169.75,291.58m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04303" tabindex="-1"><title>Monte Patria</title><path fill="#b2ebd9" d="M175.54,234.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09115" tabindex="-1"><title>Pucón</title><path fill="#77ddca" d="M159.26,380.12m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06308" tabindex="-1"><title>Placilla</title><path fill="#b2ebd9" d="M170.06,297.16m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07106" tabindex="-1"><title>Pelarco</title><path fill="#77ddca" d="M165.57,310.52m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16206" tabindex="-1"><title>Ránquil</title><path fill="#b2ebd9" d="M148.54,332.34m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09106" tabindex="-1"><title>Galvarino</title><path fill="#77ddca" d="M145.80,364.74m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05702" tabindex="-1"><title>Catemu</title><path fill="#77ddca" d="M171.95,264.80m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10205" tabindex="-1"><title>Dalcahue</title><path fill="#b2ebd9" d="M132.37,436.48m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09205" tabindex="-1"><title>Lonquimay</title><path fill="#77ddca" d="M168.61,365.60m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13302" tabindex="-1"><title>Lampa</title><path fill="#77ddca" d="M173.23,274.36m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14203" tabindex="-1"><title>Lago Ranco</title><path fill="#b2ebd9" d="M155.82,400.11m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09113" tabindex="-1"><title>Perquenco</title><path fill="#77ddca" d="M150.81,364.41m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06108" tabindex="-1"><title>Machalí</title><path fill="#b2ebd9" d="M182.02,292.75m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03202" tabindex="-1"><title>Diego de Almagro</title><path fill="#77ddca" d="M196.87,157.48m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08203" tabindex="-1"><title>Cañete</title><path fill="#b2ebd9" d="M137.03,354.72m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09206" tabindex="-1"><title>Los Sauces</title><path fill="#77ddca" d="M145.99,356.34m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12402" tabindex="-1"><title>Torres del Paine</title><path fill="#b2ebd9" d="M143.99,617.84m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16302" tabindex="-1"><title>Coihueco</title><path fill="#b2ebd9" d="M163.44,333.91m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04201" tabindex="-1"><title>Illapel</title><path fill="#b2ebd9" d="M171.99,246.17m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16106" tabindex="-1"><title>Pinto</title><path fill="#b2ebd9" d="M164.26,336.76m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08304" tabindex="-1"><title>Laja</title><path fill="#b2ebd9" d="M148.92,344.40m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09112" tabindex="-1"><title>Padre Las Casas</title><path fill="#77ddca" d="M148.25,370.89m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16205" tabindex="-1"><title>Portezuelo</title><path fill="#b2ebd9" d="M150.22,330.70m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13202" tabindex="-1"><title>Pirque</title><path fill="#77ddca" d="M178.15,281.84m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13105" tabindex="-1"><title>El Bosque</title><path fill="#77ddca" d="M175.81,279.19m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14105" tabindex="-1"><title>Máfil</title><path fill="#b2ebd9" d="M145.02,387.58m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13108" tabindex="-1"><title>Independencia</title><path fill="#77ddca" d="M175.94,276.64m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05601" tabindex="-1"><title>San Antonio</title><path fill="#77ddca" d="M164.08,281.05m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13403" tabindex="-1"><title>Calera de Tango</title><path fill="#77ddca" d="M174.18,280.16m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05405" tabindex="-1"><title>Zapallar</title><path fill="#77ddca" d="M166.58,262.78m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04104" tabindex="-1"><title>La Higuera</title><path fill="#b2ebd9" d="M172.23,209.84m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14102" tabindex="-1"><title>Corral</title><path fill="#b2ebd9" d="M137.42,392.65m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13117" tabindex="-1"><title>Lo Prado</title><path fill="#77ddca" d="M175.15,277.24m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09102" tabindex="-1"><title>Carahue</title><path fill="#77ddca" d="M138.85,368.31m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12302" tabindex="-1"><title>Primavera</title><path fill="#b2ebd9" d="M197.28,656.09m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14204" tabindex="-1"><title>Río Bueno</title><path fill="#b2ebd9" d="M148.53,401.64m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13301" tabindex="-1"><title>Colina</title><path fill="#77ddca" d="M176.99,272.04m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05802" tabindex="-1"><title>Limache</title><path fill="#77ddca" d="M167.89,270.39m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02103" tabindex="-1"><title>Sierra Gorda</title><path fill="#b2ebd9" d="M194.97,113.02m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16102" tabindex="-1"><title>Bulnes</title><path fill="#b2ebd9" d="M153.03,335.07m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09208" tabindex="-1"><title>Purén</title><path fill="#77ddca" d="M142.00,356.51m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05502" tabindex="-1"><title>Calera</title><path fill="#77ddca" d="M168.72,266.59m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02302" tabindex="-1"><title>María Elena</title><path fill="#b2ebd9" d="M193.46,95.30m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08102" tabindex="-1"><title>Coronel</title><path fill="#b2ebd9" d="M141.81,338.83m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05706" tabindex="-1"><title>Santa María</title><path fill="#77ddca" d="M176.64,264.51m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03101" tabindex="-1"><title>Copiapó</title><path fill="#77ddca" d="M187.39,178.44m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08206" tabindex="-1"><title>Los Álamos</title><path fill="#b2ebd9" d="M139.76,351.30m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10203" tabindex="-1"><title>Chonchi</title><path fill="#b2ebd9" d="M130.22,443.56m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13127" tabindex="-1"><title>Recoleta</title><path fill="#77ddca" d="M176.38,276.66m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05605" tabindex="-1"><title>El Tabo</title><path fill="#77ddca" d="M163.26,277.88m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13402" tabindex="-1"><title>Buin</title><path fill="#77ddca" d="M175.19,282.25m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10401" tabindex="-1"><title>Chaitén</title><path fill="#b2ebd9" d="M150.15,449.57m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07305" tabindex="-1"><title>Rauco</title><path fill="#77ddca" d="M165.47,302.84m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10109" tabindex="-1"><title>Puerto Varas</title><path fill="#b2ebd9" d="M152.13,414.18m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08312" tabindex="-1"><title>Tucapel</title><path fill="#b2ebd9" d="M160.29,342.44m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16202" tabindex="-1"><title>Cobquecura</title><path fill="#b2ebd9" d="M146.64,324.38m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07402" tabindex="-1"><title>Colbún</title><path fill="#77ddca" d="M173.80,322.20m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07303" tabindex="-1"><title>Licantén</title><path fill="#77ddca" d="M157.97,303.27m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05101" tabindex="-1"><title>Valparaíso</title><path fill="#77ddca" d="M162.63,271.63m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13128" tabindex="-1"><title>Renca</title><path fill="#77ddca" d="M175.04,276.46m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03301" tabindex="-1"><title>Vallenar</title><path fill="#77ddca" d="M173.30,198.61m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11401" tabindex="-1"><title>Chile Chico</title><path fill="#77ddca" d="M148.98,524.71m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11102" tabindex="-1"><title>Lago Verde</title><path fill="#77ddca" d="M155.66,477.08m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=01401" tabindex="-1"><title>Pozo Almonte</title><path fill="#77ddca" d="M192.61,75.41m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16201" tabindex="-1"><title>Quirihue</title><path fill="#b2ebd9" d="M149.40,325.49m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05304" tabindex="-1"><title>San Esteban</title><path fill="#77ddca" d="M180.30,264.12m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11203" tabindex="-1"><title>Guaitecas</title><path fill="#77ddca" d="M128.13,466.41m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07109" tabindex="-1"><title>San Clemente</title><path fill="#77ddca" d="M175.40,317.26m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09109" tabindex="-1"><title>Loncoche</title><path fill="#77ddca" d="M148.04,381.26m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11101" tabindex="-1"><title>Coyhaique</title><path fill="#77ddca" d="M159.85,498.77m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12301" tabindex="-1"><title>Porvenir</title><path fill="#b2ebd9" d="M199.84,670.76m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05201" tabindex="-1"><title>Isla de Pascua</title><path fill="#77ddca" d="M361.00,418.00m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03304" tabindex="-1"><title>Huasco</title><path fill="#77ddca" d="M169.98,192.32m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10207" tabindex="-1"><title>Queilén</title><path fill="#b2ebd9" d="M135.30,446.25m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08105" tabindex="-1"><title>Hualqui</title><path fill="#b2ebd9" d="M144.99,339.70m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06115" tabindex="-1"><title>Rengo</title><path fill="#b2ebd9" d="M174.66,294.28m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09104" tabindex="-1"><title>Curarrehue</title><path fill="#77ddca" d="M164.01,380.24m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13124" tabindex="-1"><title>Pudahuel</title><path fill="#77ddca" d="M173.17,276.81m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06203" tabindex="-1"><title>Litueche</title><path fill="#b2ebd9" d="M161.28,288.51m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13107" tabindex="-1"><title>Huechuraba</title><path fill="#77ddca" d="M176.33,275.93m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03102" tabindex="-1"><title>Caldera</title><path fill="#77ddca" d="M173.93,175.42m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04301" tabindex="-1"><title>Ovalle</title><path fill="#b2ebd9" d="M163.49,232.45m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=01107" tabindex="-1"><title>Alto Hospicio</title><path fill="#77ddca" d="M185.23,66.69m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16207" tabindex="-1"><title>Trehuaco</title><path fill="#b2ebd9" d="M148.40,328.78m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06202" tabindex="-1"><title>La Estrella</title><path fill="#b2ebd9" d="M162.91,290.10m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10102" tabindex="-1"><title>Calbuco</title><path fill="#b2ebd9" d="M140.21,424.64m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09116" tabindex="-1"><title>Saavedra</title><path fill="#77ddca" d="M138.91,371.55m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13501" tabindex="-1"><title>Melipilla</title><path fill="#77ddca" d="M168.07,282.40m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05705" tabindex="-1"><title>Putaendo</title><path fill="#77ddca" d="M177.30,261.06m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06106" tabindex="-1"><title>Graneros</title><path fill="#b2ebd9" d="M174.90,287.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06304" tabindex="-1"><title>Lolol</title><path fill="#b2ebd9" d="M162.11,300.04m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04103" tabindex="-1"><title>Andacollo</title><path fill="#b2ebd9" d="M169.80,224.11m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08301" tabindex="-1"><title>Los Ángeles</title><path fill="#b2ebd9" d="M151.82,346.22m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13504" tabindex="-1"><title>María Pinto</title><path fill="#77ddca" d="M168.37,278.13m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10101" tabindex="-1"><title>Puerto Montt</title><path fill="#b2ebd9" d="M148.86,421.27m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04106" tabindex="-1"><title>Vicuña</title><path fill="#b2ebd9" d="M179.15,217.98m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06204" tabindex="-1"><title>Marchihue</title><path fill="#b2ebd9" d="M162.15,292.93m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14108" tabindex="-1"><title>Panguipulli</title><path fill="#b2ebd9" d="M156.08,388.74m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09210" tabindex="-1"><title>Traiguén</title><path fill="#77ddca" d="M147.56,361.05m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08306" tabindex="-1"><title>Nacimiento</title><path fill="#b2ebd9" d="M145.32,346.92m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06113" tabindex="-1"><title>Pichidegua</title><path fill="#b2ebd9" d="M166.40,292.83m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09119" tabindex="-1"><title>Vilcún</title><path fill="#77ddca" d="M155.79,369.31m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13112" tabindex="-1"><title>La Pintana</title><path fill="#77ddca" d="M176.39,279.51m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10305" tabindex="-1"><title>Río Negro</title><path fill="#b2ebd9" d="M136.95,407.21m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04305" tabindex="-1"><title>Río Hurtado</title><path fill="#b2ebd9" d="M175.76,227.37m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08302" tabindex="-1"><title>Antuco</title><path fill="#b2ebd9" d="M163.75,344.68m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06305" tabindex="-1"><title>Nancagua</title><path fill="#b2ebd9" d="M168.31,298.21m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07403" tabindex="-1"><title>Longaví</title><path fill="#77ddca" d="M163.61,322.71m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11201" tabindex="-1"><title>Aysén</title><path fill="#77ddca" d="M140.55,510.06m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09120" tabindex="-1"><title>Villarrica</title><path fill="#77ddca" d="M154.08,380.10m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07406" tabindex="-1"><title>San Javier</title><path fill="#77ddca" d="M157.80,314.91m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06112" tabindex="-1"><title>Peumo</title><path fill="#b2ebd9" d="M167.90,292.39m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=01404" tabindex="-1"><title>Huara</title><path fill="#77ddca" d="M195.74,57.08m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06306" tabindex="-1"><title>Palmilla</title><path fill="#b2ebd9" d="M166.06,295.65m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05404" tabindex="-1"><title>Petorca</title><path fill="#77ddca" d="M173.86,256.34m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07405" tabindex="-1"><title>Retiro</title><path fill="#77ddca" d="M159.99,321.49m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10104" tabindex="-1"><title>Fresia</title><path fill="#b2ebd9" d="M134.43,414.56m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05606" tabindex="-1"><title>Santo Domingo</title><path fill="#77ddca" d="M161.68,283.07m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16105" tabindex="-1"><title>Pemuco</title><path fill="#b2ebd9" d="M154.42,338.16m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05804" tabindex="-1"><title>Villa Alemana</title><path fill="#77ddca" d="M166.38,270.77m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13126" tabindex="-1"><title>Quinta Normal</title><path fill="#77ddca" d="M175.47,277.01m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02203" tabindex="-1"><title>San Pedro de Atacama</title><path fill="#b2ebd9" d="M215.01,114.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08104" tabindex="-1"><title>Florida</title><path fill="#b2ebd9" d="M146.89,335.32m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13111" tabindex="-1"><title>La Granja</title><path fill="#77ddca" d="M176.56,278.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14104" tabindex="-1"><title>Los Lagos</title><path fill="#b2ebd9" d="M148.32,390.18m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14106" tabindex="-1"><title>Mariquina</title><path fill="#b2ebd9" d="M142.23,383.89m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07308" tabindex="-1"><title>Teno</title><path fill="#77ddca" d="M171.73,302.02m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12401" tabindex="-1"><title>Natales</title><path fill="#b2ebd9" d="M131.40,603.89m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07408" tabindex="-1"><title>Yerbas Buenas</title><path fill="#77ddca" d="M163.79,315.72m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=01402" tabindex="-1"><title>Camiña</title><path fill="#77ddca" d="M192.58,54.39m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13201" tabindex="-1"><title>Puente Alto</title><path fill="#77ddca" d="M177.58,279.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06201" tabindex="-1"><title>Pichilemu</title><path fill="#b2ebd9" d="M158.51,293.03m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07103" tabindex="-1"><title>Curepto</title><path fill="#77ddca" d="M157.71,306.50m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06102" tabindex="-1"><title>Codegua</title><path fill="#b2ebd9" d="M175.95,287.28m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09211" tabindex="-1"><title>Victoria</title><path fill="#77ddca" d="M153.78,362.13m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13404" tabindex="-1"><title>Paine</title><path fill="#77ddca" d="M175.01,284.32m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06206" tabindex="-1"><title>Paredones</title><path fill="#b2ebd9" d="M157.96,298.23m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10403" tabindex="-1"><title>Hualaihué</title><path fill="#b2ebd9" d="M152.71,434.42m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05604" tabindex="-1"><title>El Quisco</title><path fill="#77ddca" d="M162.08,276.68m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08103" tabindex="-1"><title>Chiguayante</title><path fill="#b2ebd9" d="M143.02,337.17m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02201" tabindex="-1"><title>Calama</title><path fill="#b2ebd9" d="M206.24,95.52m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10209" tabindex="-1"><title>Quemchi</title><path fill="#b2ebd9" d="M135.63,432.94m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09121" tabindex="-1"><title>Cholchol</title><path fill="#77ddca" d="M144.21,366.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13132" tabindex="-1"><title>Vitacura</title><path fill="#77ddca" d="M177.39,276.12m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11402" tabindex="-1"><title>Río Ibáñez</title><path fill="#77ddca" d="M151.68,515.09m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06109" tabindex="-1"><title>Malloa</title><path fill="#b2ebd9" d="M173.36,294.87m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05107" tabindex="-1"><title>Quintero</title><path fill="#77ddca" d="M164.61,267.12m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11202" tabindex="-1"><title>Cisnes</title><path fill="#77ddca" d="M146.49,476.58m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14101" tabindex="-1"><title>Valdivia</title><path fill="#b2ebd9" d="M140.33,389.91m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07407" tabindex="-1"><title>Villa Alegre</title><path fill="#77ddca" d="M161.37,315.93m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=15102" tabindex="-1"><title>Camarones</title><path fill="#77ddca" d="M189.32,48.05m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09117" tabindex="-1"><title>Teodoro Schmidt</title><path fill="#77ddca" d="M139.95,375.92m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06116" tabindex="-1"><title>Requínoa</title><path fill="#b2ebd9" d="M176.69,292.74m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05403" tabindex="-1"><title>Papudo</title><path fill="#77ddca" d="M166.05,260.98m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09203" tabindex="-1"><title>Curacautín</title><path fill="#77ddca" d="M160.18,364.27m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10402" tabindex="-1"><title>Futaleufú</title><path fill="#b2ebd9" d="M157.43,452.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10206" tabindex="-1"><title>Puqueldón</title><path fill="#b2ebd9" d="M134.21,442.66m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13125" tabindex="-1"><title>Quilicura</title><path fill="#77ddca" d="M174.89,275.78m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08107" tabindex="-1"><title>Penco</title><path fill="#b2ebd9" d="M143.70,334.21m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13101" tabindex="-1"><title>Santiago</title><path fill="#77ddca" d="M176.12,277.44m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08201" tabindex="-1"><title>Lebu</title><path fill="#b2ebd9" d="M134.51,349.83m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06302" tabindex="-1"><title>Chépica</title><path fill="#b2ebd9" d="M165.48,300.28m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12104" tabindex="-1"><title>San Gregorio</title><path fill="#b2ebd9" d="M182.54,647.44m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10302" tabindex="-1"><title>Puerto Octay</title><path fill="#b2ebd9" d="M149.89,410.10m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13503" tabindex="-1"><title>Curacaví</title><path fill="#77ddca" d="M169.82,276.10m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05703" tabindex="-1"><title>Llaillay</title><path fill="#77ddca" d="M172.86,267.92m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10306" tabindex="-1"><title>San Juan de la Costa</title><path fill="#b2ebd9" d="M135.31,402.07m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16107" tabindex="-1"><title>Quillón</title><path fill="#b2ebd9" d="M149.96,335.40m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13605" tabindex="-1"><title>Peñaflor</title><path fill="#77ddca" d="M172.80,280.00m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09107" tabindex="-1"><title>Gorbea</title><path fill="#77ddca" d="M147.23,377.47m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13602" tabindex="-1"><title>El Monte</title><path fill="#77ddca" d="M170.80,281.08m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13104" tabindex="-1"><title>Conchalí</title><path fill="#77ddca" d="M175.85,276.26m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10301" tabindex="-1"><title>Osorno</title><path fill="#b2ebd9" d="M141.21,404.23m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08314" tabindex="-1"><title>Alto Biobío</title><path fill="#b2ebd9" d="M165.35,353.66m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08204" tabindex="-1"><title>Contulmo</title><path fill="#b2ebd9" d="M139.90,357.81m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16103" tabindex="-1"><title>Chillán Viejo</title><path fill="#b2ebd9" d="M154.07,333.16m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08110" tabindex="-1"><title>Talcahuano</title><path fill="#b2ebd9" d="M141.10,333.50m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08307" tabindex="-1"><title>Negrete</title><path fill="#b2ebd9" d="M149.19,349.29m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04101" tabindex="-1"><title>La Serena</title><path fill="#b2ebd9" d="M169.90,217.29m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08106" tabindex="-1"><title>Lota</title><path fill="#b2ebd9" d="M141.40,341.01m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05704" tabindex="-1"><title>Panquehue</title><path fill="#77ddca" d="M173.85,266.02m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07307" tabindex="-1"><title>Sagrada Familia</title><path fill="#77ddca" d="M163.44,305.86m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09108" tabindex="-1"><title>Lautaro</title><path fill="#77ddca" d="M153.35,366.45m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14201" tabindex="-1"><title>La Unión</title><path fill="#b2ebd9" d="M138.65,396.13m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=15202" tabindex="-1"><title>General Lagos</title><path fill="#77ddca" d="M191.67,31.27m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07104" tabindex="-1"><title>Empedrado</title><path fill="#77ddca" d="M152.78,314.32m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13109" tabindex="-1"><title>La Cisterna</title><path fill="#77ddca" d="M175.99,278.64m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13106" tabindex="-1"><title>Estación Central</title><path fill="#77ddca" d="M175.39,277.53m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13401" tabindex="-1"><title>San Bernardo</title><path fill="#77ddca" d="M175.66,280.46m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09207" tabindex="-1"><title>Lumaco</title><path fill="#77ddca" d="M142.29,361.52m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07105" tabindex="-1"><title>Maule</title><path fill="#77ddca" d="M161.40,312.80m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=01101" tabindex="-1"><title>Iquique</title><path fill="#77ddca" d="M183.79,74.94m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10303" tabindex="-1"><title>Purranque</title><path fill="#b2ebd9" d="M137.01,410.29m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06307" tabindex="-1"><title>Peralillo</title><path fill="#b2ebd9" d="M164.41,294.53m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05102" tabindex="-1"><title>Casablanca</title><path fill="#77ddca" d="M166.08,275.19m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08101" tabindex="-1"><title>Concepción</title><path fill="#b2ebd9" d="M143.52,336.05m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=11301" tabindex="-1"><title>Cochrane</title><path fill="#77ddca" d="M145.51,537.99m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07401" tabindex="-1"><title>Linares</title><path fill="#77ddca" d="M167.08,320.52m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07404" tabindex="-1"><title>Parral</title><path fill="#77ddca" d="M160.47,325.22m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14107" tabindex="-1"><title>Paillaco</title><path fill="#b2ebd9" d="M144.75,394.13m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10208" tabindex="-1"><title>Quellón</title><path fill="#b2ebd9" d="M128.47,452.03m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07107" tabindex="-1"><title>Pencahue</title><path fill="#77ddca" d="M159.66,309.15m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06105" tabindex="-1"><title>Doñihue</title><path fill="#b2ebd9" d="M172.51,290.13m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07201" tabindex="-1"><title>Cauquenes</title><path fill="#77ddca" d="M152.20,320.71m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12303" tabindex="-1"><title>Timaukel</title><path fill="#b2ebd9" d="M197.27,690.65m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08303" tabindex="-1"><title>Cabrero</title><path fill="#b2ebd9" d="M152.02,339.85m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08305" tabindex="-1"><title>Mulchén</title><path fill="#b2ebd9" d="M155.65,354.14m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02301" tabindex="-1"><title>Tocopilla</title><path fill="#b2ebd9" d="M185.79,94.44m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13115" tabindex="-1"><title>Lo Barnechea</title><path fill="#77ddca" d="M179.83,274.69m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09105" tabindex="-1"><title>Freire</title><path fill="#77ddca" d="M150.21,374.16m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16305" tabindex="-1"><title>San Nicolás</title><path fill="#b2ebd9" d="M154.14,329.73m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13502" tabindex="-1"><title>Alhué</title><path fill="#77ddca" d="M169.96,287.29m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06107" tabindex="-1"><title>Las Cabras</title><path fill="#b2ebd9" d="M167.10,289.55m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09118" tabindex="-1"><title>Toltén</title><path fill="#77ddca" d="M142.22,378.51m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09201" tabindex="-1"><title>Angol</title><path fill="#77ddca" d="M145.87,353.08m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16303" tabindex="-1"><title>Ñiquén</title><path fill="#b2ebd9" d="M157.94,326.20m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05105" tabindex="-1"><title>Puchuncaví</title><path fill="#77ddca" d="M165.57,265.41m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09110" tabindex="-1"><title>Melipeuco</title><path fill="#77ddca" d="M162.69,371.11m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13203" tabindex="-1"><title>San José de Maipo</title><path fill="#77ddca" d="M183.11,281.18m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05401" tabindex="-1"><title>La Ligua</title><path fill="#77ddca" d="M167.51,259.21m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08109" tabindex="-1"><title>Santa Juana</title><path fill="#b2ebd9" d="M144.26,343.34m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08205" tabindex="-1"><title>Curanilahue</title><path fill="#b2ebd9" d="M139.77,347.86m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=15101" tabindex="-1"><title>Arica</title><path fill="#77ddca" d="M185.45,40.87m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03103" tabindex="-1"><title>Tierra Amarilla</title><path fill="#77ddca" d="M190.18,186.07m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13103" tabindex="-1"><title>Cerro Navia</title><path fill="#77ddca" d="M174.94,276.93m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05504" tabindex="-1"><title>La Cruz</title><path fill="#77ddca" d="M167.60,266.66m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07306" tabindex="-1"><title>Romeral</title><path fill="#77ddca" d="M175.73,305.21m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05603" tabindex="-1"><title>Cartagena</title><path fill="#77ddca" d="M164.76,278.67m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05801" tabindex="-1"><title>Quilpué</title><path fill="#77ddca" d="M165.97,271.80m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08313" tabindex="-1"><title>Yumbel</title><path fill="#b2ebd9" d="M147.98,340.23m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13116" tabindex="-1"><title>Lo Espejo</title><path fill="#77ddca" d="M175.62,278.51m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=01405" tabindex="-1"><title>Pica</title><path fill="#77ddca" d="M197.99,69.93m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10210" tabindex="-1"><title>Quinchao</title><path fill="#b2ebd9" d="M136.78,440.41m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13110" tabindex="-1"><title>La Florida</title><path fill="#77ddca" d="M177.64,278.79m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12103" tabindex="-1"><title>Río Verde</title><path fill="#b2ebd9" d="M147.99,664.11m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=09204" tabindex="-1"><title>Ercilla</title><path fill="#77ddca" d="M150.83,357.59m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10201" tabindex="-1"><title>Castro</title><path fill="#b2ebd9" d="M129.92,439.24m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05104" tabindex="-1"><title>Juan Fernández</title><path fill="#77ddca" d="M361.00,550.00m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05103" tabindex="-1"><title>Concón</title><path fill="#77ddca" d="M164.75,268.97m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08310" tabindex="-1"><title>San Rosendo</title><path fill="#b2ebd9" d="M147.20,342.68m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=02101" tabindex="-1"><title>Antofagasta</title><path fill="#b2ebd9" d="M194.89,128.13m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05701" tabindex="-1"><title>San Felipe</title><path fill="#77ddca" d="M173.74,265.26m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=14103" tabindex="-1"><title>Lanco</title><path fill="#b2ebd9" d="M149.02,384.22m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13303" tabindex="-1"><title>Tiltil</title><path fill="#77ddca" d="M172.88,270.96m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13129" tabindex="-1"><title>San Joaquín</title><path fill="#77ddca" d="M176.49,278.07m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=12201" tabindex="-1"><title>Cabo de Hornos</title><path fill="#b2ebd9" d="M184.45,701.90m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07202" tabindex="-1"><title>Chanco</title><path fill="#77ddca" d="M150.62,316.23m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13604" tabindex="-1"><title>Padre Hurtado</title><path fill="#77ddca" d="M173.07,279.07m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10204" tabindex="-1"><title>Curaco de Vélez</title><path fill="#b2ebd9" d="M134.96,438.64m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05109" tabindex="-1"><title>Viña del Mar</title><path fill="#77ddca" d="M163.80,270.12m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07301" tabindex="-1"><title>Curicó</title><path fill="#77ddca" d="M172.54,307.67m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05302" tabindex="-1"><title>Calle Larga</title><path fill="#77ddca" d="M177.90,268.97m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06101" tabindex="-1"><title>Rancagua</title><path fill="#b2ebd9" d="M173.80,288.77m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06117" tabindex="-1"><title>San Vicente</title><path fill="#b2ebd9" d="M169.78,294.45m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08207" tabindex="-1"><title>Tirúa</title><path fill="#b2ebd9" d="M137.41,362.00m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=03302" tabindex="-1"><title>Alto del Carmen</title><path fill="#77ddca" d="M183.03,204.62m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10404" tabindex="-1"><title>Palena</title><path fill="#b2ebd9" d="M158.22,462.40m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=04302" tabindex="-1"><title>Combarbalá</title><path fill="#b2ebd9" d="M171.44,238.66m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13121" tabindex="-1"><title>Pedro Aguirre Cerda</title><path fill="#77ddca" d="M175.82,277.96m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06310" tabindex="-1"><title>Santa Cruz</title><path fill="#b2ebd9" d="M165.55,297.66m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05301" tabindex="-1"><title>Los Andes</title><path fill="#77ddca" d="M181.97,268.99m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=08112" tabindex="-1"><title>Hualpén</title><path fill="#b2ebd9" d="M141.03,334.94m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10307" tabindex="-1"><title>San Pablo</title><path fill="#b2ebd9" d="M141.30,400.83m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06103" tabindex="-1"><title>Coinco</title><path fill="#b2ebd9" d="M171.81,291.39m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07101" tabindex="-1"><title>Talca</title><path fill="#77ddca" d="M162.74,311.11m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=07304" tabindex="-1"><title>Molina</title><path fill="#77ddca" d="M174.18,309.48m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16109" tabindex="-1"><title>Yungay</title><path fill="#b2ebd9" d="M158.42,340.49m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13505" tabindex="-1"><title>San Pedro</title><path fill="#77ddca" d="M164.55,285.35m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13122" tabindex="-1"><title>Peñalolén</title><path fill="#77ddca" d="M178.05,277.83m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=05303" tabindex="-1"><title>Rinconada</title><path fill="#77ddca" d="M175.30,267.53m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=06111" tabindex="-1"><title>Olivar</title><path fill="#b2ebd9" d="M173.84,290.30m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=10202" tabindex="-1"><title>Ancud</title><path fill="#b2ebd9" d="M131.47,430.65m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=13114" tabindex="-1"><title>Las Condes</title><path fill="#77ddca" d="M178.01,276.85m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16108" tabindex="-1"><title>San Ignacio</title><path fill="#b2ebd9" d="M156.91,335.51m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><a href="agua.html?cut=16104" tabindex="-1"><title>El Carmen</title><path fill="#b2ebd9" d="M158.81,337.36m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"/></a><circle cx="185.48119964471357" cy="40.838537705320505" r="4" fill="#ffbe6b"/><path d="M185.48119964471357 40.838537705320505L168.48119964471357 42H150.48119964471357" stroke="#ffbe6b" fill="none"/><text x="126.48119964471357" y="48" text-anchor="end">Arica</text><circle cx="194.89408753449607" cy="128.13361379107914" r="4" fill="#ffbe6b"/><path d="M194.89408753449607 128.13361379107914L177.89408753449607 146H159.89408753449607" stroke="#ffbe6b" fill="none"/><text x="135.89408753449607" y="152" text-anchor="end">Antofagasta</text><circle cx="176.11525959194273" cy="277.43622464703606" r="4" fill="#ffbe6b"/><path d="M176.11525959194273 277.43622464703606L159.11525959194273 278H141.11525959194273" stroke="#ffbe6b" fill="none"/><text x="117.11525959194273" y="284" text-anchor="end">Santiago</text><circle cx="143.52222427638617" cy="336.0478643885524" r="4" fill="#ffbe6b"/><path d="M143.52222427638617 336.0478643885524L126.52222427638617 349H108.52222427638617" stroke="#ffbe6b" fill="none"/><text x="84.52222427638617" y="355" text-anchor="end">Concepción</text><circle cx="148.86276402312978" cy="421.26698146961405" r="4" fill="#ffbe6b"/><path d="M148.86276402312978 421.26698146961405L131.86276402312978 466H113.86276402312978" stroke="#ffbe6b" fill="none"/><text x="89.86276402312978" y="472" text-anchor="end">Puerto Montt</text><circle cx="159.90355045433841" cy="498.64850444021795" r="4" fill="#ffbe6b"/><path d="M159.90355045433841 498.64850444021795L142.90355045433841 571H124.90355045433841" stroke="#ffbe6b" fill="none"/><text x="100.90355045433841" y="577" text-anchor="end">Coyhaique</text><circle cx="166.3225269613797" cy="668.9168570400376" r="4" fill="#ffbe6b"/><path d="M166.3225269613797 668.9168570400376L149.3225269613797 694H131.3225269613797" stroke="#ffbe6b" fill="none"/><text x="107.32252696137971" y="700" text-anchor="end">Punta Arenas</text><a href="agua.html?cut=05201"><rect x="277" y="376" width="168" height="86" stroke="#608697" fill="transparent"/><text x="361" y="485" text-anchor="middle">Rapa Nui</text></a><a href="agua.html?cut=05104"><rect x="277" y="508" width="168" height="86" stroke="#608697" fill="transparent"/><text x="361" y="617" text-anchor="middle">Juan Fernández</text></a></svg>
-<figcaption><span id="estadoMapa">345 puntos aproximados · Consultando MINVU…</span><br>Referencias insulares · Escalas distintas<br><a href="agua.html?cut=12202">Antártica · ficha sin geometría</a></figcaption></figure></div>
-<nav style="flex-wrap:wrap;row-gap:10px;gap:2.6vw"><a href="#paisaje">Paisaje y pobreza</a><a href="#medios">Medios y percepción</a><a href="#modelo">Modelo</a><a href="#territorio">Territorio</a><a href="#regiones">Agua</a><a href="sensibilidad.html">Potencia espacial</a><a href="#metodo">Fuentes</a></nav>
+</div>
+<nav class="subnav" aria-label="Secciones de la hemeroteca">
+  <div class="subnav-inner">
+    <a href="#paisaje">Paisaje y pobreza</a>
+    <a href="#medios">Medios y percepción</a>
+    <a href="#modelo">Modelo multiescalar</a>
+    <a href="#territorio">155 pares</a>
+    <a href="#regiones">Agua regional</a>
+    <a href="sensibilidad.html">Potencia espacial</a>
+    <a href="#metodo">Fuentes</a>
+  </div>
+</nav>
 <section id="paisaje">
 <a href="#mapa">Mapa ↑</a><small>CUADERNO DE CAMPO &nbsp; / &nbsp; 1996–2025</small>
 <h2>¿Qué paisaje aprendimos a llamar normal?</h2>
@@ -429,27 +1355,131 @@ loc.value=Object.hasOwn(places,wanted)?wanted:'08101'
 rank();render()
 el('busca').addEventListener('change',e=>{loc.value=e.target.value;render()})
 const layer=el('capa')
-function paint(){
- const j=Number(layer.value)
- for(const link of document.querySelectorAll('figure svg a')){
- const k=link.getAttribute('href').split('=').pop(),r=rates[k],path=link.querySelector('path')
- if(!path)continue
- const x=r?.[j]
- path.style.fill=j<0?'':!r?'#718491':x<10?'#8cdecd':x<20?'#ffcd74':'#ff8171'
- link.querySelector('title').textContent=places[k]+(j<0?'':r?' · '+num(x)+' %':' · Sin dato')
- link.onclick=e=>{if(j>=0){e.preventDefault();choose(k)}}
- }
- el('leyenda').textContent=j<0?'Selecciona una comuna para abrir su ficha censal.':'Personas · Verde <10 %, amarillo 10 a <20 %, coral ≥20 %, gris sin dato. Selecciona una comuna para comparar.'
+let natMap=null
+let natIndicadores=null
+
+function fmtPct(v){
+ return v===null||v===undefined||Number.isNaN(Number(v))?null:num(Number(v))+' %'
 }
-layer.onchange=paint;paint()
-limites(paths=>{
- for(const link of document.querySelectorAll('figure svg a')){
- const path=link.querySelector('path'),id=link.getAttribute('href').split('=').pop()
- if(!path||['05104','05201'].includes(id))continue
- path.setAttribute('d',trazar(paths.get(id),.000127,1175,-225))
+
+function renderNatFicha(cut,rec){
+ const box=el('natFicha')
+ if(!box)return
+ const r=rec||(natIndicadores&&natIndicadores.comunas&&natIndicadores.comunas[cut])||null
+ if(!r){box.hidden=true;return}
+ const redStr=r.agua?fmtPct(r.agua.pct_red):null
+ const ingStr=r.pobreza?fmtPct(r.pobreza.ingreso_2022):null
+ const multiStr=r.pobreza?fmtPct(r.pobreza.multidimensional_2022):null
+ box.innerHTML=''
+  +'<div class="nat-ficha-head"><strong>'+r.comuna+'</strong><span class="nat-ficha-cut">CUT '+r.cut+'</span></div>'
+  +'<div class="nat-ficha-region">'+r.region+'</div>'
+  +'<div class="nat-ficha-grid">'
+  +'<div class="nat-ficha-kpi"><span>Red pública</span><b class="'+(redStr?'':'is-nodata')+'">'+(redStr||'Sin dato')+'</b></div>'
+  +'<div class="nat-ficha-kpi"><span>Pobreza ing. 22</span><b class="'+(ingStr?'':'is-nodata')+'">'+(ingStr||'Sin dato')+'</b></div>'
+  +'<div class="nat-ficha-kpi"><span>Pobreza mult. 22</span><b class="'+(multiStr?'':'is-nodata')+'">'+(multiStr||'Sin dato')+'</b></div>'
+  +'</div>'
+  +'<div class="nat-ficha-actions">'
+  +'<a href="agua.html?cut='+r.cut+'">Abrir ficha censal →</a>'
+  +'<button type="button" id="natGoPaisaje">Ver paisaje y pobreza ↓</button>'
+  +'</div>'
+ box.hidden=false
+ const goBtn=el('natGoPaisaje')
+ if(goBtn)goBtn.onclick=()=>{if(Object.hasOwn(places,r.cut))choose(r.cut)}
+}
+
+async function bootNationalMap(){
+ try{
+  const [{createObservatorioMap},{PALETTES}]=await Promise.all([
+   import('/lib/observatorio-maplibre.mjs'),
+   import('/lib/map-core.mjs')
+  ])
+  const layerConfigs={
+   '-1':{
+    dataset:'agua',
+    metric:{
+     key:'pct_red',
+     label:'Red pública · Censo 2024',
+     unit:'%',
+     description:'% de viviendas con P6 informado',
+     breaks:[0,50,75,85,95,100],
+     palette:PALETTES.aguaRed,
+     decimals:1
+    },
+    note:'Red pública de agua potable (Censo 2024 · 345 comunas). Haz clic en una comuna para ver su ficha o abrir el Atlas del agua.'
+   },
+   '1':{
+    dataset:'pobreza',
+    metric:{
+     key:'ingreso_2022',
+     label:'Pobreza por ingresos 2022',
+     unit:'%',
+     description:'CASEN 2022 · piloto 23 comunas',
+     breaks:[0,4,7,10,14,100],
+     palette:PALETTES.pobreza,
+     decimals:1
+    },
+    note:'Personas en pobreza por ingresos 2022 (piloto 23 comunas CASEN). Trama diagonal = Sin dato, distinta del valor cero.'
+   },
+   '3':{
+    dataset:'pobreza',
+    metric:{
+     key:'multidimensional_2022',
+     label:'Pobreza multidimensional 2022',
+     unit:'%',
+     description:'CASEN 2022 · piloto 23 comunas',
+     breaks:[0,10,15,20,30,100],
+     palette:PALETTES.pobrezaMulti,
+     decimals:1
+    },
+    note:'Personas en pobreza multidimensional 2022 (piloto 23 comunas CASEN). Trama diagonal = Sin dato, distinta del valor cero.'
+   }
+  }
+
+  function applyLayer(){
+   const cfg=layerConfigs[layer.value]||layerConfigs['-1']
+   el('leyenda').textContent=cfg.note
+   if(natMap)natMap.setDataset(cfg.dataset,cfg.metric)
+  }
+
+  const initialCfg=layerConfigs[layer.value]||layerConfigs['-1']
+  el('leyenda').textContent=initialCfg.note
+
+  natMap=await createObservatorioMap(el('nationalStage'),{
+   dataset:initialCfg.dataset,
+   metric:initialCfg.metric,
+   initialCut:loc.value,
+   initialFit:'chile',
+   compact:true,
+   showSearch:true,
+   showRegionZoom:true,
+   showLayerControl:true,
+   showLegend:true,
+   showInsularJumps:true,
+   attributionExtra:'Límites: MINVU DPA · Datos: INE Censo 2024 y CASEN 2022',
+   onSelect:(cut,rec)=>{
+    renderNatFicha(cut,rec)
+    if(Object.hasOwn(places,cut)){
+     loc.value=cut
+     render()
+    }
+   },
+   onReady:({stats,indicadores})=>{
+    natIndicadores=indicadores
+    el('estadoMapa').textContent='MapLibre GL JS · OpenFreeMap Positron · '+stats.totalGeometries+' comunas'
+    renderNatFicha(loc.value)
+   }
+  })
+
+  layer.onchange=applyLayer
+  loc.addEventListener('change',()=>{
+   if(natMap)natMap.selectComuna(loc.value,{silent:true})
+   renderNatFicha(loc.value)
+  })
+ }catch(err){
+  el('estadoMapa').textContent='Cartografía MapLibre no disponible'
  }
- el('estadoMapa').textContent='Límites orientativos MINVU · Islas señaladas con puntos'
-},()=>el('estadoMapa').textContent='Puntos aproximados · Límites MINVU no disponibles')
+}
+bootNationalMap()
 })()
 
 })</script>
@@ -526,7 +1556,17 @@ busca.value='08101';busca.onchange()
 <p>Para cada territorio dividimos las viviendas con red pública por las que declararon un origen. Excluimos 1.343 viviendas sin declaración. Los porcentajes son descriptivos y se calculan a partir de los recuentos censales.</p>
 <p>R comprobó 346 fichas y 345 porcentajes. Antártica registró cero viviendas elegibles. Sus guiones se conservan como datos faltantes y su porcentaje queda indefinido.</p>
 <p><a href="https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/DPA/MapServer/5">MINVU · División comunal</a>. Hay 345 geometrías simplificadas. Antártica conserva su ficha sin polígono. Los colores distinguen territorios y no representan confianza. Los límites solo sirven para navegar.</p>
-<a class="go" href="agua.html">Consultar una comuna</a>
+<p style="margin-top:18px"><a class="btn btn-primary" href="agua.html">Consultar una comuna en WebGL →</a></p>
 </section></main>
+<footer class="obs-footer">
+  <span>Observatorio Socioecológico de Chile · Hemeroteca y cuaderno de campo</span>
+  <div class="obs-footer-links">
+    <a href="index.html">Pulso territorial</a>
+    <a href="red.html">Red de ideas</a>
+    <a href="agua.html">Agua</a>
+    <a href="sensibilidad.html">Simulación</a>
+    <a href="metodo.html">Marco y método</a>
+  </div>
+</footer>
 </body></html>
 

@@ -10,6 +10,12 @@
     "lint": "node --check server.js"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "earcut": "^3.3.0",
+    "express": "^4.21.2",
+    "maplibre-gl": "^6.23.1"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
   }
 }
