@@ -6,12 +6,24 @@
 <meta name="author" content="Joaquín Moreno">
 <title>Pulso Territorial v1.3 · Observatorio Socioecológico de Chile</title>
 <style>
-/* Pulso Territorial · v1.3 · Observatorio Austral
+/* Pulso Territorial · v1.3.1 · Observatorio Austral
  * Estilo propio: océano profundo luminoso + vidrio zafiro flotante
- * Paleta validada para daltonismo: Viridis (CASEN) + Plasma (minerales) + Okabe-Ito (categorías)
+ * Tipografía de lectura accesible: OpenDyslexic (local, offline)
+ * Planisferio único sin repetición horizontal
  * Autoría: Joaquín Moreno
  */
+@font-face{
+ font-family:"OpenDyslexic";
+ src:url("fonts/opendyslexic-latin-400-normal.woff2") format("woff2");
+ font-weight:400 500;font-style:normal;font-display:swap;
+}
+@font-face{
+ font-family:"OpenDyslexic";
+ src:url("fonts/opendyslexic-latin-700-normal.woff2") format("woff2");
+ font-weight:600 900;font-style:normal;font-display:swap;
+}
 :root{
+ --font-ui:"OpenDyslexic",Verdana,"Segoe UI",sans-serif;
  --sea-deep:#030b14;--sea-mid:#071929;--sea-glow:#0c2d48;
  --glass:rgba(6,19,32,.84);--glass-solid:rgba(5,16,28,.96);--glass-card:rgba(255,255,255,.05);
  --glass-border:rgba(130,198,238,.20);--glass-line:rgba(130,198,238,.12);
@@ -22,7 +34,9 @@
  --shadow:0 20px 54px rgba(0,6,14,.62),0 2px 12px rgba(0,0,0,.38);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--sea-deep);color:var(--ink);font:13.8px/1.46 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sea-deep);color:var(--ink);
+ font:12.2px/1.55 var(--font-ui);letter-spacing:.012em;word-spacing:.04em}
+button,input,select,textarea{font-family:var(--font-ui)}
 
 /* Lienzo cartográfico a pantalla completa */
 #mapWrap{position:fixed;inset:0;overflow:hidden;
@@ -51,9 +65,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea-deep);color:
  background:linear-gradient(135deg,#56b4e9 0%,#35b779 55%,#fde725 100%);box-shadow:0 0 14px rgba(86,180,233,.35)}
 .brandTxt{min-width:0}
 .brandTxt strong{display:block;font-size:14px;font-weight:750;letter-spacing:-.01em;color:#fff;white-space:nowrap}
-.brandTxt span{display:block;font-size:10.2px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cvdPill{flex:none;font-size:9.6px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 7px;border-radius:999px;
- color:#04121e;background:linear-gradient(90deg,#56b4e9,#fde725);white-space:nowrap}
+.brandTxt span{display:block;font-size:9.8px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Buscador único */
 #searchWrap{position:relative;padding:6px 14px 10px;border-bottom:1px solid var(--glass-line);flex:none}
@@ -147,7 +159,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea-deep);color:
 .kpiGrid.three{grid-template-columns:1fr 1fr 1fr}
 .kpi{background:var(--glass-card);border:1px solid var(--glass-line);border-radius:11px;padding:7px 9px}
 .kpi small{display:block;font-size:10px;color:var(--ink-3)}
-.kpi b{display:block;font-size:15.2px;font-weight:750;color:#fff;font-variant-numeric:tabular-nums;margin-top:1px}
+.kpi b{display:block;font-size:13.2px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
 .kpi .sub{display:block;font-size:9.9px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
 /* Tablas */
@@ -226,7 +238,7 @@ a{color:var(--accent)}
 .pillBtn:hover{border-color:var(--accent);background:rgba(12,34,54,.92)}
 .pillBtn.active{border-color:var(--accent);background:rgba(86,180,233,.26)}
 #selRegionQuick{border:1px solid var(--glass-border);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
- color:#fff;border-radius:999px;padding:6.5px 11px;font:inherit;font-size:12px;cursor:pointer;box-shadow:var(--shadow);max-width:190px}
+ color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:11px;cursor:pointer;box-shadow:var(--shadow);max-width:265px}
 #selRegionQuick option{background:#061726;color:#fff}
 
 /* Drawer de capas */
@@ -257,17 +269,17 @@ a{color:var(--accent)}
 .navChip{border:1px solid var(--glass-border);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
  color:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
 .navChip:hover{border-color:var(--accent);background:var(--accent-soft)}
-#mapMeta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
-#scaleBar,#attrib{background:rgba(4,14,24,.78);border:1px solid var(--glass-line);border-radius:999px;padding:2.5px 9px;font-size:10px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px}
+#mapMeta{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#scaleBar,#attrib{background:rgba(4,14,24,.82);border:1px solid var(--glass-line);border-radius:999px;padding:2px 9px;font-size:9.1px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 #scaleBar i{display:block;height:3px;border:1px solid var(--accent);border-top:none;min-width:22px}
 #attrib strong{color:#fde725}
 #attrib a{color:var(--ink-2);text-decoration:none}
 
-/* Leyenda compacta flotante abajo centro-izquierda (sin tapar Chile ni la hoja) */
-#leyenda{position:fixed;bottom:14px;left:432px;max-width:min(520px,calc(100vw - 640px));z-index:11;
+/* Leyenda compacta flotante abajo centro-izquierda (sin tapar Chile ni atribución) */
+#leyenda{position:fixed;bottom:14px;left:430px;max-width:min(500px,calc(100vw - 840px));z-index:11;
  background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
- border:1px solid var(--glass-border);border-radius:14px;padding:7px 12px;font-size:10.6px;color:var(--ink);box-shadow:var(--shadow)}
-.lgBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ border:1px solid var(--glass-border);border-radius:14px;padding:6px 10px;font-size:9.2px;color:var(--ink);box-shadow:var(--shadow)}
+.lgBar{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
 .lgSeq{display:inline-flex;align-items:center;gap:5px}
 .lgRamp{display:inline-flex;height:9px;width:90px;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.22)}
 .lgRamp i{flex:1;display:block}
@@ -305,12 +317,12 @@ a{color:var(--accent)}
 </head>
 <body>
 <div id="mapWrap">
-  <canvas id="mapCanvas" aria-label="Mapa mundial interactivo Pulso Territorial con detalle en Chile, paleta para daltónicos y marca de agua Joaquín Moreno"></canvas>
+  <canvas id="mapCanvas" aria-label="Mapa mundial interactivo Pulso Territorial con detalle en Chile y marca de agua Joaquín Moreno"></canvas>
   <div id="watermarkOverlay"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true">
   <defs>
-    <pattern id="wmJM" width="300" height="175" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-      <text x="16" y="88" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="18" font-weight="600" letter-spacing="0.06em" fill="rgba(182,226,248,0.068)">Joaquín Moreno</text>
-      <text x="16" y="106" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="9.2" font-weight="500" letter-spacing="0.14em" fill="rgba(253,231,37,0.055)">PULSO TERRITORIAL</text>
+    <pattern id="wmJM" width="320" height="185" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <text x="16" y="88" font-family="OpenDyslexic,Verdana,Segoe UI,sans-serif" font-size="16" font-weight="700" letter-spacing="0.04em" fill="rgba(182,226,248,0.068)">Joaquín Moreno</text>
+      <text x="16" y="106" font-family="OpenDyslexic,Verdana,Segoe UI,sans-serif" font-size="8.6" font-weight="400" letter-spacing="0.10em" fill="rgba(253,231,37,0.055)">PULSO TERRITORIAL</text>
     </pattern>
   </defs>
   <rect width="100%" height="100%" fill="url(#wmJM)"/>
@@ -327,7 +339,6 @@ a{color:var(--accent)}
         <span>Observatorio de Chile · Joaquín Moreno</span>
       </div>
     </div>
-    <span class="cvdPill" title="Paleta accesible Viridis + Plasma + Okabe-Ito">Daltonismo OK</span>
   </div>
   <div id="searchWrap">
     <div id="searchBox">
@@ -350,7 +361,7 @@ a{color:var(--accent)}
   </div>
   <div id="layerDrawer" hidden>
     <div class="dwSec">
-      <div class="dwTitle">Variable comunal (Viridis · daltónica)</div>
+      <div class="dwTitle">Variable comunal (Viridis)</div>
       <select id="selBase" class="dwSel">
         <option value="mul24" selected>Pobreza multidimensional 2024</option>
         <option value="ing24">Pobreza por ingresos 2024</option>
@@ -390,7 +401,7 @@ a{color:var(--accent)}
       </div>
     </div>
     <div class="dwSec">
-      <div class="dwTitle">Agua potable, descargas y minería (Okabe-Ito)</div>
+      <div class="dwTitle">Agua potable, descargas y minería</div>
       <div class="dwGrid">
         <label class="chk"><input type="checkbox" id="sw_ptap" checked><i class="swDot ptap"></i>PTAP (139)</label>
         <label class="chk"><input type="checkbox" id="sw_ssr">SSR / APR</label>
@@ -414,7 +425,7 @@ a{color:var(--accent)}
       </div>
     </div>
     <div class="dwSec">
-      <div class="dwTitle">Geoquímica mineral (Plasma · daltónica)</div>
+      <div class="dwTitle">Geoquímica mineral (Plasma)</div>
       <label class="chk"><input type="checkbox" id="sw_geoq">Mostrar muestras minerales</label>
       <div class="dwRow">
         <select id="selGeoqParam" class="dwSel" title="Mineral"></select>
@@ -500,6 +511,10 @@ const fmt = (v, d = 0) => (v == null || !Number.isFinite(Number(v))) ? 'Sin dato
 
 const EARTH_R = 6378.137;
 const EARTH_C = 2 * Math.PI * EARTH_R;
+const WORLD_HALF_X = EARTH_C / 2;
+const WORLD_TOP_Y = -14200;
+const WORLD_BOT_Y = 12600;
+const FONT_UI = '"OpenDyslexic", Verdana, "Segoe UI", sans-serif';
 const project = (lon, lat) => [EARTH_R * lon * Math.PI / 180, -EARTH_R * Math.asinh(Math.tan(Math.max(-84, Math.min(84, lat)) * Math.PI / 180))];
 const MONTH_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const ORIGINS = { red: 'Red pública', pozo: 'Pozo o noria', aljibe: 'Camión aljibe', directa: 'Río, vertiente u otros' };
@@ -698,11 +713,25 @@ function visibleRect() {
   if (w > 860) return { padL: 428, padR: 54, padT: 64, padB: 68 };
   return { padL: 16, padR: 16, padT: 56, padB: Math.round(h * 0.45) + 18 };
 }
+function minZoom() {
+  const vr = visibleRect();
+  const availW = Math.max(180, w - vr.padL - vr.padR);
+  const availH = Math.max(160, h - vr.padT - vr.padB);
+  // Evita alejar más allá de un único planisferio limpio con margen moderado
+  return Math.max(0.015, Math.min(availW * 0.90 / EARTH_C, availH * 0.90 / (WORLD_BOT_Y - WORLD_TOP_Y)));
+}
+function clampCamera() {
+  const minZ = minZoom();
+  if (z < minZ) z = minZ;
+  const maxSpanX = WORLD_HALF_X * 1.04;
+  cx = Math.max(-maxSpanX, Math.min(maxSpanX, cx));
+  cy = Math.max(WORLD_TOP_Y * 1.04, Math.min(WORLD_BOT_Y * 1.04, cy));
+}
 function targetForBbox(b, fillW = 0.88, fillH = 0.88) {
   const vr = visibleRect();
   const availW = Math.max(180, w - vr.padL - vr.padR);
   const availH = Math.max(160, h - vr.padT - vr.padB);
-  const nz = Math.max(0.018, Math.min(22, Math.min(availW * fillW / Math.max(4, b[2] - b[0]), availH * fillH / Math.max(4, b[3] - b[1]))));
+  const nz = Math.max(minZoom(), Math.min(22, Math.min(availW * fillW / Math.max(4, b[2] - b[0]), availH * fillH / Math.max(4, b[3] - b[1]))));
   const midX = (b[0] + b[2]) / 2, midY = (b[1] + b[3]) / 2;
   const offPxX = (vr.padL - vr.padR) / 2;
   const offPxY = (vr.padT - vr.padB) / 2;
@@ -710,19 +739,20 @@ function targetForBbox(b, fillW = 0.88, fillH = 0.88) {
 }
 function flyTo(tx, ty, tz, instant = false) {
   cancelAnimationFrame(animId);
-  tz = Math.max(0.016, Math.min(28, tz));
-  if (instant) { cx = tx; cy = ty; z = tz; draw(); return; }
-  const sx = cx, sy = cy, sz = Math.max(0.016, z), t0 = performance.now(), dur = 480;
+  tz = Math.max(minZoom(), Math.min(28, tz));
+  if (instant) { cx = tx; cy = ty; z = tz; clampCamera(); draw(); return; }
+  const sx = cx, sy = cy, sz = Math.max(minZoom(), z), t0 = performance.now(), dur = 480;
   const step = now => {
     const u = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - u, 3);
-    cx = sx + (tx - sx) * e; cy = sy + (ty - sy) * e; z = Math.max(0.016, sz + (tz - sz) * e);
+    cx = sx + (tx - sx) * e; cy = sy + (ty - sy) * e; z = Math.max(minZoom(), sz + (tz - sz) * e);
+    clampCamera();
     draw(); if (u < 1) animId = requestAnimationFrame(step);
   };
   animId = requestAnimationFrame(step);
 }
 function fitWorld(instant = false) {
-  // Muestra el globo completo (lat 74°N a 62°S, lon -175° a +175°) centrado fuera de la hoja lateral
-  const [tx, ty, tz] = targetForBbox([-19500, -10800, 19500, 9200], 0.98, 0.96);
+  // Muestra un único planisferio completo (lon -180° a +180°) sin repeticiones
+  const [tx, ty, tz] = targetForBbox([-WORLD_HALF_X, -11800, WORLD_HALF_X, 9800], 0.96, 0.94);
   flyTo(tx, ty, tz, instant);
 }
 function fitChile(instant = false) {
@@ -751,12 +781,11 @@ function fitSelected(instant = false) {
 }
 function zoomAt(f, px = w / 2, py = h / 2) {
   cancelAnimationFrame(animId);
-  const nz = Math.max(0.016, Math.min(28, z * f));
+  const nz = Math.max(minZoom(), Math.min(28, z * f));
   cx += (px - w / 2) * (1 / z - 1 / nz); cy += (py - h / 2) * (1 / z - 1 / nz);
-  // Mantener longitud principal en [-EARTH_C/2, EARTH_C/2] para wrap suave
-  while (cx > EARTH_C / 2) cx -= EARTH_C;
-  while (cx < -EARTH_C / 2) cx += EARTH_C;
-  z = nz; draw();
+  z = nz;
+  clampCamera();
+  draw();
 }
 function bboxVis(b) {
   if (!b) return false;
@@ -822,27 +851,31 @@ function buildRiverPins(stream) {
 // =========================================================================
 function drawGraticule() {
   const stepDeg = z < 0.045 ? 30 : z < 0.12 ? 10 : z < 0.4 ? 5 : 1;
-  const minX = cx - w / (2 * z), maxX = cx + w / (2 * z);
-  const minY = cy - h / (2 * z), maxY = cy + h / (2 * z);
+  const minX = Math.max(-WORLD_HALF_X, cx - w / (2 * z)), maxX = Math.min(WORLD_HALF_X, cx + w / (2 * z));
+  const minY = Math.max(WORLD_TOP_Y, cy - h / (2 * z)), maxY = Math.min(WORLD_BOT_Y, cy + h / (2 * z));
   ctx.save();
   ctx.strokeStyle = 'rgba(98,168,214,0.11)';
   ctx.lineWidth = 0.8 / z;
   for (let lon = -180; lon <= 180; lon += stepDeg) {
     const x = EARTH_R * lon * Math.PI / 180;
-    if (x < minX - 200 || x > maxX + 200) continue;
+    if (x < minX - 20 || x > maxX + 20) continue;
     ctx.beginPath(); ctx.moveTo(x, minY); ctx.lineTo(x, maxY); ctx.stroke();
   }
   for (let lat = -75; lat <= 75; lat += stepDeg) {
     const [, y] = project(0, lat);
-    if (y < minY - 200 || y > maxY + 200) continue;
+    if (y < minY - 20 || y > maxY + 20) continue;
     ctx.beginPath(); ctx.moveTo(minX, y); ctx.lineTo(maxX, y); ctx.stroke();
-    if (Math.abs(lat) % (stepDeg === 1 ? 1 : stepDeg) === 0 && w > 860) {
-      ctx.font = `${9.5 / z}px -apple-system,Segoe UI,sans-serif`;
+    if (w > 860 && maxX > minX) {
+      ctx.font = `${9 / z}px ${FONT_UI}`;
       ctx.fillStyle = 'rgba(131,168,191,0.45)';
       ctx.textAlign = 'right';
-      ctx.fillText(lat === 0 ? '0°' : (Math.abs(lat) + (lat < 0 ? '° S' : '° N')), maxX - 10 / z, y - 3 / z);
+      ctx.fillText(lat === 0 ? '0°' : (Math.abs(lat) + (lat < 0 ? '° S' : '° N')), maxX - 8 / z, y - 3 / z);
     }
   }
+  // Marco sutil del planisferio único
+  ctx.strokeStyle = 'rgba(116,180,220,0.28)';
+  ctx.lineWidth = 1.2 / z;
+  ctx.strokeRect(-WORLD_HALF_X, WORLD_TOP_Y, EARTH_C, WORLD_BOT_Y - WORLD_TOP_Y);
   ctx.restore();
 }
 
@@ -862,93 +895,86 @@ function draw() {
 
   drawGraticule();
 
-  // 1) Capa base mundial vectorial (Natural Earth 50m, wrap horizontal [-1, 0, +1])
+  // 1) Capa base mundial vectorial (Natural Earth 50m — planisferio único, sin repetición)
   if (state.layers.mundo) {
     const minX = cx - w / (2 * z), maxX = cx + w / (2 * z);
-    const wrapOffsets = [0];
-    if (minX < -EARTH_C / 2 + 500) wrapOffsets.push(-EARTH_C);
-    if (maxX > EARTH_C / 2 - 500) wrapOffsets.push(EARTH_C);
-    for (const ox of wrapOffsets) {
-      ctx.save();
-      if (ox) ctx.translate(ox, 0);
-      for (const c of worldCountries) {
-        if (c.bbox[2] + ox < minX || c.bbox[0] + ox > maxX) continue;
-        ctx.fillStyle = c.isChile ? '#163c59' : '#0c2336';
-        ctx.fill(c._path, 'evenodd');
-        ctx.strokeStyle = c.isChile ? 'rgba(86,180,233,0.75)' : 'rgba(116,180,220,0.26)';
-        ctx.lineWidth = (c.isChile ? 1.5 : 0.75) / z;
-        ctx.stroke(c._path);
-      }
-      // Etiquetas de países relevantes a zoom global/continental (sin solape)
-      if (z < 0.14) {
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const skipWorld = new Set(['FRA', 'DEU', 'ITA', 'ESP', 'PRT', 'GBR', 'NOR', 'SWE', 'FIN', 'POL', 'UKR', 'ROU', 'GRC', 'TUR', 'SYR', 'IRQ', 'MAR', 'TUN', 'DZA', 'MLI', 'MRT', 'NER', 'TCD', 'SDN', 'LBY', 'EGY', 'SAU', 'IRN', 'AFG', 'PAK', 'UZB', 'KAZ', 'MNG', 'PRK', 'KOR', 'JPN', 'VNM', 'THA', 'MMR', 'IDN', 'PHL', 'MYS', 'VEN', 'COL', 'ECU', 'PER', 'BOL', 'PRY', 'URY', 'ZWE', 'BWA', 'NAM', 'AGO', 'COD', 'TZA', 'KEN', 'ETH', 'MDG']);
-        for (const c of worldCountries) {
-          if (c.isChile && z >= 0.045) continue;
-          if (!c.isChile) {
-            if (z < 0.032 && skipWorld.has(c.iso)) continue;
-            const minArea = z < 0.03 ? 2_200_000 : 320_000;
-            if (c.area < minArea) continue;
-          }
-          if (c.label[0] + ox < minX || c.label[0] + ox > maxX) continue;
-          if (c.isChile) {
-            ctx.textAlign = 'right';
-            ctx.font = `800 ${11.5 / z}px -apple-system,Segoe UI,sans-serif`;
-            ctx.lineWidth = 3.2 / z; ctx.strokeStyle = 'rgba(3,11,20,0.92)';
-            ctx.strokeText('CHILE', c.label[0] - 24 / z, c.label[1] - 10 / z);
-            ctx.fillStyle = '#fde725';
-            ctx.fillText('CHILE', c.label[0] - 24 / z, c.label[1] - 10 / z);
-            ctx.textAlign = 'center';
-          } else {
-            ctx.font = `500 ${9.2 / z}px -apple-system,Segoe UI,sans-serif`;
-            ctx.fillStyle = 'rgba(155,198,224,0.44)';
-            ctx.fillText(c.name, c.label[0], c.label[1]);
-          }
-        }
-      }
-      // Ciudades mundiales de referencia
-      if (z < 0.18) {
-        ctx.textAlign = 'left';
-        const keyWorld = new Set(['Lima', 'Buenos Aires', 'São Paulo', 'Ciudad de México', 'Nueva York', 'Londres', 'El Cairo', 'Johannesburgo', 'Tokio', 'Sídney']);
-        for (const wc of citiesWorld) {
-          if (z < 0.032 && !keyWorld.has(wc.name)) continue;
-          if (z < 0.045 && wc.tier > 1) continue;
-          if (wc.x + ox < minX || wc.x + ox > maxX) continue;
-          const r = 1.9 / z;
-          ctx.beginPath(); ctx.arc(wc.x, wc.y, r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(180,218,240,0.58)'; ctx.fill();
-          if (z >= 0.025 || keyWorld.has(wc.name)) {
-            ctx.font = `${8.8 / z}px -apple-system,Segoe UI,sans-serif`;
-            ctx.fillStyle = 'rgba(180,218,240,0.58)';
-            ctx.fillText(wc.name, wc.x + 4 / z, wc.y + 3 / z);
-          }
-        }
-      }
-      ctx.restore();
+    ctx.save();
+    for (const c of worldCountries) {
+      if (c.bbox[2] < minX || c.bbox[0] > maxX) continue;
+      ctx.fillStyle = c.isChile ? '#163c59' : '#0c2336';
+      ctx.fill(c._path, 'evenodd');
+      ctx.strokeStyle = c.isChile ? 'rgba(86,180,233,0.75)' : 'rgba(116,180,220,0.26)';
+      ctx.lineWidth = (c.isChile ? 1.5 : 0.75) / z;
+      ctx.stroke(c._path);
     }
+    // Etiquetas de países relevantes a zoom global/continental (sin solape)
+    if (z < 0.14) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const skipWorld = new Set(['FRA', 'DEU', 'ITA', 'ESP', 'PRT', 'GBR', 'NOR', 'SWE', 'FIN', 'POL', 'UKR', 'ROU', 'GRC', 'TUR', 'SYR', 'IRQ', 'MAR', 'TUN', 'DZA', 'MLI', 'MRT', 'NER', 'TCD', 'SDN', 'LBY', 'EGY', 'SAU', 'IRN', 'AFG', 'PAK', 'UZB', 'KAZ', 'MNG', 'PRK', 'KOR', 'JPN', 'VNM', 'THA', 'MMR', 'IDN', 'PHL', 'MYS', 'VEN', 'COL', 'ECU', 'PER', 'BOL', 'PRY', 'URY', 'ZWE', 'BWA', 'NAM', 'AGO', 'COD', 'TZA', 'KEN', 'ETH', 'MDG']);
+      for (const c of worldCountries) {
+        if (c.isChile && z >= 0.045) continue;
+        if (!c.isChile) {
+          if (z < 0.032 && skipWorld.has(c.iso)) continue;
+          const minArea = z < 0.03 ? 2_200_000 : 320_000;
+          if (c.area < minArea) continue;
+        }
+        if (c.label[0] < minX || c.label[0] > maxX) continue;
+        if (c.isChile) {
+          ctx.textAlign = 'right';
+          ctx.font = `700 ${10.5 / z}px ${FONT_UI}`;
+          ctx.lineWidth = 3.2 / z; ctx.strokeStyle = 'rgba(3,11,20,0.92)';
+          ctx.strokeText('CHILE', c.label[0] - 24 / z, c.label[1] - 10 / z);
+          ctx.fillStyle = '#fde725';
+          ctx.fillText('CHILE', c.label[0] - 24 / z, c.label[1] - 10 / z);
+          ctx.textAlign = 'center';
+        } else {
+          ctx.font = `400 ${8.4 / z}px ${FONT_UI}`;
+          ctx.fillStyle = 'rgba(155,198,224,0.44)';
+          ctx.fillText(c.name, c.label[0], c.label[1]);
+        }
+      }
+    }
+    // Ciudades mundiales de referencia
+    if (z < 0.18) {
+      ctx.textAlign = 'left';
+      const keyWorld = new Set(['Lima', 'Buenos Aires', 'São Paulo', 'Ciudad de México', 'Nueva York', 'Londres', 'El Cairo', 'Johannesburgo', 'Tokio', 'Sídney']);
+      for (const wc of citiesWorld) {
+        if (z < 0.032 && !keyWorld.has(wc.name)) continue;
+        if (z < 0.045 && wc.tier > 1) continue;
+        if (wc.x < minX || wc.x > maxX) continue;
+        const r = 1.9 / z;
+        ctx.beginPath(); ctx.arc(wc.x, wc.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(180,218,240,0.58)'; ctx.fill();
+        if (z >= 0.025 || keyWorld.has(wc.name)) {
+          ctx.font = `400 ${8 / z}px ${FONT_UI}`;
+          ctx.fillStyle = 'rgba(180,218,240,0.58)';
+          ctx.fillText(wc.name, wc.x + 4 / z, wc.y + 3 / z);
+        }
+      }
+    }
+    ctx.restore();
   }
 
-  // 2) Teselas opcionales de detalle (CARTO Dark Matter o OSM tono oscuro, con wrap horizontal)
+  // 2) Teselas opcionales de detalle (OpenStreetMap tono oscuro — sin repetición horizontal)
   if (state.basemap !== 'vector' && z >= 0.04) {
     const tz = Math.max(3, Math.min(14, Math.round(Math.log2(Math.max(1, z * EARTH_C / 256)))));
     const nTiles = Math.pow(2, tz);
     const tSize = EARTH_C / nTiles;
     const minX = cx - w / (2 * z), maxX = cx + w / (2 * z), minY = cy - h / (2 * z), maxY = cy + h / (2 * z);
-    const tx0 = Math.floor((minX + EARTH_C / 2) / tSize);
-    const tx1 = Math.floor((maxX + EARTH_C / 2) / tSize);
-    const ty0 = Math.max(0, Math.floor((minY + EARTH_C / 2) / tSize));
-    const ty1 = Math.min(nTiles - 1, Math.floor((maxY + EARTH_C / 2) / tSize));
-    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) <= 64) {
+    const tx0 = Math.max(0, Math.floor((minX + WORLD_HALF_X) / tSize));
+    const tx1 = Math.min(nTiles - 1, Math.floor((maxX + WORLD_HALF_X) / tSize));
+    const ty0 = Math.max(0, Math.floor((minY + WORLD_HALF_X) / tSize));
+    const ty1 = Math.min(nTiles - 1, Math.floor((maxY + WORLD_HALF_X) / tSize));
+    if (tx1 >= tx0 && ty1 >= ty0 && (tx1 - tx0 + 1) * (ty1 - ty0 + 1) <= 64) {
       ctx.save();
-      ctx.globalAlpha = state.basemap === 'osm_dark' ? 0.50 : 0.72;
-      if (state.basemap === 'osm_dark') ctx.filter = 'invert(92%) hue-rotate(180deg) brightness(0.75) contrast(1.08) saturate(0.5)';
-      for (let txRaw = tx0; txRaw <= tx1; txRaw++) {
-        const tx = ((txRaw % nTiles) + nTiles) % nTiles;
+      ctx.globalAlpha = 0.50;
+      ctx.filter = 'invert(92%) hue-rotate(180deg) brightness(0.75) contrast(1.08) saturate(0.5)';
+      for (let tx = tx0; tx <= tx1; tx++) {
         for (let ty = ty0; ty <= ty1; ty++) {
           const e = getTile(state.basemap, tz, tx, ty);
           if (e.ok) {
-            const x = -EARTH_C / 2 + txRaw * tSize, y = -EARTH_C / 2 + ty * tSize;
+            const x = -WORLD_HALF_X + tx * tSize, y = -WORLD_HALF_X + ty * tSize;
             ctx.drawImage(e.img, x, y, tSize + 0.05 / z, tSize + 0.05 / z);
           }
         }
@@ -1218,7 +1244,7 @@ function draw() {
       if (z < 0.14) {
         // Códigos romanos limpios al este de la cordillera para no chocar con Chile ni ciudades
         ctx.textAlign = 'left';
-        ctx.font = `700 ${9.2 / z}px -apple-system,Segoe UI,sans-serif`;
+        ctx.font = `700 ${8.8 / z}px ${FONT_UI}`;
         ctx.lineWidth = 3 / z; ctx.strokeStyle = 'rgba(3,11,20,0.92)';
         const lx = rg.bbox[2] + 10 / z, ly = (rg.bbox[1] + rg.bbox[3]) / 2;
         ctx.strokeText(rg.code, lx, ly);
@@ -1226,7 +1252,7 @@ function draw() {
         ctx.fillText(rg.code, lx, ly);
       } else {
         ctx.textAlign = 'center';
-        ctx.font = `700 ${10 / z}px -apple-system,Segoe UI,sans-serif`;
+        ctx.font = `700 ${9.2 / z}px ${FONT_UI}`;
         ctx.lineWidth = 3.2 / z; ctx.strokeStyle = 'rgba(3,11,20,0.88)';
         const txt = rg.short.toUpperCase();
         ctx.strokeText(txt, rg.label[0], rg.label[1] - 10 / z);
@@ -1250,7 +1276,7 @@ function draw() {
       ctx.strokeStyle = '#030b14'; ctx.lineWidth = 0.9 / z; ctx.stroke();
       // En zoom nacional completo solo etiquetar ciudades ancla bien espaciadas
       if (z < 0.14 && !overviewCaps.has(ct.name)) continue;
-      ctx.font = `${ct.isCap ? 700 : 600} ${(ct.tier === 1 ? 10.2 : 9.2) / z}px -apple-system,Segoe UI,sans-serif`;
+      ctx.font = `${ct.isCap ? 700 : 400} ${(ct.tier === 1 ? 9.4 : 8.6) / z}px ${FONT_UI}`;
       ctx.lineWidth = 3.2 / z; ctx.strokeStyle = 'rgba(3,11,20,0.92)';
       const tx = z < 0.14 ? ct.x - 6 / z : ct.x + 5.5 / z;
       ctx.textAlign = z < 0.14 ? 'right' : 'left';
@@ -1270,7 +1296,7 @@ function draw() {
       ctx.fill(it.obj._path, 'evenodd'); ctx.stroke(it.obj._path);
       if (isSel && it.obj.name) {
         const b = it.obj.bbox, mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
-        ctx.font = `700 ${12.5 / z}px -apple-system,Segoe UI,sans-serif`; ctx.textAlign = 'center';
+        ctx.font = `700 ${11.5 / z}px ${FONT_UI}`; ctx.textAlign = 'center';
         ctx.lineWidth = 4 / z; ctx.strokeStyle = '#030b14'; ctx.strokeText(it.obj.name, mx, my - 12 / z);
         ctx.fillStyle = '#fde725'; ctx.fillText(it.obj.name, mx, my - 12 / z);
       }
@@ -1307,7 +1333,7 @@ function draw() {
     }
     if (selStream.name) {
       const b = selStream.bbox, mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
-      ctx.font = '700 ' + 13 / z + 'px -apple-system,Segoe UI,sans-serif'; ctx.textAlign = 'center';
+      ctx.font = `700 ${12 / z}px ${FONT_UI}`; ctx.textAlign = 'center';
       ctx.lineWidth = 4.2 / z; ctx.strokeStyle = '#030b14'; ctx.strokeText(selStream.name, mx, my - 14 / z);
       ctx.fillStyle = '#fde725'; ctx.fillText(selStream.name, mx, my - 14 / z);
     }
@@ -1326,7 +1352,7 @@ function draw() {
       ctx.beginPath(); ctx.roundRect(l, t, width, height, 10); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.translate(l + width / 2, t + height / 2 - 5); ctx.scale(sc, sc); ctx.translate(-(a[0] + b[0]) / 2, -(a[1] + b[1]) / 2);
       ctx.fillStyle = townColor(k); ctx.fill(townPaths[k], 'evenodd'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1 / sc; ctx.stroke(townPaths[k]); ctx.restore();
-      ctx.font = '10px -apple-system,Segoe UI,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#deedf7'; ctx.fillText(towns[k][0], l + width / 2, t + height - 5);
+      ctx.font = `400 9.4px ${FONT_UI}`; ctx.textAlign = 'center'; ctx.fillStyle = '#deedf7'; ctx.fillText(towns[k][0], l + width / 2, t + height - 5);
       insets.push([k, l, t, l + width, t + height]);
     }
     ctx.restore();
@@ -1675,7 +1701,6 @@ function renderHome(body) {
     for (const it of items) { const b = mk('button', { cls: 'stBtn' }, list); mk('span', { text: it.t }, b); mk('small', { text: it.sub }, b); b.onclick = () => selectPlace(it.kind, it.obj, true); }
   }
 
-  mk('div', { cls: 'callout okBox', html: '<strong>Paleta accesible para daltonismo</strong>Coropleta <b>Viridis</b> (CASEN 2024), geoquímica <b>Plasma</b> y marcadores <b>Okabe-Ito</b> con formas distintas (diamante, cuadrado, triángulo, círculo y doble anillo magenta para PTAP), verificada para protanopia, deuteranopia y tritanopia.' }, body);
   mk('div', { cls: 'callout warnBox', html: `<strong>Tres matrices minerales NO equivalentes</strong>${esc(CR.meta.nota_matrices)}` }, body);
   mk('div', { cls: 'callout ptapBox', html: `<strong>Plantas potabilizadoras (magenta + halo blanco)</strong>${esc(CR.meta.nota_ptap)}` }, body);
   const sec = addSec(body, 'Procedencia y enlaces');
@@ -2043,8 +2068,7 @@ canvas.addEventListener('pointermove', e => {
   if (drag) {
     cx = drag[2] - (e.offsetX - drag[0]) / z;
     cy = drag[3] - (e.offsetY - drag[1]) / z;
-    while (cx > EARTH_C / 2) cx -= EARTH_C;
-    while (cx < -EARTH_C / 2) cx += EARTH_C;
+    clampCamera();
     draw(); return;
   }
   if (e.pointerType === 'touch') return;
@@ -2070,8 +2094,9 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 
 function resize() { w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio; draw(); }
 window.addEventListener('resize', resize);
 
-window.OBS = { state, selectPlace, fitWorld, fitChile, setBase, stById, wbById, cuenByCode, subByCode, regions, citiesCL, worldCountries, getView: () => ({ cx, cy, z, w, h }) };
+window.OBS = { state, selectPlace, fitWorld, fitChile, setBase, minZoom, stById, wbById, cuenByCode, subByCode, regions, citiesCL, worldCountries, getView: () => ({ cx, cy, z, w, h }) };
 syncControls(); updateLegend(); resize(); fitWorld(true); renderPanel();
+if (document.fonts?.ready) document.fonts.ready.then(() => draw());
 const params = new URLSearchParams(location.search);
 if (params.get('vista') === 'chile') fitChile(true);
 if (params.get('cut') && towns[params.get('cut')]) selectPlace('comuna', params.get('cut'), true);

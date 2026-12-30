@@ -11,7 +11,8 @@
   - **Plasma** para geoquímica de minerales (`As`, `Cu`, `Fe`, `Mn`, `Zn`, `Pb`, `Mo`, `Hg`, `Cd`, `Ni`, `B`, `S`, `SO₄`, `Cl`, `CN`).
   - **Okabe-Ito + codificación redundante por forma** para descargas (`Minería` diamante bermellón, `Público/Estatal` cuadrado azul cielo, `Sanitaria/PTAS` triángulo amarillo, `Privado` círculo naranja) y `PTAP` en magenta vivo con doble halo blanco.
 - **Mundo completo + detalle Chile:**
-  - `180` países y `59` ciudades mundiales de referencia (**Natural Earth 50m**, dominio público) con *wrap* horizontal Web Mercator y mapa base opcional **OpenStreetMap (tono oscuro, sin API key)** / **Solo vector offline**.
+  - `180` países y `59` ciudades mundiales de referencia (**Natural Earth 50m**, dominio público) en un **planisferio único** (sin repeticiones al alejar) y mapa base opcional **OpenStreetMap (tono oscuro, sin API key)** / **Solo vector offline**.
+- **Tipografía:** **OpenDyslexic** local (`fonts/`) para facilitar la lectura también a personas con dislexia.
   - `16` regiones (disueltas desde `345` comunas), `52` ciudades chilenas con etiquetas escaladas por zoom y selector rápido de región.
 - **Hidrografía completa e independiente de comunas:**
   - **Ríos, esteros, lagos, lagunas/salares y 101 cuencas BNA** visibles por defecto y clicables **antes que los límites comunales** (además del modo **`Cuencas / Agua`** en un clic para ocultar comunas).
