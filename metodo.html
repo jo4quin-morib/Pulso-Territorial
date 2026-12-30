@@ -3,22 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Métodos, fuentes y licencias · Pulso Territorial</title>
+<meta name="author" content="Joaquín Moreno">
+<title>Métodos, fuentes y licencias · Pulso Territorial v1.3</title>
 <style>
-  :root{--bg:#061726;--card:#0c2235;--line:rgba(255,255,255,.12);--ink:#f0f6fa;--ink2:#b4cfde;--ink3:#84a5b8;--acc:#40bfff;--ptap:#ff2eb8;--amber:#ffd48a}
+  :root{--bg:#030b14;--card:#071929;--line:rgba(130,198,238,.18);--ink:#f2f8fc;--ink2:#bdd6e6;--ink3:#83a8bf;--acc:#56b4e9;--gold:#fde725;--ptap:#ff4dc4}
   *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(ellipse at 50% 0%,#0f304b 0%,var(--bg) 55%);color:var(--ink);font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-  main{max-width:860px;margin:0 auto;padding:28px 20px 64px}
-  a{color:#7bd8ff;text-decoration:none} a:hover{text-decoration:underline}
+  body{margin:0;background:radial-gradient(ellipse at 50% 0%,#0d2b45 0%,var(--bg) 58%);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{max-width:880px;margin:0 auto;padding:28px 20px 64px}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
   .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(64,191,255,.16);border:1px solid rgba(64,191,255,.45);color:#fff;font-weight:600;font-size:13.5px}
-  h1{margin:0 0 6px;font-size:30px;letter-spacing:-.02em}
-  h2{margin:28px 0 10px;font-size:18px;color:#fff;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(86,180,233,.16);border:1px solid rgba(86,180,233,.45);color:#fff;font-weight:600;font-size:13.5px}
+  h1{margin:0 0 6px;font-size:29px;letter-spacing:-.02em}
+  h2{margin:26px 0 10px;font-size:17px;color:#fff;border-bottom:1px solid var(--line);padding-bottom:6px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
-  .warn{border-color:rgba(255,212,138,.4);background:rgba(255,212,138,.07)}
-  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+  .ok{border-color:rgba(53,183,121,.45);background:rgba(53,183,121,.08)}
+  .warn{border-color:rgba(240,228,66,.38);background:rgba(240,228,66,.07)}
+  table{width:100%;border-collapse:collapse;font-size:13.2px;margin:8px 0}
   th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-  th{color:var(--ink3);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+  th{color:var(--ink3);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  .ramp{display:inline-flex;height:10px;width:96px;border-radius:99px;overflow:hidden;vertical-align:middle;margin:0 6px;border:1px solid rgba(255,255,255,.2)}
+  .ramp i{flex:1;display:block}
   .muted{color:var(--ink3);font-size:13px}
 </style>
 </head>
@@ -26,14 +30,24 @@
 <main>
   <div class="top">
     <a class="btn" href="index.html">← Volver al mapa Pulso Territorial</a>
-    <span class="muted">Corte publicado · 30 de diciembre de 2026 · v1.1</span>
+    <span class="muted">Corte publicado · 30 de diciembre de 2026 · v1.3 · Autoría: <strong>Joaquín Moreno</strong></span>
   </div>
-  <h1>Métodos, fuentes y licencias</h1>
-  <p style="color:var(--ink2)"><strong>Pulso Territorial</strong> (Observatorio Socioecológico de Chile) integra hidrografía, descargas industriales/públicas/sanitarias, minería, geoquímica mineral, plantas potabilizadoras, series históricas de caudales, contraste de prensa y nivel socioeconómico comunal en una interfaz cartográfica unificada.</p>
+  <h1>Métodos, fuentes, accesibilidad y licencias</h1>
+  <p style="color:var(--ink2)"><strong>Pulso Territorial v1.3</strong> es un observatorio cartográfico global con detalle multiescalar sobre Chile (16 regiones, 345 comunas, 52 ciudades, 5.916 ríos/esteros, 2.998 lagos/lagunas/salares y 101 cuencas BNA clicables de forma independiente).</p>
+
+  <div class="card ok">
+    <strong>Accesibilidad cromática (paleta validada para daltonismo)</strong>
+    <p style="margin:6px 0 0;font-size:13.8px;color:var(--ink2)">
+      Se verificó la monotonía de luminancia y distancia perceptual para <em>protanopia</em>, <em>deuteranopia</em> y <em>tritanopia</em> (matrices Viénot/Machado):<br>
+      • <b>Viridis</b> (CASEN 2024): <span class="ramp"><i style="background:#3e4989"></i><i style="background:#26828e"></i><i style="background:#35b779"></i><i style="background:#90d743"></i><i style="background:#fde725"></i></span><br>
+      • <b>Plasma</b> (geoquímica mineral): <span class="ramp"><i style="background:#41049d"></i><i style="background:#8f0da4"></i><i style="background:#cc4778"></i><i style="background:#f89540"></i><i style="background:#f0f921"></i></span><br>
+      • <b>Okabe-Ito + codificación por forma</b>: PTAP (magenta + doble halo blanco), Minería (bermellón, diamante), Público (azul cielo, cuadrado), Sanitaria/PTAS (amarillo, triángulo invertido), Privado (naranja, círculo).
+    </p>
+  </div>
 
   <div class="card warn">
     <strong>Tres matrices minerales NO equivalentes</strong>
-    <p style="margin:6px 0 0;font-size:14px">El atlas separa explícitamente: <b>(1) Efluentes líquidos RILES (SNIFA 2024–2025, mg/L)</b> que son autorreportes de descarga puntual, no agua ambiental del río; <b>(2) Sedimentos fluviales (SERNAGEOMIN, mg/kg o %)</b> que reflejan fondo geológico/ambiental en 12 hojas publicadas (principalmente norte y centro-norte); y <b>(3) Relaves mineros (SERNAGEOMIN, mg/kg o %)</b> que corresponden a concentraciones en depósitos mineros.</p>
+    <p style="margin:6px 0 0;font-size:13.8px">Se separan explícitamente: <b>(1) Efluentes líquidos RILES (SNIFA 2024–2025, mg/L)</b>, autorreportes de descarga puntual; <b>(2) Sedimentos fluviales (SERNAGEOMIN, mg/kg o %)</b>; y <b>(3) Relaves mineros (SERNAGEOMIN, mg/kg o %)</b>.</p>
   </div>
 
   <h2>Catálogo de fuentes y atribución</h2>
@@ -41,26 +55,25 @@
     <table>
       <thead><tr><th>Dimensión</th><th>Fuente y cobertura</th><th>Licencia / cautela</th></tr></thead>
       <tbody>
-        <tr><td><b>Hidrografía</b></td><td>BCN (Red Hidrográfica y Masas Lacustres) y DGA (Cuencas BNA 101, Subcuencas 467, Inventario de Lagos y Embalses).</td><td>Datos públicos oficiales. RUT de propietarios de embalses omitido.</td></tr>
-        <tr><td><b>Series de caudales</b></td><td>CR2/DGA <code>cr2_qflxDaily_2019</code> (1913–2020, 809 estaciones) y Hidrolínea DGA 2026 (capturas puntuales provisionales).</td><td>CR2/DGA sin imputación de huecos. Hidrolínea 2026 es telemetría provisional no depurada.</td></tr>
-        <tr><td><b>Descargas a ríos</b></td><td>SNIFA SMA 2024–2025 (1.424.363 filas → 515 puntos únicos) + RETC MMA 2017–2019 (47 PTAS sanitarias pre-quiebre 2020).</td><td>RETC: CC BY (MMA). Sin RUT, direcciones ni nombres de laboratorios. Clasificación Público/Estatal, Sanitaria/Concesión o Privado inferida por regla heurística sobre razón social pública.</td></tr>
-        <tr><td><b>Minería y geoquímica</b></td><td>SERNAGEOMIN ArcGIS REST: FURE (39), Relaves 2026 (839), Instalaciones mineras nov 2025 (3.330 faenas activas agrupadas), Geoquímica de sedimentos (6.097) y de relaves (2.607).</td><td>Datos públicos oficiales. Valores censurados (&lt; LD) no se imputan como 0. La simbología usa medianas y p90 ante posibles extremos/errores de unidad.</td></tr>
-        <tr><td><b>Plantas potabilizadoras (PTAP)</b></td><td>OpenStreetMap (139 PTAP urbanas/sanitarias depuradas de 162 registros) + MOP DOH <code>SSR_Clasificados_Ley_20998</code> (2.500 sistemas rurales).</td><td>© OpenStreetMap contributors (<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>). Cobertura OSM colaborativa no exhaustiva. DOH sin RUT.</td></tr>
-        <tr><td><b>Nivel socioeconómico</b></td><td>MDSF Observatorio Social — CASEN Estimaciones en Áreas Pequeñas (SAE) 2024 y 2022 (345 comunas, pobreza multidimensional y por ingresos con IC 95 %).</td><td>Quintiles Q1–Q5 calculados sobre pobreza multidimensional 2024 solo como lectura relativa (no equivalen a GSE/AIM).</td></tr>
-        <tr><td><b>Agua domiciliaria</b></td><td>INE Censo 2024 P6 (346 fichas, 345 denominadores positivos).</td><td>Resultados agregados comunales; guiones tratados como NA sin imputar.</td></tr>
-        <tr><td><b>Límites comunales</b></td><td>Geometrías de referencia comunal MINVU/IDE.</td><td>Sin licencia explícita verificada; uso estrictamente orientativo y sujeto a revisión.</td></tr>
-        <tr><td><b>Contraste no-DGA</b></td><td>IFOP (boyas marinas 2026), MPRWQ 1.0 (Patagonia), SMA, SISS, MMA, UCN, UCM, Seremi de Salud del Maule, Junta de Vigilancia del Río Maipo y prensa verificada 2025–2026.</td><td>Recortes y comunicados son referencias puntuales con alcance propio; no sustituyen series sistemáticas.</td></tr>
+        <tr><td><b>Mapa mundial y ciudades</b></td><td>Natural Earth 50m Admin 0 Countries (180 países) y Populated Places (59 ciudades de referencia mundial y base de ciudades de Chile, complementada con capitales provinciales/regionales).</td><td>Dominio público (Natural Earth).</td></tr>
+        <tr><td><b>Mapas base web</b></td><td>OpenStreetMap (modo tono oscuro, predeterminado, sin API key), con fallback vectorial offline Natural Earth 50m.</td><td>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL).</td></tr>
+        <tr><td><b>Hidrografía</b></td><td>BCN (5.916 ríos/esteros/arroyos y 2.998 lagos/lagunas/salares) y DGA (101 cuencas BNA, 467 subcuencas, Inventario de Lagos 1995 y 1.367 embalses).</td><td>Datos públicos oficiales. RUT de propietarios omitido.</td></tr>
+        <tr><td><b>Regiones y comunas</b></td><td>345 geometrías de referencia comunal MINVU/IDE; 16 regiones obtenidas por disolución geométrica (<code>unary_union</code>) de esas comunas.</td><td>Sin licencia explícita verificada en los límites MINVU; uso estrictamente orientativo.</td></tr>
+        <tr><td><b>Series de caudales</b></td><td>CR2/DGA <code>cr2_qflxDaily_2019</code> (1913–2020, 809 estaciones) y Hidrolínea DGA 2026 (provisional).</td><td>Sin imputación de huecos.</td></tr>
+        <tr><td><b>Descargas a ríos</b></td><td>SNIFA SMA 2024–2025 (515 puntos únicos) + RETC MMA 2017–2019 (47 PTAS sanitarias pre-quiebre 2020).</td><td>RETC: CC BY (MMA). Sin RUT, correos ni laboratorios.</td></tr>
+        <tr><td><b>Minería y geoquímica</b></td><td>SERNAGEOMIN: FURE (39), Relaves 2026 (839), Faenas activas (3.330), Sedimentos (6.097) y Relaves geoquímicos (2.607).</td><td>Datos públicos oficiales. Valores censurados (&lt; LD) no se imputan como 0.</td></tr>
+        <tr><td><b>Plantas potabilizadoras (PTAP)</b></td><td>OpenStreetMap (139 PTAP urbanas/sanitarias) + MOP DOH SSR/APR (2.500 sistemas rurales).</td><td>© OpenStreetMap contributors (ODbL), cobertura no exhaustiva. DOH sin RUT.</td></tr>
+        <tr><td><b>Nivel socioeconómico</b></td><td>MDSF CASEN SAE 2024 y 2022 (345 comunas, IC 95 %) + INE Censo 2024 P6.</td><td>Quintiles relativos sobre pobreza multidimensional 2024; guiones como NA.</td></tr>
       </tbody>
     </table>
   </div>
 
   <h2>Límites e interpretación</h2>
   <div class="card">
-    <ul style="margin:0;padding-left:18px;font-size:14.2px;color:var(--ink2)">
+    <ul style="margin:0;padding-left:18px;font-size:13.8px;color:var(--ink2)">
       <li><b>Sin inferencia causal:</b> la cercanía espacial entre minería, descargas, PTAP y pobreza comunal no demuestra contaminación del agua potable ni relación causal.</li>
-      <li><b>Privacidad:</b> no se publican RUT, direcciones personales, correos ni datos de laboratorios.</li>
-      <li><b>Reproducción:</b> el sitio es estático; las actualizaciones de fuentes se realizan manualmente y se versionan por corte.</li>
-      <li><b>Licencia:</b> esta publicación no otorga una licencia general sobre datos de terceros; revise los términos de cada fuente original antes de redistribuir.</li>
+      <li><b>Privacidad:</b> no se publican RUT, direcciones personales, correos ni nombres de laboratorios.</li>
+      <li><b>Licencia:</b> esta publicación no otorga licencia general sobre datos de terceros; revise los términos de cada fuente original.</li>
     </ul>
   </div>
 </main>

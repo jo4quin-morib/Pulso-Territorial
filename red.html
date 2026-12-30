@@ -4,350 +4,449 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Joaquín Moreno">
-<title>Pulso Territorial · Observatorio Socioecológico de Chile</title>
+<title>Pulso Territorial v1.3 · Observatorio Socioecológico de Chile</title>
 <style>
-/* Pulso Territorial · v1.2 · Estilo editorial Pharos (claro + acento terracota + mapa base OSM) */
+/* Pulso Territorial · v1.3 · Observatorio Austral
+ * Estilo propio: océano profundo luminoso + vidrio zafiro flotante
+ * Paleta validada para daltonismo: Viridis (CASEN) + Plasma (minerales) + Okabe-Ito (categorías)
+ * Autoría: Joaquín Moreno
+ */
 :root{
- --bg:#f7f7f5;--panel-bg:#ffffff;--ocean:#aad3df;--land:#f2efe9;
- --text:#1a1a1a;--text-muted:#6b6b6b;--border:#e0ddd6;--line:#eceae4;
- --accent:#8a3b2f;--accent-soft:#f1e4e0;
- --badge-warn-bg:#fdf1d6;--badge-warn-text:#7a5b12;
- --badge-danger-bg:#fbe3e0;--badge-danger-text:#8a2f22;
- --badge-ok-bg:#e5f3ec;--badge-ok-text:#1f5e3b;
- --badge-ptap-bg:#fce4f3;--badge-ptap-text:#a3006d;--ptap:#e6009e;
- --mine:#c83e23;--pub:#6d28d9;--san:#d48f00;--priv:#d97706;
- --water:#2c6fb0;--water-light:#5b9bd5;
+ --sea-deep:#030b14;--sea-mid:#071929;--sea-glow:#0c2d48;
+ --glass:rgba(6,19,32,.84);--glass-solid:rgba(5,16,28,.96);--glass-card:rgba(255,255,255,.05);
+ --glass-border:rgba(130,198,238,.20);--glass-line:rgba(130,198,238,.12);
+ --ink:#f2f8fc;--ink-2:#bdd6e6;--ink-3:#83a8bf;
+ --accent:#56b4e9;--accent-soft:rgba(86,180,233,.16);
+ --gold:#f0e442;--orange:#e69f00;--vermilion:#d55e00;--ptap:#ff4dc4;--mint:#35b779;
+ --radius-lg:20px;--radius-md:13px;--radius-sm:9px;
+ --shadow:0 20px 54px rgba(0,6,14,.62),0 2px 12px rgba(0,0,0,.38);
 }
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sea-deep);color:var(--ink);font:13.8px/1.46 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 
-/* App Shell: Header arriba + split Mapa (izq) / Panel (der) */
-#app{display:grid;grid-template-rows:auto 1fr;height:100dvh;width:100vw;overflow:hidden}
-
-/* Barra superior estilo Pharos */
-#topbar{background:var(--panel-bg);border-bottom:1px solid var(--border);padding:7px 12px;display:flex;flex-direction:column;gap:5px;z-index:15}
-.tbRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px}
-.tbBrand{display:flex;align-items:baseline;gap:6px;margin-right:2px}
-.tbBrand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--text);white-space:nowrap}
-.tbBrand .sub{font-size:11px;color:var(--text-muted);white-space:nowrap}
-.tbBrand .ver{font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
-
-.ctrlGrp{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-muted);flex-wrap:wrap}
-.ctrlGrp.sep{padding-left:8px;border-left:1px solid var(--border)}
-.ctrlGrp select,.ctrlBtn{font:inherit;font-size:11.5px;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:4px;padding:2.5px 5px;cursor:pointer}
-.ctrlGrp select:focus,.ctrlBtn:focus,#searchInput:focus{outline:2px solid var(--accent);outline-offset:1px}
-.ctrlBtn:hover{background:var(--bg)}
-.ctrlBtn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
-.chk{display:inline-flex;align-items:center;gap:3px;font-size:11.4px;color:var(--text);cursor:pointer;white-space:nowrap;user-select:none}
-.chk input{margin:0;accent-color:var(--accent);cursor:pointer}
-.swDot{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
-.swDot.ptap{border-radius:99px;background:var(--ptap);border:1.5px solid #fff;box-shadow:0 0 0 1px #1a1a1a}
-.swDot.dm{transform:rotate(45deg);width:8px;height:8px;border-radius:1px}
-.swDot.circ{border-radius:99px}
-
-/* Buscador en topbar */
-#searchWrap{position:relative;flex:1 1 220px;max-width:300px;min-width:165px}
-#searchBox{display:flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:3px 7px}
-#searchBox:focus-within{border-color:var(--accent);background:#fff}
-#searchIcon{color:var(--text-muted);font-size:13px;line-height:1}
-#searchInput{flex:1;min-width:0;border:none;outline:none;background:transparent;color:var(--text);font:inherit;font-size:12.5px;padding:0}
-#searchClear{border:none;background:transparent;color:var(--text-muted);font-size:15px;cursor:pointer;padding:0 2px;line-height:1}
-#searchClear:hover{color:var(--text)}
-#searchResults{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:min(58dvh,420px);overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px;z-index:30}
-.srItem{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px;border:none;border-radius:4px;background:transparent;color:var(--text);cursor:pointer;font:inherit}
-.srItem:hover{background:var(--accent-soft)}
-.srMain{min-width:0}
-.srTitle{display:block;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srSub{display:block;font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srBadge{flex:none;font-size:10px;font-weight:700;padding:1.5px 7px;border-radius:10px;background:var(--bg);color:var(--text-muted);border:1px solid var(--border)}
-.srBadge.real{background:var(--badge-ok-bg);color:var(--badge-ok-text);border-color:#b7dcc7}
-.srBadge.ptap{background:var(--badge-ptap-bg);color:var(--badge-ptap-text);border-color:#f0a8d7}
-.srBadge.mine{background:var(--badge-danger-bg);color:var(--badge-danger-text);border-color:#e8bbb4}
-.srBadge.desc{background:var(--badge-warn-bg);color:var(--badge-warn-text);border-color:#ebd49b}
-.srBadge.pub{background:#efe9ff;color:#5b21b6;border-color:#d4c4f7}
-
-/* Split principal */
-#main{display:grid;grid-template-columns:1fr 395px;min-height:0;overflow:hidden;position:relative}
-#mapWrap{position:relative;overflow:hidden;background:var(--ocean);min-width:0;min-height:0}
+/* Lienzo cartográfico a pantalla completa */
+#mapWrap{position:fixed;inset:0;overflow:hidden;
+ background:radial-gradient(ellipse at 54% 52%,var(--sea-glow) 0%,var(--sea-mid) 52%,var(--sea-deep) 100%)}
 #mapCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #mapCanvas:active{cursor:grabbing}
 
-/* Marca de agua sutil pero legible con nombre del autor */
-#watermarkOverlay{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+/* Marca de agua sutil pero legible (adaptada a océano oscuro) */
+#watermarkOverlay{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 #watermarkOverlay svg{width:100%;height:100%;display:block}
 
-/* Controles de navegación estilo MapLibre/Pharos (arriba derecha del mapa) */
-#navControls{position:absolute;top:12px;right:12px;z-index:8;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
-.navBox{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:4px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.navBox button{width:30px;height:30px;border:none;border-bottom:1px solid var(--line);background:#fff;color:var(--text);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.navBox button:last-child{border-bottom:none}
-.navBox button:hover{background:var(--bg)}
-.navBox button.sm{font-size:11px;font-weight:700}
+/* Hoja flotante izquierda característica (Observatorio Austral) */
+#sheet{position:fixed;top:14px;left:14px;bottom:14px;width:min(404px,calc(100vw - 28px));
+ background:var(--glass);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);
+ border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--shadow);
+ display:flex;flex-direction:column;overflow:hidden;z-index:12;transition:height .28s cubic-bezier(.22,1,.36,1)}
+#sheet::before{content:"";display:block;height:3px;flex:none;
+ background:linear-gradient(90deg,#3e4989 0%,#26828e 26%,#35b779 52%,#fde725 76%,#ff4dc4 100%)}
+#sheetGrab{display:none;align-items:center;justify-content:center;padding:8px 0 2px;cursor:pointer;flex:none}
+#sheetGrab span{width:40px;height:4px;border-radius:999px;background:rgba(190,224,244,.34)}
 
-/* Leyenda flotante estilo Pharos (abajo izquierda del mapa) */
-#leyenda{position:absolute;bottom:20px;left:10px;width:262px;max-height:54%;overflow-y:auto;z-index:8;
- background:var(--panel-bg);border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:11px;color:var(--text);
- box-shadow:0 2px 8px rgba(0,0,0,.08)}
-#leyenda h4{margin:0 0 4px;font-size:11.5px;font-weight:700;color:var(--text)}
-#leyenda .lgRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2.5px 0;font-variant-numeric:tabular-nums}
-#leyenda .lgLbl{display:inline-flex;align-items:center;gap:6px}
-#leyenda i.sw{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.15);flex:none}
-#leyenda i.ln{width:14px;height:3px;display:inline-block;flex:none}
-#leyenda i.ptap{width:11px;height:11px;border-radius:99px;background:var(--ptap);border:2px solid #fff;box-shadow:0 0 0 1px #1a1a1a;display:inline-block;flex:none}
-#leyenda i.dm{width:9px;height:9px;transform:rotate(45deg);border-radius:1px;border:1px solid rgba(0,0,0,.3);display:inline-block;flex:none}
-#leyenda i.circ{width:9px;height:9px;border-radius:99px;border:1px solid rgba(0,0,0,.3);display:inline-block;flex:none}
-#leyenda .lgDiv{border-top:1px solid var(--line);margin:6px 0}
-#leyenda .lgNote{font-size:10px;color:var(--text-muted);line-height:1.35;margin-top:4px}
+/* Marca superior en la hoja */
+#brandBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 4px;flex:none}
+.brandLeft{display:flex;align-items:center;gap:8px;min-width:0}
+.brandMark{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;font-weight:800;font-size:12px;color:#04111c;
+ background:linear-gradient(135deg,#56b4e9 0%,#35b779 55%,#fde725 100%);box-shadow:0 0 14px rgba(86,180,233,.35)}
+.brandTxt{min-width:0}
+.brandTxt strong{display:block;font-size:14px;font-weight:750;letter-spacing:-.01em;color:#fff;white-space:nowrap}
+.brandTxt span{display:block;font-size:10.2px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvdPill{flex:none;font-size:9.6px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 7px;border-radius:999px;
+ color:#04121e;background:linear-gradient(90deg,#56b4e9,#fde725);white-space:nowrap}
 
-/* Atribución + escala abajo derecha del mapa */
-#mapFooter{position:absolute;bottom:6px;right:8px;z-index:8;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#scaleBar,#attrib{background:rgba(255,255,255,.92);border:1px solid var(--border);border-radius:4px;padding:2px 7px;font-size:10.5px;color:var(--text-muted);display:inline-flex;align-items:center;gap:5px}
-#scaleBar i{display:block;height:3px;border:1px solid #444;border-top:none;min-width:22px}
-#attrib strong{color:var(--accent)}
-#attrib a{color:var(--text-muted);text-decoration:none}
-#attrib a:hover{text-decoration:underline;color:var(--text)}
+/* Buscador único */
+#searchWrap{position:relative;padding:6px 14px 10px;border-bottom:1px solid var(--glass-line);flex:none}
+#searchBox{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.075);border:1px solid rgba(130,198,238,.18);
+ border-radius:12px;padding:7px 10px;transition:border-color .15s,background .15s}
+#searchBox:focus-within{background:rgba(255,255,255,.12);border-color:var(--accent)}
+#searchIcon{color:var(--accent);font-size:14px;line-height:1;flex:none}
+#searchInput{flex:1;min-width:0;border:none;outline:none;background:transparent;color:var(--ink);font:inherit;font-size:13.2px;padding:0}
+#searchInput::placeholder{color:var(--ink-3)}
+#searchClear{border:none;background:rgba(255,255,255,.14);color:var(--ink);width:21px;height:21px;border-radius:999px;padding:0;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;flex:none}
+#searchClear:hover{background:rgba(255,255,255,.26)}
+#searchResults{position:absolute;left:14px;right:14px;top:calc(100% - 4px);max-height:min(62dvh,450px);overflow-y:auto;
+ background:var(--glass-solid);border:1px solid var(--glass-border);border-radius:14px;box-shadow:var(--shadow);padding:5px;z-index:25}
+.srItem{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 9px;border:none;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font:inherit}
+.srItem:hover{background:var(--accent-soft)}
+.srMain{min-width:0}
+.srTitle{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srSub{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srBadge{flex:none;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.09);color:var(--ink-2)}
+.srBadge.real{background:rgba(53,183,121,.22);color:#7ef2b8}
+.srBadge.hydro{background:rgba(86,180,233,.22);color:#9cdbff}
+.srBadge.ptap{background:rgba(255,77,196,.24);color:#ffa8e3;border:1px solid rgba(255,77,196,.48)}
+.srBadge.mine{background:rgba(213,94,0,.26);color:#ffb07a}
+.srBadge.desc{background:rgba(240,228,66,.20);color:#faf28a}
+.srBadge.pub{background:rgba(86,180,233,.25);color:#b8e5ff}
+.srBadge.city{background:rgba(253,231,37,.18);color:#fff08c}
 
-/* Tooltip hover */
-#hoverTip{position:fixed;pointer-events:none;z-index:40;background:#fff;border:1px solid var(--border);border-radius:5px;padding:5px 9px;font-size:12px;color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.14);max-width:280px;line-height:1.32}
-
-/* Panel lateral derecho estilo Pharos */
-#panel{background:var(--panel-bg);border-left:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:14px 16px 28px;min-height:0}
-#panel::-webkit-scrollbar{width:7px}
-#panel::-webkit-scrollbar-thumb{background:#d4d0c7;border-radius:4px}
+/* Cuerpo scrollable único */
+#sheetBody{flex:1;overflow-y:auto;overflow-x:hidden;padding:13px 15px 24px;scrollbar-width:thin;scrollbar-color:rgba(130,198,238,.28) transparent}
+#sheetBody::-webkit-scrollbar{width:6px}
+#sheetBody::-webkit-scrollbar-thumb{background:rgba(130,198,238,.26);border-radius:999px}
 
 /* Cabecera de ficha */
-.placeHead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.placeKicker{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
-.placeKicker.ptap{color:var(--badge-ptap-text)}
-.placeKicker.mine{color:var(--badge-danger-text)}
-.placeKicker.desc{color:var(--badge-warn-text)}
-.placeKicker.pub{color:#5b21b6}
-.placeKicker.geoq{color:#9a3412}
-.placeTitle{margin:2px 0 0;font-size:18px;font-weight:700;line-height:1.2;color:var(--text);overflow-wrap:anywhere}
-.placeSub{margin:2px 0 0;font-size:11.5px;color:var(--text-muted)}
-.headBtns{display:flex;gap:4px;flex:none}
-.iconBtn{width:26px;height:26px;border:1px solid var(--border);border-radius:4px;background:#fff;color:var(--text);cursor:pointer;font-size:14px;display:grid;place-items:center}
-.iconBtn:hover{background:var(--bg);border-color:var(--accent);color:var(--accent)}
+.placeHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.placeKicker{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--accent);text-transform:uppercase}
+.placeKicker.ptap{color:#ff86d8}
+.placeKicker.mine{color:#ff9b54}
+.placeKicker.desc{color:var(--gold)}
+.placeKicker.pub{color:#8ad2ff}
+.placeKicker.geoq{color:#f89540}
+.placeKicker.hydro{color:#7ee0ff}
+.placeKicker.reg{color:#90d743}
+.placeTitle{margin:3px 0 0;font-size:21px;line-height:1.15;font-weight:750;letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
+.placeSub{margin:2px 0 0;font-size:12px;color:var(--ink-3)}
+.headBtns{display:flex;gap:5px;flex:none}
+.iconBtn{width:30px;height:30px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(255,255,255,.08);
+ color:var(--ink);display:grid;place-items:center;cursor:pointer;font-size:14px;padding:0}
+.iconBtn:hover{background:var(--accent-soft);border-color:var(--accent)}
 
 /* Inicio */
-.homeHero h2{margin:0 0 4px;font-size:16px;font-weight:700;color:var(--text)}
-.homeHero p{margin:0 0 10px;font-size:12.5px;color:var(--text-muted);line-height:1.45}
-.quickGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 12px}
-.quickCard{border:1px solid var(--border);background:var(--bg);border-radius:6px;padding:8px 10px;text-align:left;cursor:pointer;color:var(--text);font:inherit}
-.quickCard:hover{border-color:var(--accent);background:var(--accent-soft)}
-.quickCard.ptapCard{border-color:#e9a2d1;background:#fdf2f9}
-.quickCard.ptapCard:hover{border-color:var(--ptap);background:#fce4f3}
-.quickCard b{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
-.quickCard span{display:block;font-size:11px;color:var(--text-muted)}
+.homeHero h1{margin:0 0 4px;font-size:22px;font-weight:750;letter-spacing:-.02em;color:#fff}
+.homeHero .verTag{display:inline-block;font-size:10px;font-weight:700;padding:1.5px 7px;border-radius:999px;background:rgba(255,77,196,.22);color:#ff9ce0;border:1px solid rgba(255,77,196,.48);vertical-align:middle;margin-left:5px}
+.homeHero p{margin:0 0 10px;color:var(--ink-2);font-size:12.8px;line-height:1.45}
 
-/* Avisos / badges estilo Pharos */
-.callout{border:1px solid var(--border);background:var(--bg);border-radius:6px;padding:9px 11px;margin:10px 0;font-size:12px;color:var(--text);line-height:1.42}
-.callout strong{display:block;font-size:11.5px;margin-bottom:2px}
-.callout.warnBox{background:var(--badge-warn-bg);border-color:#e8d39f;color:#5a430c}
-.callout.dangerBox{background:var(--badge-danger-bg);border-color:#e5bab4;color:#6e241a}
-.callout.ptapBox{background:var(--badge-ptap-bg);border-color:#edb0d9;color:#6e0049}
+.modeStrip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:8px 0 12px}
+.modeBtn{border:1px solid var(--glass-line);background:rgba(255,255,255,.06);color:var(--ink-2);border-radius:10px;padding:6px 5px;font:inherit;font-size:11.2px;font-weight:650;cursor:pointer;text-align:center}
+.modeBtn:hover{background:var(--accent-soft);color:#fff;border-color:var(--accent)}
+.modeBtn.active{background:rgba(86,180,233,.24);border-color:var(--accent);color:#fff}
 
-/* Secciones */
-.sec{margin:14px 0 0;padding-top:11px;border-top:1px solid var(--line)}
-.sec h3{margin:0 0 7px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.035em;color:var(--text-muted)}
-.lead{margin:4px 0 8px;font-size:12.8px;color:var(--text);line-height:1.46}
-.kpiGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
-.kpi{background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:7px 9px}
-.kpi small{display:block;font-size:10.5px;color:var(--text-muted)}
-.kpi b{display:block;font-size:15px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;margin-top:1px}
-.kpi .sub{display:block;font-size:10px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.quickGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 12px}
+.quickCard{border:1px solid var(--glass-line);background:var(--glass-card);border-radius:var(--radius-md);padding:9px 10px;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.quickCard:hover{background:var(--accent-soft);border-color:rgba(86,180,233,.52)}
+.quickCard.ptapCard{border-color:rgba(255,77,196,.38);background:rgba(255,77,196,.09)}
+.quickCard.ptapCard:hover{border-color:var(--ptap);background:rgba(255,77,196,.18)}
+.quickCard.hydroCard{border-color:rgba(86,180,233,.36);background:rgba(86,180,233,.09)}
+.quickCard b{display:block;font-size:16.5px;font-weight:750;font-variant-numeric:tabular-nums;color:#fff}
+.quickCard span{display:block;font-size:10.9px;color:var(--ink-2);margin-top:1px}
+
+.callout{background:rgba(240,228,66,.08);border:1px solid rgba(240,228,66,.30);border-radius:var(--radius-md);padding:9px 11px;margin:9px 0;font-size:11.9px;color:#f6f3c8;line-height:1.42}
+.callout strong{color:var(--gold);display:block;margin-bottom:2px;font-size:11.5px}
+.callout.ptapBox{background:rgba(255,77,196,.10);border-color:rgba(255,77,196,.42);color:#ffd6f2}
+.callout.ptapBox strong{color:#ff8cd9}
+.callout.warnBox{background:rgba(213,94,0,.11);border-color:rgba(213,94,0,.38);color:#ffd9bf}
+.callout.warnBox strong{color:#ff9b54}
+.callout.okBox{background:rgba(53,183,121,.10);border-color:rgba(53,183,121,.36);color:#cef7e2}
+.callout.okBox strong{color:#6ee7a8}
 
 /* Socioeconómico */
-.nseCard{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;margin:8px 0}
-.nseHead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font-size:11.5px;font-weight:700}
-.nsePill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff}
-.nsePill.light{color:#1a1a1a}
-.nseMeter{position:relative;height:7px;border-radius:99px;background:linear-gradient(90deg,#f2e9d8,#e6baa8,#d98b78,#b26354,#8a3b2f);border:1px solid rgba(0,0,0,.1);margin:7px 0 5px}
-.nseMarker{position:absolute;top:-3px;width:4px;height:13px;border-radius:2px;background:#1a1a1a}
+.nseCard{background:rgba(255,255,255,.045);border:1px solid var(--glass-line);border-radius:var(--radius-md);padding:10px 11px;margin:8px 0}
+.nseHead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font-size:11.6px;font-weight:650}
+.nsePill{font-size:10.4px;font-weight:750;padding:2px 8px;border-radius:999px;color:#05131f}
+.nsePill.dark{color:#fff}
+.nseMeter{position:relative;height:8px;border-radius:999px;background:linear-gradient(90deg,#3e4989,#26828e,#35b779,#90d743,#fde725);margin:8px 0 5px;border:1px solid rgba(255,255,255,.16)}
+.nseMarker{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:#fff;box-shadow:0 0 6px #000}
+
+/* Secciones */
+.sec{margin:13px 0 0;padding-top:11px;border-top:1px solid var(--glass-line)}
+.sec h2{margin:0 0 7px;font-size:11.4px;font-weight:700;letter-spacing:.04em;color:var(--ink-2);text-transform:uppercase}
+.lead{margin:4px 0 8px;font-size:12.8px;color:#deedf7;line-height:1.45}
+.kpiGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+.kpiGrid.three{grid-template-columns:1fr 1fr 1fr}
+.kpi{background:var(--glass-card);border:1px solid var(--glass-line);border-radius:11px;padding:7px 9px}
+.kpi small{display:block;font-size:10px;color:var(--ink-3)}
+.kpi b{display:block;font-size:15.2px;font-weight:750;color:#fff;font-variant-numeric:tabular-nums;margin-top:1px}
+.kpi .sub{display:block;font-size:9.9px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
 /* Tablas */
-.kvTable,.minTable{width:100%;border-collapse:collapse;font-size:12px;margin:5px 0;font-variant-numeric:tabular-nums}
-.kvTable td{padding:4px 2px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
-.kvTable td:first-child{width:46%;color:var(--text-muted);padding-right:6px}
-.kvTable td:last-child{width:54%;text-align:right;color:var(--text)}
-.minTable th{text-align:left;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:4px 3px;border-bottom:1px solid var(--border);background:var(--bg)}
+.kvTable,.minTable{width:100%;border-collapse:collapse;font-size:11.9px;margin:5px 0;font-variant-numeric:tabular-nums}
+.kvTable td{padding:4.5px 2px;border-bottom:1px solid var(--glass-line);vertical-align:top;overflow-wrap:anywhere}
+.kvTable td:first-child{width:46%;color:var(--ink-3);padding-right:6px}
+.kvTable td:last-child{width:54%;text-align:right;color:var(--ink)}
+.minTable th{text-align:left;font-size:9.8px;font-weight:700;color:var(--ink-3);text-transform:uppercase;padding:4px 3px;border-bottom:1px solid var(--glass-border)}
 .minTable th:not(:first-child),.minTable td:not(:first-child){text-align:right}
-.minTable td{padding:4px 3px;border-bottom:1px solid var(--line);color:var(--text)}
-.minTable td.warn{color:var(--badge-danger-text);font-weight:700}
+.minTable td{padding:4px 3px;border-bottom:1px solid var(--glass-line);color:var(--ink)}
+.minTable td.warn{color:#ff9b54;font-weight:750}
 
-/* Gráficos SVG sobre fondo claro */
-.chartCard{background:#fff;border:1px solid var(--border);border-radius:6px;padding:10px 10px 8px;margin:8px 0}
-.chartHead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:5px;font-size:12px}
-.chartHead small{font-size:10.5px;color:var(--text-muted)}
-.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px;gap:2px;margin:4px 0}
-.seg button{border:none;background:transparent;color:var(--text-muted);padding:3px 7px;border-radius:3px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
-.cRow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0;font-size:11.5px;color:var(--text-muted)}
-.cRow select{font:inherit;font-size:11.5px;padding:2px 5px;border:1px solid var(--border);border-radius:4px;background:#fff;color:var(--text)}
+/* Gráficos SVG oscuros */
+.chartCard{background:rgba(3,12,22,.62);border:1px solid var(--glass-line);border-radius:var(--radius-md);padding:10px 10px 8px;margin:8px 0}
+.chartHead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:5px}
+.chartHead strong{font-size:12.6px;color:#fff}
+.chartHead small{font-size:10.5px;color:var(--ink-3)}
+.seg{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.07);border-radius:8px;padding:2px;gap:2px;margin:4px 0}
+.seg button{border:none;background:transparent;color:var(--ink-2);padding:3.5px 7px;border-radius:6px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:#04111c}
 .cSvgWrap{position:relative;width:100%}
 .cSvgWrap svg{display:block;width:100%;height:auto;overflow:visible}
-.cTip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--accent);border-radius:4px;padding:5px 8px;font-size:11px;color:var(--text);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:5;font-variant-numeric:tabular-nums}
-.deltaBadge{display:inline-block;padding:2.5px 8px;border-radius:10px;font-size:11px;font-weight:600;margin:3px 0 5px}
-.deltaBadge.down{background:var(--badge-danger-bg);color:var(--badge-danger-text)}
-.deltaBadge.up{background:var(--badge-ok-bg);color:var(--badge-ok-text)}
-.deltaBadge.flat{background:var(--bg);color:var(--text-muted);border:1px solid var(--border)}
+.cTip{position:absolute;pointer-events:none;background:var(--glass-solid);border:1px solid var(--accent);border-radius:6px;padding:4px 8px;font-size:11px;color:#fff;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:6;font-variant-numeric:tabular-nums}
+.deltaBadge{display:inline-block;padding:2.5px 8px;border-radius:999px;font-size:11px;font-weight:650;margin:3px 0 5px}
+.deltaBadge.down{background:rgba(213,94,0,.24);color:#ffb07a}
+.deltaBadge.up{background:rgba(53,183,121,.22);color:#7ef2b8}
+.deltaBadge.flat{background:rgba(255,255,255,.09);color:var(--ink-2)}
 
 /* Barras Censo */
 .barRow{margin:6px 0}
-.barTop{display:flex;justify-content:space-between;font-size:12px;gap:6px;font-variant-numeric:tabular-nums}
-.barTrack{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:3px}
-.barFill{height:100%;background:var(--accent);border-radius:99px}
+.barTop{display:flex;justify-content:space-between;font-size:11.8px;gap:6px;font-variant-numeric:tabular-nums}
+.barTrack{height:6px;background:rgba(255,255,255,.10);border-radius:999px;overflow:hidden;margin-top:3px}
+.barFill{height:100%;background:linear-gradient(90deg,#26828e,#56b4e9);border-radius:999px}
 
 /* Listas, chips y tarjetas */
 .stList{display:flex;flex-direction:column;gap:4px;margin:6px 0}
-.stBtn{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;text-align:left;padding:6px 8px;font:inherit;font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);cursor:pointer}
+.stBtn{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;text-align:left;padding:6.5px 9px;font:inherit;font-size:11.8px;background:var(--glass-card);border:1px solid var(--glass-line);border-radius:9px;color:var(--ink);cursor:pointer}
 .stBtn:hover{background:var(--accent-soft);border-color:var(--accent)}
-.stBtn small{color:var(--text-muted);font-size:10.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pinDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
-.pinDot.mine{background:var(--mine);transform:rotate(45deg);border-radius:1px}
-.pinDot.pub{background:var(--pub);border-radius:2px}
-.pinDot.san{background:var(--san);clip-path:polygon(0% 0%,100% 0%,50% 100%)}
-.pinDot.priv{background:var(--priv)}
-.pinLeg{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--text-muted);margin:5px 0}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}
-.chip{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:4px;padding:3px 7px;font:inherit;font-size:11.2px;cursor:pointer}
-.chip:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.chip.ptap{background:var(--badge-ptap-bg);border-color:#ebb0d8;color:var(--badge-ptap-text)}
-.chip.mine{background:var(--badge-danger-bg);border-color:#e8bbb4;color:var(--badge-danger-text)}
-.chip.ssr{background:#e6f6fa;border-color:#b2dfea;color:#0e5a6d}
-.evCard{border:1px solid var(--border);background:#fff;border-radius:6px;padding:8px 10px;margin:7px 0}
-.evTop{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
-.evTag{font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:10px;background:var(--bg);color:var(--text-muted)}
-.evTag.press{background:var(--badge-warn-bg);color:var(--badge-warn-text)}
-.evTag.law{background:#efe9ff;color:#5b21b6}
-.evTag.sci{background:var(--badge-ok-bg);color:var(--badge-ok-text)}
-.evCard h4{margin:2px 0 3px;font-size:12.5px;color:var(--text)}
-.evCard p{margin:2px 0;font-size:11.8px;color:var(--text-muted);line-height:1.38}
-.evCard a{color:var(--accent);font-size:11.5px;font-weight:600}
-.rangeItem{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px 8px;margin:5px 0;font-size:11.5px;cursor:pointer}
+.stBtn small{color:var(--ink-3);font-size:10.3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pinDot{display:inline-block;width:8.5px;height:8.5px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pinDot.mine{background:var(--vermilion);transform:rotate(45deg);border-radius:1px;border:1px solid #fff}
+.pinDot.pub{background:var(--accent);border-radius:2px}
+.pinDot.san{background:var(--gold);clip-path:polygon(0% 0%,100% 0%,50% 100%)}
+.pinDot.priv{background:var(--orange)}
+.chips{display:flex;flex-wrap:wrap;gap:4.5px;margin:5px 0}
+.chip{border:1px solid var(--glass-border);background:rgba(255,255,255,.06);color:var(--ink);border-radius:999px;padding:3px 9px;font:inherit;font-size:11px;cursor:pointer}
+.chip:hover{background:var(--accent-soft);border-color:var(--accent)}
+.chip.ptap{background:rgba(255,77,196,.16);border-color:rgba(255,77,196,.48);color:#fface5}
+.chip.mine{background:rgba(213,94,0,.20);border-color:rgba(213,94,0,.48);color:#ffbc8c}
+.chip.ssr{background:rgba(53,183,121,.16);border-color:rgba(53,183,121,.45);color:#9bf2c6}
+.chip.hydro{background:rgba(86,180,233,.16);border-color:rgba(86,180,233,.45);color:#b0e3ff}
+.evCard{border:1px solid var(--glass-line);background:rgba(255,255,255,.04);border-radius:11px;padding:8px 10px;margin:6px 0}
+.evTop{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap}
+.evTag{font-size:9.8px;font-weight:700;padding:1.5px 6px;border-radius:999px;background:rgba(255,255,255,.10);color:var(--ink-2)}
+.evTag.press{background:rgba(240,228,66,.20);color:#fcf288}
+.evTag.law{background:rgba(86,180,233,.20);color:#9edcff}
+.evTag.sci{background:rgba(53,183,121,.22);color:#8df0be}
+.evCard h4{margin:2px 0 3px;font-size:12.2px;color:#fff}
+.evCard p{margin:2px 0;font-size:11.5px;color:var(--ink-2);line-height:1.38}
+.evCard a{color:var(--accent);font-size:11.2px;font-weight:600}
+.rangeItem{background:var(--glass-card);border:1px solid var(--glass-line);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:11.3px;cursor:pointer}
 .rangeItem.sel,.rangeItem:hover{border-color:var(--accent)}
-.rangeTrack{position:relative;height:8px;background:#e4e1d8;border-radius:99px;overflow:hidden;margin:4px 0}
-.rangeTrack .band{position:absolute;top:1px;bottom:1px;background:var(--water-light);border-radius:99px}
-.rangeTrack .med{position:absolute;top:0;bottom:0;width:3px;background:var(--accent)}
-.rangeMeta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted)}
-.note{font-size:11px;color:var(--text-muted);line-height:1.4;margin:4px 0}
-.authorStamp{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.authorStamp strong{color:var(--accent)}
+.rangeTrack{position:relative;height:7px;background:rgba(255,255,255,.10);border-radius:999px;overflow:hidden;margin:4px 0}
+.rangeTrack .band{position:absolute;top:1px;bottom:1px;background:rgba(86,180,233,.52);border-radius:999px}
+.rangeTrack .med{position:absolute;top:0;bottom:0;width:3px;background:#fde725}
+.note{font-size:10.9px;color:var(--ink-3);line-height:1.4;margin:4px 0}
+.authorStamp{margin-top:14px;padding-top:10px;border-top:1px solid var(--glass-line);font-size:10.9px;color:var(--ink-3);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.authorStamp strong{color:#fde725}
 a{color:var(--accent)}
 
+/* Dock superior derecho: botón Capas + Región rápida */
+#topRight{position:fixed;top:14px;right:14px;z-index:14;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.dockRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pillBtn{border:1px solid var(--glass-border);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ color:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:12.4px;font-weight:650;cursor:pointer;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:6px}
+.pillBtn:hover{border-color:var(--accent);background:rgba(12,34,54,.92)}
+.pillBtn.active{border-color:var(--accent);background:rgba(86,180,233,.26)}
+#selRegionQuick{border:1px solid var(--glass-border);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ color:#fff;border-radius:999px;padding:6.5px 11px;font:inherit;font-size:12px;cursor:pointer;box-shadow:var(--shadow);max-width:190px}
+#selRegionQuick option{background:#061726;color:#fff}
+
+/* Drawer de capas */
+#layerDrawer{width:min(312px,calc(100vw - 28px));max-height:calc(100dvh - 115px);overflow-y:auto;
+ background:var(--glass-solid);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+ border:1px solid var(--glass-border);border-radius:16px;padding:12px 13px;box-shadow:var(--shadow)}
+.dwSec{padding:7px 0;border-bottom:1px solid var(--glass-line)}
+.dwSec:last-child{border-bottom:none;padding-bottom:2px}
+.dwTitle{font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin:0 0 6px}
+.dwGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.dwRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:11.6px;color:var(--ink);cursor:pointer;user-select:none}
+.chk input{margin:0;accent-color:var(--accent);cursor:pointer}
+.swDot{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.swDot.ptap{border-radius:99px;background:var(--ptap);border:1.5px solid #fff;box-shadow:0 0 0 1px #04111c}
+.swDot.dm{transform:rotate(45deg);width:8px;height:8px;border-radius:1px}
+.dwSel{width:100%;font:inherit;font-size:11.6px;background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--glass-border);border-radius:8px;padding:4.5px 7px;margin-top:3px}
+.dwSel option{background:#061726;color:#fff}
+
+/* Controles de navegación abajo derecha */
+#navControls{position:fixed;right:14px;bottom:14px;z-index:12;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.navRow{display:flex;align-items:center;gap:6px}
+.navPod{display:flex;flex-direction:column;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border:1px solid var(--glass-border);border-radius:13px;overflow:hidden;box-shadow:var(--shadow)}
+.navPod button{width:35px;height:34px;border:none;border-bottom:1px solid var(--glass-line);background:transparent;color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center}
+.navPod button:last-child{border-bottom:none}
+.navPod button:hover{background:var(--accent-soft)}
+.navChip{border:1px solid var(--glass-border);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ color:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+.navChip:hover{border-color:var(--accent);background:var(--accent-soft)}
+#mapMeta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+#scaleBar,#attrib{background:rgba(4,14,24,.78);border:1px solid var(--glass-line);border-radius:999px;padding:2.5px 9px;font-size:10px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px}
+#scaleBar i{display:block;height:3px;border:1px solid var(--accent);border-top:none;min-width:22px}
+#attrib strong{color:#fde725}
+#attrib a{color:var(--ink-2);text-decoration:none}
+
+/* Leyenda compacta flotante abajo centro-izquierda (sin tapar Chile ni la hoja) */
+#leyenda{position:fixed;bottom:14px;left:432px;max-width:min(520px,calc(100vw - 640px));z-index:11;
+ background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border:1px solid var(--glass-border);border-radius:14px;padding:7px 12px;font-size:10.6px;color:var(--ink);box-shadow:var(--shadow)}
+.lgBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lgSeq{display:inline-flex;align-items:center;gap:5px}
+.lgRamp{display:inline-flex;height:9px;width:90px;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.22)}
+.lgRamp i{flex:1;display:block}
+.lgIt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--ink-2)}
+.lgIt i.ptap{width:10px;height:10px;border-radius:99px;background:var(--ptap);border:1.8px solid #fff;box-shadow:0 0 0 1px #04111c;display:inline-block}
+.lgIt i.dm{width:8px;height:8px;transform:rotate(45deg);border-radius:1px;border:1px solid #fff;display:inline-block}
+.lgIt i.sq{width:8px;height:8px;border-radius:1.5px;display:inline-block}
+.lgIt i.tr{width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:8px solid var(--gold);display:inline-block}
+.lgIt i.circ{width:8px;height:8px;border-radius:99px;display:inline-block}
+.lgIt i.ln{width:12px;height:2.5px;border-radius:2px;display:inline-block}
+.lgIt i.dash{width:12px;height:0;border-top:2px dashed #56b4e9;display:inline-block}
+
+/* Tooltip hover */
+#hoverTip{position:fixed;pointer-events:none;z-index:40;background:var(--glass-solid);border:1px solid var(--accent);border-radius:9px;padding:5px 10px;font-size:11.8px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.48);max-width:290px;line-height:1.34}
+
 /* Responsive móvil */
+@media(max-width:980px){
+ #leyenda{left:432px;max-width:calc(100vw - 460px);bottom:78px}
+}
 @media(max-width:860px){
- #topbar{padding:6px 10px;gap:5px}
- .tbBrand .sub{display:none}
- #main{grid-template-columns:1fr;grid-template-rows:54% 46%}
- #panel{border-left:none;border-top:1px solid var(--border);padding:10px 12px 22px}
- #leyenda{bottom:32px;left:6px;width:165px;max-height:38%;padding:5px 7px;font-size:9.5px}
- #mapFooter{bottom:4px;right:4px;left:4px;justify-content:space-between}
+ #sheet{top:auto;left:0;right:0;bottom:0;width:100vw;height:44dvh;border-radius:20px 20px 0 0;border-bottom:none}
+ #sheet.peek{height:15dvh}
+ #sheet.full{height:84dvh}
+ #sheetGrab{display:flex}
+ #topRight{top:10px;right:10px}
+ #selRegionQuick{display:none}
+ #leyenda{display:none}
+ #navControls{bottom:calc(44dvh + 10px);right:10px}
+ #sheet.peek ~ #navControls{bottom:calc(15dvh + 10px)}
+ #sheet.full ~ #navControls{display:none}
+ #mapMeta{display:none}
 }
 
 </style>
 </head>
 <body>
-<div id="app">
-  <header id="topbar">
-    <div class="tbRow">
-      <div class="tbBrand">
-        <h1>Pulso Territorial</h1>
-        <span class="ver">v1.2</span>
-        <span class="sub">Observatorio Socioecológico de Chile · Joaquín Moreno</span>
+<div id="mapWrap">
+  <canvas id="mapCanvas" aria-label="Mapa mundial interactivo Pulso Territorial con detalle en Chile, paleta para daltónicos y marca de agua Joaquín Moreno"></canvas>
+  <div id="watermarkOverlay"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true">
+  <defs>
+    <pattern id="wmJM" width="300" height="175" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <text x="16" y="88" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="18" font-weight="600" letter-spacing="0.06em" fill="rgba(182,226,248,0.068)">Joaquín Moreno</text>
+      <text x="16" y="106" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="9.2" font-weight="500" letter-spacing="0.14em" fill="rgba(253,231,37,0.055)">PULSO TERRITORIAL</text>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#wmJM)"/>
+</svg></div>
+</div>
+
+<aside id="sheet" aria-label="Buscador y fichas territoriales">
+  <div id="sheetGrab" title="Expandir o contraer ficha"><span></span></div>
+  <div id="brandBar">
+    <div class="brandLeft">
+      <div class="brandMark" aria-hidden="true">PT</div>
+      <div class="brandTxt">
+        <strong>Pulso Territorial</strong>
+        <span>Observatorio de Chile · Joaquín Moreno</span>
       </div>
-      <div id="searchWrap">
-        <div id="searchBox">
-          <span id="searchIcon" aria-hidden="true">⌕</span>
-          <input id="searchInput" type="search" autocomplete="off" placeholder="Buscar río, PTAP, minera, descarga, comuna…">
-          <button id="searchClear" hidden aria-label="Limpiar">×</button>
-        </div>
-        <div id="searchResults" hidden></div>
-      </div>
-      <label class="ctrlGrp">Colorear por
-        <select id="selBase">
-          <option value="mul24" selected>Pobreza multidimensional 2024</option>
-          <option value="ing24">Pobreza por ingresos 2024</option>
-          <option value="hydro">Hidrografía (sin coropleta)</option>
-          <option value="red">Red pública (Censo 2024)</option>
-          <option value="pozo">Pozo o noria (Censo 2024)</option>
-          <option value="aljibe">Camión aljibe (Censo 2024)</option>
-          <option value="directa">Río, vertiente u otros</option>
-          <option value="points">Estaciones DGA / IFOP</option>
-        </select>
-      </label>
-      <button id="btnHome" class="ctrlBtn">Ficha inicio</button>
     </div>
-    <div class="tbRow">
-      <div class="ctrlGrp"><span>Capas:</span>
-        <label class="chk"><input type="checkbox" id="sw_ptap" checked><i class="swDot ptap"></i>PTAP</label>
-        <label class="chk"><input type="checkbox" id="sw_descargas" checked><i class="swDot dm" style="background:#d97706"></i>Descargas</label>
-        <select id="selDescRec" title="Filtrar receptor">
-          <option value="fluvial">Ríos/lagos</option>
+    <span class="cvdPill" title="Paleta accesible Viridis + Plasma + Okabe-Ito">Daltonismo OK</span>
+  </div>
+  <div id="searchWrap">
+    <div id="searchBox">
+      <span id="searchIcon" aria-hidden="true">⌕</span>
+      <input id="searchInput" type="search" autocomplete="off" placeholder="Buscar río, estero, lago, cuenca, región, ciudad…">
+      <button id="searchClear" hidden aria-label="Limpiar">×</button>
+    </div>
+    <div id="searchResults" hidden></div>
+  </div>
+  <div id="sheetBody"></div>
+</aside>
+
+<div id="topRight">
+  <div class="dockRow">
+    <select id="selRegionQuick" aria-label="Saltar a región de Chile">
+      <option value="">Región: Todas (CL)</option>
+    </select>
+    <button id="btnSoloHidro" class="pillBtn" title="Ocultar límites comunales para explorar ríos, esteros, lagos, lagunas y cuencas">Cuencas / Agua</button>
+    <button id="btnDrawer" class="pillBtn" aria-expanded="false">⊞ Capas</button>
+  </div>
+  <div id="layerDrawer" hidden>
+    <div class="dwSec">
+      <div class="dwTitle">Variable comunal (Viridis · daltónica)</div>
+      <select id="selBase" class="dwSel">
+        <option value="mul24" selected>Pobreza multidimensional 2024</option>
+        <option value="ing24">Pobreza por ingresos 2024</option>
+        <option value="hydro">Solo hidrografía y cuencas</option>
+        <option value="red">Red pública (Censo 2024)</option>
+        <option value="pozo">Pozo o noria (Censo 2024)</option>
+        <option value="aljibe">Camión aljibe (Censo 2024)</option>
+        <option value="directa">Río, vertiente u otros</option>
+        <option value="points">Estaciones DGA / IFOP</option>
+      </select>
+    </div>
+    <div class="dwSec">
+      <div class="dwTitle">Mapa base mundial</div>
+      <select id="selBasemap" class="dwSel">
+        <option value="osm_dark" selected>OpenStreetMap (tono oscuro)</option>
+        <option value="vector">Solo vector Natural Earth (offline)</option>
+      </select>
+    </div>
+    <div class="dwSec">
+      <div class="dwTitle">Hidrografía (independiente de comunas)</div>
+      <div class="dwGrid">
+        <label class="chk"><input type="checkbox" id="sw_rios" checked>Ríos</label>
+        <label class="chk"><input type="checkbox" id="sw_esteros" checked>Esteros</label>
+        <label class="chk"><input type="checkbox" id="sw_lagos" checked>Lagos</label>
+        <label class="chk"><input type="checkbox" id="sw_lagunas" checked>Lagunas / Salares</label>
+        <label class="chk"><input type="checkbox" id="sw_cuencas" checked>Cuencas BNA</label>
+        <label class="chk"><input type="checkbox" id="sw_embalses">Embalses DGA</label>
+      </div>
+    </div>
+    <div class="dwSec">
+      <div class="dwTitle">Escala territorial</div>
+      <div class="dwGrid">
+        <label class="chk"><input type="checkbox" id="sw_mundo" checked>Mundo (180 países)</label>
+        <label class="chk"><input type="checkbox" id="sw_regiones" checked>Regiones (16)</label>
+        <label class="chk"><input type="checkbox" id="sw_ciudades" checked>Ciudades (52)</label>
+        <label class="chk"><input type="checkbox" id="sw_comunas" checked>Comunas (345)</label>
+      </div>
+    </div>
+    <div class="dwSec">
+      <div class="dwTitle">Agua potable, descargas y minería (Okabe-Ito)</div>
+      <div class="dwGrid">
+        <label class="chk"><input type="checkbox" id="sw_ptap" checked><i class="swDot ptap"></i>PTAP (139)</label>
+        <label class="chk"><input type="checkbox" id="sw_ssr">SSR / APR</label>
+        <label class="chk"><input type="checkbox" id="sw_descargas" checked><i class="swDot dm" style="background:#d55e00"></i>Descargas</label>
+        <label class="chk"><input type="checkbox" id="sw_mineria" checked><i class="swDot dm" style="background:#ff5a1f"></i>Relaves / FURE</label>
+        <label class="chk"><input type="checkbox" id="sw_faenas">Faenas activas</label>
+        <label class="chk"><input type="checkbox" id="sw_ica">ICA APR</label>
+      </div>
+      <div class="dwRow">
+        <select id="selDescRec" class="dwSel" title="Filtrar receptor">
+          <option value="fluvial">Receptor: ríos/lagos</option>
           <option value="all">Todos (+ mar)</option>
         </select>
-        <select id="selDescWho" title="Filtrar actor">
-          <option value="all">Todos</option>
+        <select id="selDescWho" class="dwSel" title="Filtrar actor">
+          <option value="all">Actor: todos</option>
           <option value="Minería">Minería</option>
           <option value="Público / Estatal">Público</option>
           <option value="Sanitaria / Concesión">Sanitaria</option>
           <option value="Privado">Privado</option>
         </select>
       </div>
-      <div class="ctrlGrp sep">
-        <label class="chk"><input type="checkbox" id="sw_mineria" checked><i class="swDot dm" style="background:#c0392b"></i>Relaves</label>
-        <label class="chk"><input type="checkbox" id="sw_faenas">Faenas</label>
-        <label class="chk"><input type="checkbox" id="sw_geoq">Minerales</label>
-        <select id="selGeoqParam" title="Mineral"></select>
-        <select id="selGeoqMatrix" title="Matriz">
-          <option value="all">Sed.+Rel.</option>
-          <option value="sed">Sedim.</option>
+    </div>
+    <div class="dwSec">
+      <div class="dwTitle">Geoquímica mineral (Plasma · daltónica)</div>
+      <label class="chk"><input type="checkbox" id="sw_geoq">Mostrar muestras minerales</label>
+      <div class="dwRow">
+        <select id="selGeoqParam" class="dwSel" title="Mineral"></select>
+        <select id="selGeoqMatrix" class="dwSel" title="Matriz">
+          <option value="all">Sed. + Rel.</option>
+          <option value="sed">Sedimentos</option>
           <option value="rel">Relaves</option>
           <option value="efl">Efluentes</option>
         </select>
       </div>
-      <div class="ctrlGrp sep">
-        <label class="chk"><input type="checkbox" id="sw_osm" checked>OSM</label>
-        <label class="chk"><input type="checkbox" id="sw_rios" checked>Ríos</label>
-        <label class="chk"><input type="checkbox" id="sw_lagos" checked>Lagos</label>
-        <label class="chk"><input type="checkbox" id="sw_cuencas" checked>Cuencas</label>
-        <label class="chk"><input type="checkbox" id="sw_comunas" checked>Comunas</label>
-        <label class="chk"><input type="checkbox" id="sw_ssr">SSR</label>
-        <label class="chk"><input type="checkbox" id="sw_embalses">Embalses</label>
-        <label class="chk"><input type="checkbox" id="sw_ica">ICA</label>
-      </div>
     </div>
-  </header>
-
-  <div id="main">
-    <div id="mapWrap">
-      <canvas id="mapCanvas" aria-label="Mapa interactivo Pulso Territorial con estilo editorial claro y marca de agua Joaquín Moreno"></canvas>
-      <div id="watermarkOverlay"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true">
-  <defs>
-    <pattern id="wmJM" width="290" height="170" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-      <text x="16" y="88" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="18" font-weight="600" letter-spacing="0.06em" fill="rgba(26,26,26,0.105)">Joaquín Moreno</text>
-      <text x="16" y="106" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="9.5" font-weight="500" letter-spacing="0.12em" fill="rgba(138,59,47,0.095)">PULSO TERRITORIAL</text>
-    </pattern>
-  </defs>
-  <rect width="100%" height="100%" fill="url(#wmJM)"/>
-</svg></div>
-      <div id="navControls">
-        <div class="navBox">
-          <button id="zoomIn" title="Acercar" aria-label="Acercar">+</button>
-          <button id="zoomOut" title="Alejar" aria-label="Alejar">−</button>
-          <button id="btnFit" class="sm" title="Encuadrar selección">◎</button>
-          <button id="btnChile" class="sm" title="Ver todo Chile">CL</button>
-        </div>
-      </div>
-      <div id="leyenda" aria-live="polite"></div>
-      <div id="mapFooter">
-        <div id="scaleBar" aria-hidden="true"></div>
-        <div id="attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <strong>Joaquín Moreno</strong></div>
-      </div>
-    </div>
-    <aside id="panel" aria-label="Ficha y detalle territorial"></aside>
   </div>
 </div>
+
+<div id="leyenda" aria-live="polite"></div>
+
+<div id="navControls">
+  <div class="navRow">
+    <button id="btnWorld" class="navChip" title="Ver mundo completo">🌍 Mundo</button>
+    <button id="btnChile" class="navChip" title="Encuadrar todo Chile">CL</button>
+    <button id="btnFit" class="navChip" title="Encuadrar selección">◎</button>
+  </div>
+  <div class="navPod">
+    <button id="zoomIn" title="Acercar" aria-label="Acercar">+</button>
+    <button id="zoomOut" title="Alejar" aria-label="Alejar">−</button>
+  </div>
+  <div id="mapMeta">
+    <div id="scaleBar" aria-hidden="true"></div>
+    <div id="attrib">Natural Earth · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <strong>Joaquín Moreno</strong></div>
+  </div>
+</div>
+
 <div id="hoverTip" hidden></div>
 
 <script src="app-datos.js"></script>
@@ -367,19 +466,28 @@ let variable=0;</script>
 <script src="series-hidro.js"></script>
 <script src="contraste-datos.js"></script>
 <script src="cruce-datos.js"></script>
+<script src="mundo-datos.js"></script>
 <script>
-/* Pulso Territorial · v1.2 · Estilo editorial Pharos (claro + OSM + terracota + marca de agua Joaquín Moreno) */
+/* Pulso Territorial · v1.3 · Observatorio Austral
+ * Mapa mundial completo (Natural Earth 50m, wrap horizontal Web Mercator) con
+ * detalle integral de Chile: 16 regiones, 345 comunas, 52 ciudades, hidrografía
+ * completa (ríos, esteros, lagos, lagunas, salares, 101 cuencas y 467 subcuencas)
+ * independiente de los límites comunales.
+ * Paleta validada para daltonismo: Viridis + Plasma + Okabe-Ito + formas redundantes.
+ * Autoría: Joaquín Moreno
+ */
 (() => {
 'use strict';
 
 // =========================================================================
-// 1. DATOS UNIFICADOS (100% datos reales v1.1 preservados)
+// 1. DATOS UNIFICADOS
 // =========================================================================
 const D = window.APP_DATA;
 const H = window.HIDRO;
 const SH = window.SERIES_HIDRO;
 const CT = window.CONTRASTE;
 const CR = window.CRUCE;
+const M = window.MUNDO;
 const { points, towns, limits, censusData, archive, loads, lakeTexts, series: mprwqSeries, metrics: mprwqMetrics, units: mprwqUnits } = D;
 
 const $ = id => document.getElementById(id);
@@ -389,47 +497,69 @@ const ctx = canvas.getContext('2d');
 const norm = s => (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (v, d = 0) => (v == null || !Number.isFinite(Number(v))) ? 'Sin dato' : Number(v).toLocaleString('es-CL', { maximumFractionDigits: d });
+
 const EARTH_R = 6378.137;
 const EARTH_C = 2 * Math.PI * EARTH_R;
-const project = (lon, lat) => [EARTH_R * lon * Math.PI / 180, -EARTH_R * Math.asinh(Math.tan(lat * Math.PI / 180))];
+const project = (lon, lat) => [EARTH_R * lon * Math.PI / 180, -EARTH_R * Math.asinh(Math.tan(Math.max(-84, Math.min(84, lat)) * Math.PI / 180))];
 const MONTH_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const ORIGINS = { red: 'Red pública', pozo: 'Pozo o noria', aljibe: 'Camión aljibe', directa: 'Río, vertiente u otros' };
 
-// Paletas Pharos (rampa terracota cálida + tonos de alto contraste sobre OSM claro)
-const SOCIO_PALETTE = ['#f2e9d8', '#e6baa8', '#d98b78', '#b26354', '#8a3b2f'];
-const TOWN_PALETTE = ['#dce9f5', '#9fc4e5', '#5294cc', '#1f5b99'];
-const GEOQ_PALETTE = ['#2b83ba', '#fdae61', '#f46d43', '#d7191c', '#8e0152'];
-const CUEN_FILL = 'rgba(242,239,233,0.42)';
+// Paletas daltónicas validadas (Viénot/Machado: protanopia, deuteranopia, tritanopia)
+const VIRIDIS_5 = ['#3e4989', '#26828e', '#35b779', '#90d743', '#fde725'];
+const PLASMA_5 = ['#41049d', '#8f0da4', '#cc4778', '#f89540', '#f0f921'];
+const WATER_SEQ_4 = ['#143a59', '#1e6e9c', '#3ea6d6', '#9be2ff'];
+const OKABE = {
+  ptap: '#ff4dc4',     // magenta vivo + doble halo blanco/oscuro
+  mine: '#d55e00',     // bermellón (diamante)
+  pub: '#56b4e9',      // azul cielo (cuadrado)
+  san: '#f0e442',      // amarillo brillante (triángulo invertido)
+  priv: '#e69f00',     // naranja ámbar (círculo)
+  fure: '#ff5a1f',     // bermellón brillante (hexágono)
+  hydroRio: '#63d2ff',
+  hydroEstero: '#38a3d1',
+  hydroLago: '#1e82bd',
+  hydroLaguna: '#2ca9c9',
+};
 
 // =========================================================================
-// 2. CAPA BASE OPENSTREETMAP (teselas Web Mercator nativas con caché + fallback)
+// 2. CAPA BASE DE TESELAS (CARTO Dark Matter / OSM oscuro / Solo vector)
 // =========================================================================
 const tileCache = new Map();
-let tileRedrawTimer = 0;
+let tileTimer = 0;
 function requestTileRedraw() {
-  if (tileRedrawTimer) return;
-  tileRedrawTimer = setTimeout(() => { tileRedrawTimer = 0; draw(); }, 70);
+  if (tileTimer) return;
+  tileTimer = setTimeout(() => { tileTimer = 0; draw(); }, 75);
 }
-function getTile(tz, tx, ty) {
-  const key = `${tz}/${tx}/${ty}`;
-  let entry = tileCache.get(key);
-  if (entry) return entry;
-  // Limitar caché a 220 teselas
-  if (tileCache.size > 220) {
-    const first = tileCache.keys().next().value;
-    tileCache.delete(first);
-  }
+function getTileUrl(mode, tz, tx, ty) {
+  return `https://tile.openstreetmap.org/${tz}/${tx}/${ty}.png`;
+}
+function getTile(mode, tz, tx, ty) {
+  const key = `${mode}|${tz}/${tx}/${ty}`;
+  let e = tileCache.get(key);
+  if (e) return e;
+  if (tileCache.size > 260) tileCache.delete(tileCache.keys().next().value);
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  entry = { img, ok: false, fail: false };
-  tileCache.set(key, entry);
-  img.onload = () => { entry.ok = true; requestTileRedraw(); };
-  img.onerror = () => { entry.fail = true; };
-  img.src = `https://tile.openstreetmap.org/${tz}/${tx}/${ty}.png`;
-  return entry;
+  e = { img, ok: false, fail: false };
+  tileCache.set(key, e);
+  img.onload = () => { e.ok = true; requestTileRedraw(); };
+  img.onerror = () => { e.fail = true; };
+  img.src = getTileUrl(mode, tz, tx, ty);
+  return e;
 }
 
-// Pre-índices
+// =========================================================================
+// 3. PRE-ÍNDICES (Mundo, Regiones, Comunas, Ciudades, Hidrografía, Cruce)
+// =========================================================================
+const worldCountries = (M?.countries || []).map(c => ({
+  iso: c[0], name: c[1], _path: new Path2D(c[2]), label: c[3], bbox: c[4], area: c[5], isChile: !!c[6],
+}));
+const chileCountry = worldCountries.find(c => c.isChile);
+const regions = (M?.regions || []).map(r => ({ ...r, _path: new Path2D(r.path), _key: norm(`${r.code} ${r.name} ${r.short}`) }));
+const regionByName = new Map(regions.map(r => [r.name, r]));
+const citiesCL = (M?.cities_cl || []).map(c => ({ name: c[0], x: c[1], y: c[2], lon: c[3], lat: c[4], pop: c[5], tier: c[6], adm1: c[7], isCap: !!c[8], _key: norm(`${c[0]} ${c[7]}`) }));
+const citiesWorld = (M?.cities_world || []).map(c => ({ name: c[0], x: c[1], y: c[2], country: c[3], tier: c[4] }));
+
 const townList = Object.keys(towns).sort((a, b) => towns[a][0].localeCompare(towns[b][0], 'es'));
 const townPaths = {};
 for (const [k, g] of Object.entries(limits)) {
@@ -442,7 +572,7 @@ for (const p of points) { p.xy = project(p[4], p[5]); p.key = norm([p[0], p[1], 
 const cuenByCode = new Map(), subByCode = new Map(), wbById = new Map(), stById = new Map(), embById = new Map();
 for (const c of H.cuencas) { c._path = new Path2D(c.path); c._key = norm([c.code, c.name, ...c.regs].join(' ')); cuenByCode.set(c.code, c); }
 for (const s of H.subcuencas) { s._path = new Path2D(s.path); s._key = norm([s.code, s.name, s.cuen, ...s.regs].join(' ')); subByCode.set(s.code, s); }
-for (const w of H.waterbodies) { w._path = new Path2D(w.path); w._key = norm([w.name, w.tipo, w.dga?.nom || '', w.dga?.codbna || '', ...w.cuen].join(' ')); wbById.set(w.id, w); }
+for (const w_ of H.waterbodies) { w_._path = new Path2D(w_.path); w_._key = norm([w_.name, w_.tipo, w_.dga?.nom || '', w_.dga?.codbna || '', ...w_.cuen].join(' ')); wbById.set(w_.id, w_); }
 const wbAsc = H.waterbodies.slice().sort((a, b) => a.area - b.area);
 const wbDesc = wbAsc.slice().reverse();
 for (const r of H.streams) {
@@ -496,16 +626,35 @@ for (const [code, d] of Object.entries(CT.dga2026 || {})) {
 }
 
 // =========================================================================
-// 3. ESTADO & CÁMARA
+// 4. ESTADO & CÁMARA (Mundo completo -> Chile -> Regiones -> Comunas -> Ríos)
 // =========================================================================
 const state = {
-  base: 'mul24', // Estilo Pharos inicia con coropleta terracota de pobreza multidimensional 2024 + OSM!
-  layers: { osm: true, cuencas: true, rios: true, esteros: true, lagos: true, lagunas: true, ptap: true, descargas: true, mineria: true, geoq: false, faenas: false, ssr: false, embalses: false, ica: false, comunas: true },
+  base: 'mul24',           // mul24 | ing24 | hydro | red | pozo | aljibe | directa | points
+  basemap: 'osm_dark',     // osm_dark | vector
+  layers: {
+    mundo: true,
+    regiones: true,
+    ciudades: true,
+    comunas: true,
+    cuencas: true,
+    rios: true,
+    esteros: true,
+    lagos: true,
+    lagunas: true,
+    ptap: true,
+    descargas: true,
+    mineria: true,
+    geoq: false,
+    faenas: false,
+    ssr: false,
+    embalses: false,
+    ica: false,
+  },
   descFilterRec: 'fluvial', descFilterWho: 'all',
   geoqParam: 'As', geoqMatrix: 'all',
-  selected: null, hovered: null, hoveredPin: null, activePin: null,
-  riverPins: [], chartTab: 'hist', histRes: 'mo', compareYr: '',
-  mprwqParam: 'TP', dga26VarIdx: 2, homeList: null,
+  selected: null, hovered: null, activePin: null,
+  riverPins: [], chartTab: 'hist', mprwqParam: 'TP',
+  homeList: null, drawerOpen: false,
 };
 const COMUNA_BASES = ['mul24', 'ing24', 'red', 'pozo', 'aljibe', 'directa'];
 
@@ -523,7 +672,8 @@ function getGeoqBreaks(paramCode, matrix) {
   const br = vals.length >= 5 ? [0.25, 0.5, 0.75, 0.9].map(q => vals[Math.min(vals.length - 1, Math.floor(vals.length * q))]) : [1, 10, 50, 100];
   geoqBreaksCache.set(key, br); return br;
 }
-function geoqColor(v, br) { let i = 0; while (i < br.length && v >= br[i]) i++; return GEOQ_PALETTE[Math.min(4, i)]; }
+function geoqColor(v, br) { let i = 0; while (i < br.length && v >= br[i]) i++; return PLASMA_5[Math.min(4, i)]; }
+
 function descargaVisible(d) {
   if (!state.layers.descargas) return false;
   if (state.descFilterRec === 'fluvial' && d[4] !== 'rio' && d[4] !== 'lago') return false;
@@ -534,82 +684,123 @@ function descargaVisible(d) {
   return true;
 }
 function descargaColor(d) {
-  if (d[5] === 'Minería') return '#c83e23';
-  if (d[6] === 'Público / Estatal') return '#6d28d9';
-  if (d[6] === 'Sanitaria / Concesión' || d[5] === 'Sanitario / PTAS') return '#e6a800';
-  return '#d97706';
+  if (d[5] === 'Minería') return OKABE.mine;
+  if (d[6] === 'Público / Estatal') return OKABE.pub;
+  if (d[6] === 'Sanitaria / Concesión' || d[5] === 'Sanitario / PTAS') return OKABE.san;
+  return OKABE.priv;
 }
 
-let w = 1, h = 1, cx = -7850, cy = 4450, z = 0.14;
+let w = 1, h = 1, cx = -2000, cy = 1200, z = 0.025;
 let animId = 0, drag = null, insets = [];
 
-function targetForBbox(b, padW = 0.78, padH = 0.78) {
-  const nz = Math.max(0.05, Math.min(18, Math.min(Math.max(160, w) * padW / Math.max(6, b[2] - b[0]), Math.max(160, h) * padH / Math.max(6, b[3] - b[1]))));
-  return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, nz];
+function visibleRect() {
+  // Evitar que el panel izquierdo flotante (escritorio) o la hoja inferior (móvil) tape el encuadre
+  if (w > 860) return { padL: 428, padR: 54, padT: 64, padB: 68 };
+  return { padL: 16, padR: 16, padT: 56, padB: Math.round(h * 0.45) + 18 };
+}
+function targetForBbox(b, fillW = 0.88, fillH = 0.88) {
+  const vr = visibleRect();
+  const availW = Math.max(180, w - vr.padL - vr.padR);
+  const availH = Math.max(160, h - vr.padT - vr.padB);
+  const nz = Math.max(0.018, Math.min(22, Math.min(availW * fillW / Math.max(4, b[2] - b[0]), availH * fillH / Math.max(4, b[3] - b[1]))));
+  const midX = (b[0] + b[2]) / 2, midY = (b[1] + b[3]) / 2;
+  const offPxX = (vr.padL - vr.padR) / 2;
+  const offPxY = (vr.padT - vr.padB) / 2;
+  return [midX - offPxX / nz, midY - offPxY / nz, nz];
 }
 function flyTo(tx, ty, tz, instant = false) {
-  cancelAnimationFrame(animId); tz = Math.max(0.03, Math.min(28, tz));
+  cancelAnimationFrame(animId);
+  tz = Math.max(0.016, Math.min(28, tz));
   if (instant) { cx = tx; cy = ty; z = tz; draw(); return; }
-  const sx = cx, sy = cy, sz = Math.max(0.03, z), t0 = performance.now(), dur = 420;
+  const sx = cx, sy = cy, sz = Math.max(0.016, z), t0 = performance.now(), dur = 480;
   const step = now => {
     const u = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - u, 3);
-    cx = sx + (tx - sx) * e; cy = sy + (ty - sy) * e; z = Math.max(0.03, sz + (tz - sz) * e);
+    cx = sx + (tx - sx) * e; cy = sy + (ty - sy) * e; z = Math.max(0.016, sz + (tz - sz) * e);
     draw(); if (u < 1) animId = requestAnimationFrame(step);
   };
   animId = requestAnimationFrame(step);
 }
-function fitChile(instant = false) { const [tx, ty, tz] = targetForBbox([-8320, 1920, -7360, 7670], 0.86, 0.90); flyTo(tx, ty, tz, instant); }
+function fitWorld(instant = false) {
+  // Muestra el globo completo (lat 74°N a 62°S, lon -175° a +175°) centrado fuera de la hoja lateral
+  const [tx, ty, tz] = targetForBbox([-19500, -10800, 19500, 9200], 0.98, 0.96);
+  flyTo(tx, ty, tz, instant);
+}
+function fitChile(instant = false) {
+  const [tx, ty, tz] = targetForBbox([-8380, 1880, -7320, 7740], 0.88, 0.92);
+  flyTo(tx, ty, tz, instant);
+}
 function fitSelected(instant = false) {
   const s = state.selected; if (!s) return fitChile(instant);
   let b = null;
   if (s.kind === 'comuna') { const g = limits[s.obj]; b = g ? [g[1][0], g[1][1], g[2][0], g[2][1]] : null; }
-  else if (s.kind === 'embalse') b = [s.obj[2] - 8, s.obj[3] - 8, s.obj[2] + 8, s.obj[3] + 8];
-  else if (s.kind === 'station') b = [s.obj.xy[0] - 12, s.obj.xy[1] - 12, s.obj.xy[0] + 12, s.obj.xy[1] + 12];
-  else if (s.kind === 'ica') b = [s.obj[3] - 8, s.obj[4] - 8, s.obj[3] + 8, s.obj[4] + 8];
-  else if (s.kind === 'descarga') b = [s.obj[7] - 14, s.obj[8] - 14, s.obj[7] + 14, s.obj[8] + 14];
-  else if (s.kind === 'ptap') b = [s.obj[5] - 14, s.obj[6] - 14, s.obj[5] + 14, s.obj[6] + 14];
-  else if (s.kind === 'ssr') b = [s.obj[9] - 10, s.obj[10] - 10, s.obj[9] + 10, s.obj[10] + 10];
-  else if (s.kind === 'fure') b = [s.obj[5] - 18, s.obj[6] - 18, s.obj[5] + 18, s.obj[6] + 18];
-  else if (s.kind === 'relave') b = [s.obj[10] - 12, s.obj[11] - 12, s.obj[10] + 12, s.obj[11] + 12];
-  else if (s.kind === 'faena') b = [s.obj[8] - 12, s.obj[9] - 12, s.obj[8] + 12, s.obj[9] + 12];
-  else if (s.kind === 'sed') b = [s.obj[2] - 12, s.obj[3] - 12, s.obj[2] + 12, s.obj[3] + 12];
-  else if (s.kind === 'rel_gq') b = [s.obj[3] - 12, s.obj[4] - 12, s.obj[3] + 12, s.obj[4] + 12];
+  else if (s.kind === 'region') b = s.obj.bbox;
+  else if (s.kind === 'city') b = [s.obj.x - 45, s.obj.y - 45, s.obj.x + 45, s.obj.y + 45];
+  else if (s.kind === 'embalse') b = [s.obj[2] - 10, s.obj[3] - 10, s.obj[2] + 10, s.obj[3] + 10];
+  else if (s.kind === 'station') b = [s.obj.xy[0] - 14, s.obj.xy[1] - 14, s.obj.xy[0] + 14, s.obj.xy[1] + 14];
+  else if (s.kind === 'ica') b = [s.obj[3] - 10, s.obj[4] - 10, s.obj[3] + 10, s.obj[4] + 10];
+  else if (s.kind === 'descarga') b = [s.obj[7] - 16, s.obj[8] - 16, s.obj[7] + 16, s.obj[8] + 16];
+  else if (s.kind === 'ptap') b = [s.obj[5] - 16, s.obj[6] - 16, s.obj[5] + 16, s.obj[6] + 16];
+  else if (s.kind === 'ssr') b = [s.obj[9] - 12, s.obj[10] - 12, s.obj[9] + 12, s.obj[10] + 12];
+  else if (s.kind === 'fure') b = [s.obj[5] - 20, s.obj[6] - 20, s.obj[5] + 20, s.obj[6] + 20];
+  else if (s.kind === 'relave') b = [s.obj[10] - 14, s.obj[11] - 14, s.obj[10] + 14, s.obj[11] + 14];
+  else if (s.kind === 'faena') b = [s.obj[8] - 14, s.obj[9] - 14, s.obj[8] + 14, s.obj[9] + 14];
+  else if (s.kind === 'sed') b = [s.obj[2] - 14, s.obj[3] - 14, s.obj[2] + 14, s.obj[3] + 14];
+  else if (s.kind === 'rel_gq') b = [s.obj[3] - 14, s.obj[4] - 14, s.obj[3] + 14, s.obj[4] + 14];
   else b = s.obj.bbox;
-  if (b) { const [tx, ty, tz] = targetForBbox(b); flyTo(tx, ty, tz, instant); }
+  if (b) { const [tx, ty, tz] = targetForBbox(b, 0.80, 0.80); flyTo(tx, ty, tz, instant); }
 }
 function zoomAt(f, px = w / 2, py = h / 2) {
   cancelAnimationFrame(animId);
-  const nz = Math.max(0.03, Math.min(28, z * f));
-  cx += (px - w / 2) * (1 / z - 1 / nz); cy += (py - h / 2) * (1 / z - 1 / nz); z = nz; draw();
+  const nz = Math.max(0.016, Math.min(28, z * f));
+  cx += (px - w / 2) * (1 / z - 1 / nz); cy += (py - h / 2) * (1 / z - 1 / nz);
+  // Mantener longitud principal en [-EARTH_C/2, EARTH_C/2] para wrap suave
+  while (cx > EARTH_C / 2) cx -= EARTH_C;
+  while (cx < -EARTH_C / 2) cx += EARTH_C;
+  z = nz; draw();
 }
-function bboxVis(b) { if (!b) return false; const l = cx - w / (2 * z), r = cx + w / (2 * z), t = cy - h / (2 * z), bt = cy + h / (2 * z); return !(b[2] < l || b[0] > r || b[3] < t || b[1] > bt); }
-function ptVis(x, y, pad = 10) { return x >= cx - w / (2 * z) - pad && x <= cx + w / (2 * z) + pad && y >= cy - h / (2 * z) - pad && y <= cy + h / (2 * z) + pad; }
+function bboxVis(b) {
+  if (!b) return false;
+  const l = cx - w / (2 * z), r = cx + w / (2 * z), t = cy - h / (2 * z), bt = cy + h / (2 * z);
+  return !(b[2] < l || b[0] > r || b[3] < t || b[1] > bt);
+}
+function ptVis(x, y, pad = 10) {
+  return x >= cx - w / (2 * z) - pad && x <= cx + w / (2 * z) + pad && y >= cy - h / (2 * z) - pad && y <= cy + h / (2 * z) + pad;
+}
 
 // =========================================================================
-// 4. RENDER CARTOGRÁFICO PHAROS (OSM + coropleta terracota + capas vectoriales)
+// 5. VISIBILIDAD Y COLORES DALTÓNICOS
 // =========================================================================
 function streamVis(s) {
-  if (s.tipo === 'Río') { if (!state.layers.rios) return false; return s.len >= 40 || (z >= 0.14 && s.len >= 12) || z >= 0.28; }
+  if (s.tipo === 'Río') {
+    if (!state.layers.rios) return false;
+    if (z < 0.05) return s.len >= 180;
+    return s.len >= 32 || (z >= 0.11 && s.len >= 10) || z >= 0.24;
+  }
+  // Esteros y arroyos: claramente visibles e independientes de comunas
   if (!state.layers.esteros) return false;
-  return (s.len >= 35 && z >= 0.18) || (z >= 0.30 && s.len >= 8) || z >= 0.45;
+  return (s.len >= 30 && z >= 0.09) || (s.len >= 10 && z >= 0.18) || z >= 0.34;
 }
 function wbVis(wb) {
-  if (wb.tipo === 'Lago') return state.layers.lagos;
+  if (wb.tipo === 'Lago') {
+    if (!state.layers.lagos) return false;
+    return z >= 0.05 || wb.area >= 40;
+  }
+  // Lagunas, salares, embalses, tranques
   if (!state.layers.lagunas) return false;
-  return wb.area >= 4 || (z >= 0.18 && wb.area >= 0.8) || z >= 0.32;
+  return wb.area >= 6 || (z >= 0.11 && wb.area >= 1.2) || z >= 0.24;
 }
 function townColor(k) {
   const m = state.base;
-  if (m === 'points' || m === 'hydro') return 'rgba(242,239,233,0.45)';
+  if (m === 'points' || m === 'hydro') return 'rgba(16,44,68,0.45)';
   if (m === 'mul24' || m === 'ing24') {
     const s = CR.socio[k], v = s ? s[m] : null;
-    if (v == null) return '#c9c5bb';
+    if (v == null) return '#2f4556';
     const th = m === 'mul24' ? MUL24_Q : ING24_Q;
-    return SOCIO_PALETTE[th.filter(t => v >= t).length];
+    return VIRIDIS_5[th.filter(t => v >= t).length];
   }
-  const r = censusData[k]; if (!r || !+r.informado) return '#c9c5bb';
+  const r = censusData[k]; if (!r || !+r.informado) return '#2f4556';
   const th = m === 'red' ? [50, 75, 90] : [1, 5, 20];
-  return TOWN_PALETTE[th.filter(t => 100 * r[m] / r.informado >= t).length];
+  return WATER_SEQ_4[th.filter(t => 100 * r[m] / r.informado >= t).length];
 }
 
 function buildRiverPins(stream) {
@@ -626,91 +817,261 @@ function buildRiverPins(stream) {
   return pins;
 }
 
+// =========================================================================
+// 6. RENDER CARTOGRÁFICO (Mundo -> Chile -> Regiones -> Comunas -> Hidrografía)
+// =========================================================================
+function drawGraticule() {
+  const stepDeg = z < 0.045 ? 30 : z < 0.12 ? 10 : z < 0.4 ? 5 : 1;
+  const minX = cx - w / (2 * z), maxX = cx + w / (2 * z);
+  const minY = cy - h / (2 * z), maxY = cy + h / (2 * z);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(98,168,214,0.11)';
+  ctx.lineWidth = 0.8 / z;
+  for (let lon = -180; lon <= 180; lon += stepDeg) {
+    const x = EARTH_R * lon * Math.PI / 180;
+    if (x < minX - 200 || x > maxX + 200) continue;
+    ctx.beginPath(); ctx.moveTo(x, minY); ctx.lineTo(x, maxY); ctx.stroke();
+  }
+  for (let lat = -75; lat <= 75; lat += stepDeg) {
+    const [, y] = project(0, lat);
+    if (y < minY - 200 || y > maxY + 200) continue;
+    ctx.beginPath(); ctx.moveTo(minX, y); ctx.lineTo(maxX, y); ctx.stroke();
+    if (Math.abs(lat) % (stepDeg === 1 ? 1 : stepDeg) === 0 && w > 860) {
+      ctx.font = `${9.5 / z}px -apple-system,Segoe UI,sans-serif`;
+      ctx.fillStyle = 'rgba(131,168,191,0.45)';
+      ctx.textAlign = 'right';
+      ctx.fillText(lat === 0 ? '0°' : (Math.abs(lat) + (lat < 0 ? '° S' : '° N')), maxX - 10 / z, y - 3 / z);
+    }
+  }
+  ctx.restore();
+}
+
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#aad3df'; // Océano OSM claro
+  // Fondo oceánico abisal radial (sello visual Pulso Territorial)
+  const bg = ctx.createRadialGradient(w * 0.56 * devicePixelRatio, h * 0.52 * devicePixelRatio, 10, w * 0.56 * devicePixelRatio, h * 0.52 * devicePixelRatio, Math.max(w, h) * 0.78 * devicePixelRatio);
+  bg.addColorStop(0, '#0d2b45'); bg.addColorStop(0.55, '#071929'); bg.addColorStop(1, '#030b14');
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
   ctx.scale(devicePixelRatio, devicePixelRatio);
   ctx.translate(w / 2, h / 2);
   ctx.scale(z, z);
   ctx.translate(-cx, -cy);
 
-  // 1) Mapa base OpenStreetMap (idéntico al estilo Pharos)
-  if (state.layers.osm) {
-    const tz = Math.max(4, Math.min(14, Math.round(Math.log2(Math.max(1, z * EARTH_C / 256)))));
+  drawGraticule();
+
+  // 1) Capa base mundial vectorial (Natural Earth 50m, wrap horizontal [-1, 0, +1])
+  if (state.layers.mundo) {
+    const minX = cx - w / (2 * z), maxX = cx + w / (2 * z);
+    const wrapOffsets = [0];
+    if (minX < -EARTH_C / 2 + 500) wrapOffsets.push(-EARTH_C);
+    if (maxX > EARTH_C / 2 - 500) wrapOffsets.push(EARTH_C);
+    for (const ox of wrapOffsets) {
+      ctx.save();
+      if (ox) ctx.translate(ox, 0);
+      for (const c of worldCountries) {
+        if (c.bbox[2] + ox < minX || c.bbox[0] + ox > maxX) continue;
+        ctx.fillStyle = c.isChile ? '#163c59' : '#0c2336';
+        ctx.fill(c._path, 'evenodd');
+        ctx.strokeStyle = c.isChile ? 'rgba(86,180,233,0.75)' : 'rgba(116,180,220,0.26)';
+        ctx.lineWidth = (c.isChile ? 1.5 : 0.75) / z;
+        ctx.stroke(c._path);
+      }
+      // Etiquetas de países relevantes a zoom global/continental (sin solape)
+      if (z < 0.14) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const skipWorld = new Set(['FRA', 'DEU', 'ITA', 'ESP', 'PRT', 'GBR', 'NOR', 'SWE', 'FIN', 'POL', 'UKR', 'ROU', 'GRC', 'TUR', 'SYR', 'IRQ', 'MAR', 'TUN', 'DZA', 'MLI', 'MRT', 'NER', 'TCD', 'SDN', 'LBY', 'EGY', 'SAU', 'IRN', 'AFG', 'PAK', 'UZB', 'KAZ', 'MNG', 'PRK', 'KOR', 'JPN', 'VNM', 'THA', 'MMR', 'IDN', 'PHL', 'MYS', 'VEN', 'COL', 'ECU', 'PER', 'BOL', 'PRY', 'URY', 'ZWE', 'BWA', 'NAM', 'AGO', 'COD', 'TZA', 'KEN', 'ETH', 'MDG']);
+        for (const c of worldCountries) {
+          if (c.isChile && z >= 0.045) continue;
+          if (!c.isChile) {
+            if (z < 0.032 && skipWorld.has(c.iso)) continue;
+            const minArea = z < 0.03 ? 2_200_000 : 320_000;
+            if (c.area < minArea) continue;
+          }
+          if (c.label[0] + ox < minX || c.label[0] + ox > maxX) continue;
+          if (c.isChile) {
+            ctx.textAlign = 'right';
+            ctx.font = `800 ${11.5 / z}px -apple-system,Segoe UI,sans-serif`;
+            ctx.lineWidth = 3.2 / z; ctx.strokeStyle = 'rgba(3,11,20,0.92)';
+            ctx.strokeText('CHILE', c.label[0] - 24 / z, c.label[1] - 10 / z);
+            ctx.fillStyle = '#fde725';
+            ctx.fillText('CHILE', c.label[0] - 24 / z, c.label[1] - 10 / z);
+            ctx.textAlign = 'center';
+          } else {
+            ctx.font = `500 ${9.2 / z}px -apple-system,Segoe UI,sans-serif`;
+            ctx.fillStyle = 'rgba(155,198,224,0.44)';
+            ctx.fillText(c.name, c.label[0], c.label[1]);
+          }
+        }
+      }
+      // Ciudades mundiales de referencia
+      if (z < 0.18) {
+        ctx.textAlign = 'left';
+        const keyWorld = new Set(['Lima', 'Buenos Aires', 'São Paulo', 'Ciudad de México', 'Nueva York', 'Londres', 'El Cairo', 'Johannesburgo', 'Tokio', 'Sídney']);
+        for (const wc of citiesWorld) {
+          if (z < 0.032 && !keyWorld.has(wc.name)) continue;
+          if (z < 0.045 && wc.tier > 1) continue;
+          if (wc.x + ox < minX || wc.x + ox > maxX) continue;
+          const r = 1.9 / z;
+          ctx.beginPath(); ctx.arc(wc.x, wc.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(180,218,240,0.58)'; ctx.fill();
+          if (z >= 0.025 || keyWorld.has(wc.name)) {
+            ctx.font = `${8.8 / z}px -apple-system,Segoe UI,sans-serif`;
+            ctx.fillStyle = 'rgba(180,218,240,0.58)';
+            ctx.fillText(wc.name, wc.x + 4 / z, wc.y + 3 / z);
+          }
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  // 2) Teselas opcionales de detalle (CARTO Dark Matter o OSM tono oscuro, con wrap horizontal)
+  if (state.basemap !== 'vector' && z >= 0.04) {
+    const tz = Math.max(3, Math.min(14, Math.round(Math.log2(Math.max(1, z * EARTH_C / 256)))));
     const nTiles = Math.pow(2, tz);
     const tSize = EARTH_C / nTiles;
     const minX = cx - w / (2 * z), maxX = cx + w / (2 * z), minY = cy - h / (2 * z), maxY = cy + h / (2 * z);
-    const tx0 = Math.max(0, Math.floor((minX + EARTH_C / 2) / tSize));
-    const tx1 = Math.min(nTiles - 1, Math.floor((maxX + EARTH_C / 2) / tSize));
+    const tx0 = Math.floor((minX + EARTH_C / 2) / tSize);
+    const tx1 = Math.floor((maxX + EARTH_C / 2) / tSize);
     const ty0 = Math.max(0, Math.floor((minY + EARTH_C / 2) / tSize));
     const ty1 = Math.min(nTiles - 1, Math.floor((maxY + EARTH_C / 2) / tSize));
     if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) <= 64) {
-      for (let tx = tx0; tx <= tx1; tx++) {
+      ctx.save();
+      ctx.globalAlpha = state.basemap === 'osm_dark' ? 0.50 : 0.72;
+      if (state.basemap === 'osm_dark') ctx.filter = 'invert(92%) hue-rotate(180deg) brightness(0.75) contrast(1.08) saturate(0.5)';
+      for (let txRaw = tx0; txRaw <= tx1; txRaw++) {
+        const tx = ((txRaw % nTiles) + nTiles) % nTiles;
         for (let ty = ty0; ty <= ty1; ty++) {
-          const e = getTile(tz, tx, ty);
+          const e = getTile(state.basemap, tz, tx, ty);
           if (e.ok) {
-            const x = -EARTH_C / 2 + tx * tSize, y = -EARTH_C / 2 + ty * tSize;
+            const x = -EARTH_C / 2 + txRaw * tSize, y = -EARTH_C / 2 + ty * tSize;
             ctx.drawImage(e.img, x, y, tSize + 0.05 / z, tSize + 0.05 / z);
           }
         }
       }
+      ctx.restore();
     }
   }
 
-  const showComunas = state.layers.comunas || COMUNA_BASES.includes(state.base);
-  const selStream = state.selected?.kind === 'stream' ? state.selected.obj : null;
-  const hasChoropleth = COMUNA_BASES.includes(state.base);
+  // Halo sutil destacando Chile en vista mundial
+  if (chileCountry && z < 0.085) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(253,231,37,0.45)';
+    ctx.lineWidth = 4.2 / z;
+    ctx.stroke(chileCountry._path);
+    ctx.strokeStyle = '#56b4e9';
+    ctx.lineWidth = 1.6 / z;
+    ctx.stroke(chileCountry._path);
+    ctx.restore();
+  }
 
-  // 2) Comunas (coropleta terracota Pharos semitransparente sobre OSM) O Cuencas BNA
+  const showComunas = state.layers.comunas && COMUNA_BASES.includes(state.base) ? true : state.layers.comunas;
+  const hasChoropleth = COMUNA_BASES.includes(state.base) && state.layers.comunas;
+  const selStream = state.selected?.kind === 'stream' ? state.selected.obj : null;
+
+  // 3) Comunas (coropleta Viridis daltónica) O Cuencas BNA de fondo cuando comunas está desactivado
   if (showComunas) {
     ctx.save();
-    if (hasChoropleth && state.layers.osm) ctx.globalAlpha = 0.72;
     for (const [k, path] of Object.entries(townPaths)) {
       const [, a, b] = limits[k];
       if (b[0] < cx - w / (2 * z) || a[0] > cx + w / (2 * z) || b[1] < cy - h / (2 * z) || a[1] > cy + h / (2 * z)) continue;
-      if (hasChoropleth) { ctx.fillStyle = townColor(k); ctx.fill(path, 'evenodd'); }
-      else if (!state.layers.osm) { ctx.fillStyle = '#f2efe9'; ctx.fill(path, 'evenodd'); }
-      ctx.strokeStyle = 'rgba(70,62,56,0.52)'; ctx.lineWidth = (z < 0.3 ? 0.5 : 0.85) / z; ctx.stroke(path);
+      if (hasChoropleth) {
+        ctx.globalAlpha = state.basemap !== 'vector' && z >= 0.35 ? 0.58 : 0.86;
+        ctx.fillStyle = townColor(k);
+        ctx.fill(path, 'evenodd');
+      } else {
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#0d2c44';
+        ctx.fill(path, 'evenodd');
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = z < 0.14 ? 'rgba(6,19,32,0.40)' : 'rgba(6,19,32,0.68)';
+      ctx.lineWidth = (z < 0.25 ? 0.45 : 0.85) / z;
+      ctx.stroke(path);
     }
     ctx.restore();
     if (state.selected?.kind === 'comuna' && townPaths[state.selected.obj]) {
       const k = state.selected.obj;
-      ctx.fillStyle = 'rgba(138,59,47,0.16)'; ctx.fill(townPaths[k], 'evenodd');
-      ctx.strokeStyle = '#8a3b2f'; ctx.lineWidth = 2.4 / z; ctx.stroke(townPaths[k]);
+      ctx.fillStyle = 'rgba(253,231,37,0.16)'; ctx.fill(townPaths[k], 'evenodd');
+      ctx.strokeStyle = '#fde725'; ctx.lineWidth = 2.4 / z; ctx.stroke(townPaths[k]);
     }
     if (state.hovered?.kind === 'comuna' && townPaths[state.hovered.obj]) {
-      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.6 / z; ctx.stroke(townPaths[state.hovered.obj]);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6 / z; ctx.stroke(townPaths[state.hovered.obj]);
     }
   } else if (state.layers.cuencas) {
+    // Modo independiente sin comunas: 101 Cuencas BNA rellenas y clicables
     for (const c of H.cuencas) {
       if (!bboxVis(c.bbox)) continue;
       const sel = state.selected?.kind === 'cuenca' && state.selected.obj.code === c.code;
-      ctx.fillStyle = sel ? 'rgba(138,59,47,0.18)' : (state.layers.osm ? 'rgba(242,239,233,0.22)' : '#f2efe9');
+      const hov = state.hovered?.kind === 'cuenca' && state.hovered.obj.code === c.code;
+      ctx.fillStyle = sel ? 'rgba(86,180,233,0.34)' : hov ? 'rgba(86,180,233,0.22)' : 'rgba(16,56,88,0.52)';
       ctx.fill(c._path, 'evenodd');
-      ctx.strokeStyle = sel ? '#8a3b2f' : '#2c6fb0'; ctx.lineWidth = (sel ? 2.2 : 0.95) / z; ctx.stroke(c._path);
+      ctx.strokeStyle = sel ? '#fde725' : hov ? '#ffffff' : 'rgba(86,180,233,0.72)';
+      ctx.lineWidth = (sel ? 2.4 : hov ? 1.7 : 1.0) / z;
+      ctx.stroke(c._path);
     }
   }
+
+  // Borde de Cuencas BNA siempre visible como referencia independiente cuando está activado
   if (showComunas && state.layers.cuencas) {
-    ctx.save(); ctx.setLineDash([5 / z, 4 / z]); ctx.strokeStyle = 'rgba(27,63,134,0.68)'; ctx.lineWidth = (z < 0.25 ? 0.9 : 1.3) / z;
+    ctx.save();
+    ctx.setLineDash([5 / z, 4 / z]);
+    ctx.strokeStyle = 'rgba(86,180,233,0.70)';
+    ctx.lineWidth = (z < 0.2 ? 0.85 : 1.3) / z;
     for (const c of H.cuencas) if (bboxVis(c.bbox)) ctx.stroke(c._path);
     ctx.restore();
   }
 
-  // 3) Hidrografía (azul cartográfico clásico legible sobre terracota y OSM)
+  // Resaltado de cuenca/subcuenca seleccionada aunque comunas esté ON
+  if (state.selected?.kind === 'cuenca') {
+    const c = state.selected.obj;
+    ctx.fillStyle = 'rgba(86,180,233,0.24)'; ctx.fill(c._path, 'evenodd');
+    ctx.strokeStyle = '#fde725'; ctx.lineWidth = 2.6 / z; ctx.stroke(c._path);
+  } else if (state.selected?.kind === 'subcuenca') {
+    const sc = state.selected.obj;
+    ctx.fillStyle = 'rgba(240,228,66,0.22)'; ctx.fill(sc._path, 'evenodd');
+    ctx.strokeStyle = '#f0e442'; ctx.lineWidth = 2.3 / z; ctx.stroke(sc._path);
+  }
+
+  // 4) Límites regionales (16 regiones de Chile)
+  if (state.layers.regiones) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.46)';
+    ctx.lineWidth = (z < 0.14 ? 0.95 : 1.45) / z;
+    for (const rg of regions) {
+      if (!bboxVis(rg.bbox)) continue;
+      ctx.stroke(rg._path);
+      if (state.selected?.kind === 'region' && state.selected.obj.name === rg.name) {
+        ctx.fillStyle = 'rgba(86,180,233,0.16)'; ctx.fill(rg._path, 'evenodd');
+        ctx.strokeStyle = '#fde725'; ctx.lineWidth = 2.6 / z; ctx.stroke(rg._path);
+        ctx.strokeStyle = 'rgba(255,255,255,0.46)'; ctx.lineWidth = 1.45 / z;
+      }
+    }
+    ctx.restore();
+  }
+
+  // 5) HIDROGRAFÍA COMPLETA (Ríos, Esteros, Lagos, Lagunas, Salares — independiente de comunas!)
   ctx.save();
-  if (selStream) ctx.globalAlpha = 0.25;
+  if (selStream) ctx.globalAlpha = 0.28;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (state.layers.rios || state.layers.esteros) {
     for (const pass of [0, 1]) {
       for (let i = H.streams.length - 1; i >= 0; i--) {
         const s = H.streams[i]; if (!streamVis(s) || !bboxVis(s.bbox)) continue;
         const isRio = s.tipo === 'Río';
-        const bw = isRio ? (s.len >= 200 ? 2.4 : s.len >= 60 ? 1.7 : s.len >= 20 ? 1.2 : 0.85) : 0.8;
-        const wPx = Math.min(4.2, bw * (z > 0.4 ? 1.2 : z < 0.16 ? 0.85 : 1));
-        if (pass === 0) { if (!isRio) continue; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = (wPx + 1.2) / z; }
-        else { ctx.strokeStyle = isRio ? '#1e6cb5' : '#4f9fd6'; ctx.lineWidth = wPx / z; }
+        const bw = isRio ? (s.len >= 200 ? 2.5 : s.len >= 60 ? 1.85 : s.len >= 20 ? 1.3 : 0.95) : 0.95;
+        const wPx = Math.min(4.4, bw * (z > 0.4 ? 1.18 : z < 0.12 ? 0.85 : 1));
+        if (pass === 0) {
+          if (!isRio && z < 0.28) continue;
+          ctx.strokeStyle = 'rgba(2,11,20,0.82)'; ctx.lineWidth = (wPx + 1.8) / z;
+        } else {
+          ctx.strokeStyle = isRio ? OKABE.hydroRio : OKABE.hydroEstero;
+          ctx.lineWidth = wPx / z;
+        }
         ctx.stroke(s._path);
       }
     }
@@ -718,14 +1079,15 @@ function draw() {
   if (state.layers.lagos || state.layers.lagunas) {
     for (const wb of wbDesc) {
       if (!wbVis(wb) || !bboxVis(wb.bbox)) continue;
-      ctx.fillStyle = wb.tipo === 'Lago' ? '#4f9fd6' : wb.tipo === 'Salar' ? '#e6e3dc' : '#8fc7ea';
-      ctx.strokeStyle = '#1b3f86'; ctx.lineWidth = 0.8 / z;
+      ctx.fillStyle = wb.tipo === 'Lago' ? OKABE.hydroLago : wb.tipo === 'Salar' ? '#c8dfe8' : wb.tipo === 'Embalse' ? '#2c789c' : OKABE.hydroLaguna;
+      ctx.strokeStyle = wb.tipo === 'Salar' ? '#6ca8c4' : '#b3ecff';
+      ctx.lineWidth = 0.85 / z;
       ctx.fill(wb._path, 'evenodd'); ctx.stroke(wb._path);
     }
   }
   ctx.restore();
 
-  // 4) Geoquímica de minerales
+  // 6) Geoquímica de minerales (Plasma daltónica)
   if (state.layers.geoq) {
     const pDef = paramByCode.get(state.geoqParam);
     if (pDef) {
@@ -737,235 +1099,296 @@ function draw() {
         const k = pDef.sed_k || pDef.code, step = z < 0.22 ? 3 : z < 0.4 ? 2 : 1;
         for (let i = 0; i < CR.geoq.sedimentos.length; i += step) {
           const s = CR.geoq.sedimentos[i], v = s[7][k]; if (v == null || v <= 0 || !ptVis(s[2], s[3], 6)) continue;
-          const r = (z < 0.2 ? 2.6 : v >= br[3] ? 4.5 : 3.3) / z;
+          const r = (z < 0.2 ? 2.8 : v >= br[3] ? 4.8 : 3.5) / z;
           ctx.beginPath(); ctx.arc(s[2], s[3], r, 0, Math.PI * 2);
-          ctx.fillStyle = geoqColor(v, br); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.6 / z; ctx.stroke();
+          ctx.fillStyle = geoqColor(v, br); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 0.65 / z; ctx.stroke();
         }
       }
       if (showRel) {
         const k = pDef.rel_k || pDef.code;
         for (const r_ of CR.geoq.relaves) {
           const v = r_[8][k]; if (v == null || v <= 0 || !ptVis(r_[3], r_[4], 6)) continue;
-          const rad = (z < 0.2 ? 3.2 : v >= br[3] ? 5.1 : 3.8) / z;
+          const rad = (z < 0.2 ? 3.2 : v >= br[3] ? 5.2 : 3.8) / z;
           ctx.beginPath(); ctx.rect(r_[3] - rad, r_[4] - rad, rad * 2, rad * 2);
-          ctx.fillStyle = geoqColor(v, br); ctx.fill(); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.8 / z; ctx.stroke();
+          ctx.fillStyle = geoqColor(v, br); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.85 / z; ctx.stroke();
         }
       }
       if (showEfl && !state.layers.descargas) {
         const k = pDef.efl_k || pDef.code;
         for (const d of CR.descargas) {
           const v = d[21][k]?.[0]; if (v == null || v <= 0 || !ptVis(d[7], d[8], 8)) continue;
-          const rad = (v >= br[3] ? 6.4 : 4.8) / z;
+          const rad = (v >= br[3] ? 6.5 : 4.8) / z;
           ctx.beginPath(); ctx.arc(d[7], d[8], rad, 0, Math.PI * 2);
-          ctx.fillStyle = geoqColor(v, br); ctx.fill(); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1 / z; ctx.stroke();
+          ctx.fillStyle = geoqColor(v, br); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.0 / z; ctx.stroke();
         }
       }
     }
   }
 
-  // 5) Capas opcionales: SSR/APR, Embalses, ICA, Faenas
+  // 7) Capas opcionales: SSR/APR, Embalses, ICA, Faenas
   if (state.layers.ssr) {
-    const r = Math.min(3.5, z < 0.25 ? 2 : 2.9) / z;
-    ctx.fillStyle = '#00acc1'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.6 / z;
-    for (const s of CR.ptap.ssr) { if (!ptVis(s[9], s[10], 5)) continue; ctx.beginPath(); ctx.arc(s[9], s[10], r, 0, Math.PI * 2); ctx.fill(); if (z >= 0.4) ctx.stroke(); }
+    const r = Math.min(3.5, z < 0.25 ? 2.1 : 3.0) / z;
+    ctx.fillStyle = '#35b779'; ctx.strokeStyle = '#04121e'; ctx.lineWidth = 0.6 / z;
+    for (const s of CR.ptap.ssr) { if (!ptVis(s[9], s[10], 5)) continue; ctx.beginPath(); ctx.arc(s[9], s[10], r, 0, Math.PI * 2); ctx.fill(); if (z >= 0.35) ctx.stroke(); }
   }
   if (state.layers.embalses) {
-    const r = 4 / z;
-    for (const e of H.embalses) { if (!ptVis(e[2], e[3], 6)) continue; ctx.beginPath(); ctx.moveTo(e[2] - r, e[3]); ctx.lineTo(e[2], e[3] - r); ctx.lineTo(e[2] + r, e[3]); ctx.lineTo(e[2], e[3] + r); ctx.closePath(); ctx.fillStyle = '#e67e22'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.9 / z; ctx.stroke(); }
+    const r = 4.2 / z;
+    for (const e of H.embalses) { if (!ptVis(e[2], e[3], 6)) continue; ctx.beginPath(); ctx.moveTo(e[2] - r, e[3]); ctx.lineTo(e[2], e[3] - r); ctx.lineTo(e[2] + r, e[3]); ctx.lineTo(e[2], e[3] + r); ctx.closePath(); ctx.fillStyle = OKABE.priv; ctx.fill(); ctx.strokeStyle = '#04121e'; ctx.lineWidth = 0.9 / z; ctx.stroke(); }
   }
   if (state.layers.ica) {
-    const catCol = { Excepcional: '#2e7d32', Buena: '#1e88e5', Regular: '#f9a825', Insuficiente: '#ef6c00', Intratable: '#c0392b' };
+    const catCol = { Excepcional: '#56b4e9', Buena: '#35b779', Regular: '#f0e442', Insuficiente: '#e69f00', Intratable: '#d55e00' };
     const r = 4.2 / z;
-    for (const p of SH.ica) { if (!ptVis(p[3], p[4], 6)) continue; ctx.beginPath(); ctx.moveTo(p[3] - r, p[4]); ctx.lineTo(p[3], p[4] - r); ctx.lineTo(p[3] + r, p[4]); ctx.lineTo(p[3], p[4] + r); ctx.closePath(); ctx.fillStyle = catCol[p[7]] || '#5e35b1'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.9 / z; ctx.stroke(); }
+    for (const p of SH.ica) { if (!ptVis(p[3], p[4], 6)) continue; ctx.beginPath(); ctx.moveTo(p[3] - r, p[4]); ctx.lineTo(p[3], p[4] - r); ctx.lineTo(p[3] + r, p[4]); ctx.lineTo(p[3], p[4] + r); ctx.closePath(); ctx.fillStyle = catCol[p[7]] || '#56b4e9'; ctx.fill(); ctx.strokeStyle = '#04121e'; ctx.lineWidth = 0.9 / z; ctx.stroke(); }
   }
   if (state.layers.faenas) {
-    const r = (z < 0.25 ? 2.1 : 3.1) / z;
-    ctx.fillStyle = 'rgba(138,59,47,0.65)';
+    const r = (z < 0.25 ? 2.1 : 3.2) / z;
+    ctx.fillStyle = 'rgba(213,94,0,0.68)';
     for (const f of CR.mineria.faenas) if (ptVis(f[8], f[9], 5)) ctx.fillRect(f[8] - r, f[9] - r, r * 2, r * 2);
   }
 
-  // 6) Minería principal: Relaves 2026 + Fundiciones/Refinerías FURE
-  if (state.layers.mineria && !selStream) {
-    const rr = (z < 0.2 ? 2.8 : 3.8) / z;
+  // 8) Minería principal: Relaves 2026 + FURE
+  if (state.layers.mineria && !selStream && z >= 0.04) {
+    const rr = (z < 0.2 ? 2.8 : 3.9) / z;
     for (const r of CR.mineria.relaves) {
       if (!ptVis(r[10], r[11], 6)) continue;
       ctx.beginPath(); ctx.moveTo(r[10], r[11] - rr); ctx.lineTo(r[10] + rr, r[11]); ctx.lineTo(r[10], r[11] + rr); ctx.lineTo(r[10] - rr, r[11]); ctx.closePath();
-      ctx.fillStyle = r[7].toLowerCase().includes('activ') ? '#c0392b' : '#7a3028'; ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.7 / z; ctx.stroke();
+      ctx.fillStyle = r[7].toLowerCase().includes('activ') ? OKABE.mine : '#8a6b5c'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.75 / z; ctx.stroke();
     }
-    const rf = (z < 0.2 ? 5.2 : 6.4) / z;
+    const rf = (z < 0.2 ? 5.2 : 6.5) / z;
     for (const f of CR.mineria.fure) {
       if (!ptVis(f[5], f[6], 8)) continue;
       ctx.beginPath();
       for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i - Math.PI / 6; const px = f[5] + rf * Math.cos(a), py = f[6] + rf * Math.sin(a); i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
-      ctx.closePath(); ctx.fillStyle = '#b91c1c'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 / z; ctx.stroke();
+      ctx.closePath(); ctx.fillStyle = OKABE.fure; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 / z; ctx.stroke();
     }
   }
 
-  // 7) Descargas SNIFA / RETC (borde blanco nítido estilo Pharos)
-  if (state.layers.descargas && !selStream) {
-    const rd = (z < 0.2 ? 3.5 : z < 0.5 ? 4.6 : 5.6) / z;
+  // 9) Descargas SNIFA / RETC (Okabe-Ito + formas distintas redundantes)
+  if (state.layers.descargas && !selStream && z >= 0.04) {
+    const rd = (z < 0.16 ? 3.4 : z < 0.45 ? 4.8 : 5.8) / z;
     for (const d of CR.descargas) {
       if (!descargaVisible(d) || !ptVis(d[7], d[8], 8)) continue;
       const x = d[7], y = d[8];
       ctx.beginPath();
-      if (d[5] === 'Minería') { ctx.moveTo(x, y - rd * 1.15); ctx.lineTo(x + rd * 1.15, y); ctx.lineTo(x, y + rd * 1.15); ctx.lineTo(x - rd * 1.15, y); ctx.closePath(); }
+      if (d[5] === 'Minería') { ctx.moveTo(x, y - rd * 1.18); ctx.lineTo(x + rd * 1.18, y); ctx.lineTo(x, y + rd * 1.18); ctx.lineTo(x - rd * 1.18, y); ctx.closePath(); }
       else if (d[6] === 'Público / Estatal') ctx.rect(x - rd, y - rd, rd * 2, rd * 2);
-      else if (d[6] === 'Sanitaria / Concesión' || d[5] === 'Sanitario / PTAS') { ctx.moveTo(x - rd * 1.05, y - rd * 0.85); ctx.lineTo(x + rd * 1.05, y - rd * 0.85); ctx.lineTo(x, y + rd * 1.15); ctx.closePath(); }
-      else ctx.arc(x, y, rd * 0.9, 0, Math.PI * 2);
-      ctx.fillStyle = descargaColor(d); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 / z; ctx.stroke();
+      else if (d[6] === 'Sanitaria / Concesión' || d[5] === 'Sanitario / PTAS') { ctx.moveTo(x - rd * 1.08, y - rd * 0.85); ctx.lineTo(x + rd * 1.08, y - rd * 0.85); ctx.lineTo(x, y + rd * 1.18); ctx.closePath(); }
+      else ctx.arc(x, y, rd * 0.92, 0, Math.PI * 2);
+      ctx.fillStyle = descargaColor(d); ctx.fill();
+      ctx.strokeStyle = d[5] === 'Minería' ? '#ffffff' : '#030b14';
+      ctx.lineWidth = 1.25 / z; ctx.stroke();
     }
   }
 
-  // 8) Estaciones en modo Estaciones
+  // 10) Estaciones en modo puntos
   if (state.base === 'points') {
     for (const p of points) {
       const [x, y] = p.xy; if (!ptVis(x, y, 5)) continue;
       const marine = p[2] === 'Mar', mp = !!mprwqSeries[p[0]], r = (marine ? 5.2 : mp ? 4.8 : Math.min(3.4, 1.8 + z)) / z;
       ctx.beginPath();
-      if (mp) { ctx.fillStyle = '#d81b60'; ctx.fillRect(x - r, y - r, r * 2, r * 2); continue; }
-      if (marine) { ctx.fillStyle = '#e67e22'; ctx.moveTo(x - r, y); ctx.lineTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.closePath(); }
-      else { ctx.fillStyle = '#2e7d32'; ctx.arc(x, y, r, 0, Math.PI * 2); }
-      ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.7 / z; ctx.stroke();
+      if (mp) { ctx.fillStyle = OKABE.ptap; ctx.fillRect(x - r, y - r, r * 2, r * 2); continue; }
+      if (marine) { ctx.fillStyle = OKABE.priv; ctx.moveTo(x - r, y); ctx.lineTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.closePath(); }
+      else { ctx.fillStyle = OKABE.pub; ctx.arc(x, y, r, 0, Math.PI * 2); }
+      ctx.fill(); ctx.strokeStyle = '#030b14'; ctx.lineWidth = 0.7 / z; ctx.stroke();
     }
   }
 
-  // 9) PLANTAS POTABILIZADORAS (PTAP) — SIEMPRE ENCIMA EN MAGENTA VIVO CON ANILLO BLANCO + NEGRO
+  // 11) PLANTAS POTABILIZADORAS (PTAP) — MAGENTA VIVO + DOBLE HALO + NÚCLEO BLANCO
   if (state.layers.ptap) {
-    const rp = (z < 0.2 ? 3.5 : z < 0.45 ? 5.1 : 6.9) / z;
+    const rp = (z < 0.06 ? 2.4 : z < 0.2 ? 3.8 : z < 0.45 ? 5.4 : 7.0) / z;
     for (const p of ptapUrb) {
       if (!ptVis(p[5], p[6], 12)) continue;
-      ctx.beginPath(); ctx.arc(p[5], p[6], rp + 2.0 / z, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(230,0,158,0.22)'; ctx.fill();
-      ctx.beginPath(); ctx.arc(p[5], p[6], rp + 1.0 / z, 0, Math.PI * 2);
-      ctx.fillStyle = '#1a1a1a'; ctx.fill();
+      ctx.beginPath(); ctx.arc(p[5], p[6], rp + 2.5 / z, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,77,196,0.28)'; ctx.fill();
       ctx.beginPath(); ctx.arc(p[5], p[6], rp, 0, Math.PI * 2);
-      ctx.fillStyle = '#e6009e'; ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = (z < 0.2 ? 1.3 : 1.9) / z; ctx.stroke();
+      ctx.fillStyle = OKABE.ptap; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = (z < 0.16 ? 1.3 : 2.0) / z; ctx.stroke();
       ctx.beginPath(); ctx.arc(p[5], p[6], rp * 0.34, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff'; ctx.fill();
     }
   }
 
-  // 10) Resaltado selección / hover no fluvial
+  // 12) Etiquetas de Regiones y Ciudades de Chile (escaladas por zoom sin solape)
+  if (state.layers.regiones && z >= 0.055 && z < 0.36) {
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    for (const rg of regions) {
+      if (!ptVis(rg.label[0], rg.label[1], 60)) continue;
+      if (z < 0.14) {
+        // Códigos romanos limpios al este de la cordillera para no chocar con Chile ni ciudades
+        ctx.textAlign = 'left';
+        ctx.font = `700 ${9.2 / z}px -apple-system,Segoe UI,sans-serif`;
+        ctx.lineWidth = 3 / z; ctx.strokeStyle = 'rgba(3,11,20,0.92)';
+        const lx = rg.bbox[2] + 10 / z, ly = (rg.bbox[1] + rg.bbox[3]) / 2;
+        ctx.strokeText(rg.code, lx, ly);
+        ctx.fillStyle = 'rgba(205,235,252,0.88)';
+        ctx.fillText(rg.code, lx, ly);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.font = `700 ${10 / z}px -apple-system,Segoe UI,sans-serif`;
+        ctx.lineWidth = 3.2 / z; ctx.strokeStyle = 'rgba(3,11,20,0.88)';
+        const txt = rg.short.toUpperCase();
+        ctx.strokeText(txt, rg.label[0], rg.label[1] - 10 / z);
+        ctx.fillStyle = 'rgba(220,242,255,0.72)';
+        ctx.fillText(txt, rg.label[0], rg.label[1] - 10 / z);
+      }
+    }
+    ctx.restore();
+  }
+  if (state.layers.ciudades && z >= 0.065) {
+    ctx.save();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const overviewCaps = new Set(['Arica', 'Antofagasta', 'La Serena', 'Santiago', 'Concepción', 'Puerto Montt', 'Punta Arenas']);
+    for (const ct of citiesCL) {
+      if (ct.tier === 2 && z < 0.16) continue;
+      if (ct.tier === 3 && z < 0.32) continue;
+      if (!ptVis(ct.x, ct.y, 20)) continue;
+      const r = (ct.isCap ? 2.7 : 2.0) / z;
+      ctx.beginPath(); ctx.arc(ct.x, ct.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = ct.isCap ? '#fde725' : '#f2f8fc'; ctx.fill();
+      ctx.strokeStyle = '#030b14'; ctx.lineWidth = 0.9 / z; ctx.stroke();
+      // En zoom nacional completo solo etiquetar ciudades ancla bien espaciadas
+      if (z < 0.14 && !overviewCaps.has(ct.name)) continue;
+      ctx.font = `${ct.isCap ? 700 : 600} ${(ct.tier === 1 ? 10.2 : 9.2) / z}px -apple-system,Segoe UI,sans-serif`;
+      ctx.lineWidth = 3.2 / z; ctx.strokeStyle = 'rgba(3,11,20,0.92)';
+      const tx = z < 0.14 ? ct.x - 6 / z : ct.x + 5.5 / z;
+      ctx.textAlign = z < 0.14 ? 'right' : 'left';
+      ctx.strokeText(ct.name, tx, ct.y);
+      ctx.fillStyle = ct.isCap ? '#fff5a3' : '#f2f8fc';
+      ctx.fillText(ct.name, tx, ct.y);
+    }
+    ctx.restore();
+  }
+
+  // 13) Resaltado selección / hover
   for (const [it, isSel] of [[state.hovered, false], [state.selected, true]]) {
-    if (!it || it.kind === 'stream' || it.kind === 'comuna') continue;
-    if (it.kind === 'cuenca' || it.kind === 'subcuenca') {
-      ctx.strokeStyle = isSel ? '#8a3b2f' : '#1a1a1a'; ctx.lineWidth = (isSel ? 2.6 : 1.6) / z;
-      ctx.fillStyle = isSel ? 'rgba(138,59,47,0.14)' : 'rgba(26,26,26,0.06)';
+    if (!it || it.kind === 'stream' || it.kind === 'comuna' || it.kind === 'cuenca' || it.kind === 'subcuenca' || it.kind === 'region') continue;
+    if (it.kind === 'waterbody') {
+      ctx.strokeStyle = isSel ? '#fde725' : '#ffffff'; ctx.lineWidth = (isSel ? 3.2 : 2.0) / z;
+      ctx.fillStyle = isSel ? 'rgba(253,231,37,0.22)' : 'rgba(255,255,255,0.12)';
       ctx.fill(it.obj._path, 'evenodd'); ctx.stroke(it.obj._path);
-    } else if (it.kind === 'waterbody') {
-      ctx.strokeStyle = isSel ? '#8a3b2f' : '#1a1a1a'; ctx.lineWidth = (isSel ? 2.8 : 1.8) / z; ctx.stroke(it.obj._path);
+      if (isSel && it.obj.name) {
+        const b = it.obj.bbox, mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
+        ctx.font = `700 ${12.5 / z}px -apple-system,Segoe UI,sans-serif`; ctx.textAlign = 'center';
+        ctx.lineWidth = 4 / z; ctx.strokeStyle = '#030b14'; ctx.strokeText(it.obj.name, mx, my - 12 / z);
+        ctx.fillStyle = '#fde725'; ctx.fillText(it.obj.name, mx, my - 12 / z);
+      }
     } else {
-      const xy = it.kind === 'station' ? it.obj.xy : it.kind === 'embalse' ? [it.obj[2], it.obj[3]] : it.kind === 'ica' ? [it.obj[3], it.obj[4]] : it.kind === 'descarga' ? [it.obj[7], it.obj[8]] : it.kind === 'ptap' ? [it.obj[5], it.obj[6]] : it.kind === 'ssr' ? [it.obj[9], it.obj[10]] : it.kind === 'fure' ? [it.obj[5], it.obj[6]] : it.kind === 'relave' ? [it.obj[10], it.obj[11]] : it.kind === 'faena' ? [it.obj[8], it.obj[9]] : it.kind === 'sed' ? [it.obj[2], it.obj[3]] : it.kind === 'rel_gq' ? [it.obj[3], it.obj[4]] : null;
-      if (xy) { ctx.beginPath(); ctx.arc(xy[0], xy[1], (isSel ? 11 : 8) / z, 0, Math.PI * 2); ctx.strokeStyle = isSel ? '#8a3b2f' : '#1a1a1a'; ctx.lineWidth = 2.6 / z; ctx.stroke(); }
+      const xy = it.kind === 'city' ? [it.obj.x, it.obj.y] : it.kind === 'station' ? it.obj.xy : it.kind === 'embalse' ? [it.obj[2], it.obj[3]] : it.kind === 'ica' ? [it.obj[3], it.obj[4]] : it.kind === 'descarga' ? [it.obj[7], it.obj[8]] : it.kind === 'ptap' ? [it.obj[5], it.obj[6]] : it.kind === 'ssr' ? [it.obj[9], it.obj[10]] : it.kind === 'fure' ? [it.obj[5], it.obj[6]] : it.kind === 'relave' ? [it.obj[10], it.obj[11]] : it.kind === 'faena' ? [it.obj[8], it.obj[9]] : it.kind === 'sed' ? [it.obj[2], it.obj[3]] : it.kind === 'rel_gq' ? [it.obj[3], it.obj[4]] : null;
+      if (xy) { ctx.beginPath(); ctx.arc(xy[0], xy[1], (isSel ? 12 : 8.5) / z, 0, Math.PI * 2); ctx.strokeStyle = isSel ? '#fde725' : '#ffffff'; ctx.lineWidth = 2.6 / z; ctx.stroke(); }
     }
   }
 
-  // 11) Spotlight fluvial
+  // Hover fluvial
+  if (state.hovered?.kind === 'stream' && state.hovered.obj !== selStream) {
+    ctx.save(); ctx.strokeStyle = '#fde725'; ctx.lineWidth = 3.2 / z; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.stroke(state.hovered.obj._path); ctx.restore();
+  }
+
+  // 14) Spotlight fluvial (ríos, esteros y arroyos)
   if (selStream) {
-    ctx.save(); ctx.setLineDash([6 / z, 4 / z]); ctx.strokeStyle = '#8a3b2f'; ctx.lineWidth = 1.6 / z;
+    ctx.save(); ctx.setLineDash([6 / z, 4 / z]); ctx.strokeStyle = 'rgba(253,231,37,0.75)'; ctx.lineWidth = 1.6 / z;
     for (const cc of selStream.cuen) { const c = cuenByCode.get(cc); if (c && bboxVis(c.bbox)) ctx.stroke(c._path); }
     ctx.restore();
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    for (const [col, lw] of [['rgba(255,255,255,0.9)', 8.5], ['#1b3f86', 5.2], ['#4f9fd6', 3.0]]) { ctx.strokeStyle = col; ctx.lineWidth = lw / z; ctx.stroke(selStream._path); }
+    for (const [col, lw] of [['rgba(3,11,20,0.9)', 9.0], ['#fde725', 5.2], [OKABE.hydroRio, 2.8]]) { ctx.strokeStyle = col; ctx.lineWidth = lw / z; ctx.stroke(selStream._path); }
     ctx.restore();
     state.riverPins = buildRiverPins(selStream);
     for (const pin of state.riverPins) {
       const act = state.activePin === pin.id, r = (pin.kind === 'd26' ? 7 : pin.kind === 'cr2' ? 6.2 : pin.kind === 'desc' ? 6 : 4.6) / z + (act ? 2 / z : 0);
       ctx.beginPath();
       if (pin.kind === 'desc') { ctx.moveTo(pin.x - r, pin.y - r * 0.8); ctx.lineTo(pin.x + r, pin.y - r * 0.8); ctx.lineTo(pin.x, pin.y + r * 1.1); ctx.closePath(); ctx.fillStyle = descargaColor(pin.obj); }
-      else if (pin.kind === 'd26') { ctx.arc(pin.x, pin.y, r, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; }
-      else if (pin.kind === 'cr2') { ctx.arc(pin.x, pin.y, r, 0, Math.PI * 2); ctx.fillStyle = '#2e7d32'; }
-      else if (pin.kind === 'mprwq') { ctx.rect(pin.x - r, pin.y - r, r * 2, r * 2); ctx.fillStyle = '#d81b60'; }
-      else { ctx.arc(pin.x, pin.y, r, 0, Math.PI * 2); ctx.fillStyle = '#1e88e5'; }
-      ctx.fill(); ctx.strokeStyle = act ? '#8a3b2f' : '#fff'; ctx.lineWidth = (act ? 2.6 : 1.5) / z; ctx.stroke();
+      else if (pin.kind === 'd26') { ctx.arc(pin.x, pin.y, r, 0, Math.PI * 2); ctx.fillStyle = OKABE.san; }
+      else if (pin.kind === 'cr2') { ctx.arc(pin.x, pin.y, r, 0, Math.PI * 2); ctx.fillStyle = '#35b779'; }
+      else if (pin.kind === 'mprwq') { ctx.rect(pin.x - r, pin.y - r, r * 2, r * 2); ctx.fillStyle = OKABE.ptap; }
+      else { ctx.arc(pin.x, pin.y, r, 0, Math.PI * 2); ctx.fillStyle = OKABE.pub; }
+      ctx.fill(); ctx.strokeStyle = act ? '#fde725' : '#030b14'; ctx.lineWidth = (act ? 2.6 : 1.4) / z; ctx.stroke();
     }
     if (selStream.name) {
       const b = selStream.bbox, mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
       ctx.font = '700 ' + 13 / z + 'px -apple-system,Segoe UI,sans-serif'; ctx.textAlign = 'center';
-      ctx.lineWidth = 4 / z; ctx.strokeStyle = '#fff'; ctx.strokeText(selStream.name, mx, my - 14 / z);
-      ctx.fillStyle = '#1b3f86'; ctx.fillText(selStream.name, mx, my - 14 / z);
+      ctx.lineWidth = 4.2 / z; ctx.strokeStyle = '#030b14'; ctx.strokeText(selStream.name, mx, my - 14 / z);
+      ctx.fillStyle = '#fde725'; ctx.fillText(selStream.name, mx, my - 14 / z);
     }
   } else state.riverPins = [];
 
-  // Recuadros insulares
+  // Recuadros insulares de Chile (solo a zoom Chile/regional, fuera de la hoja)
   insets = [];
-  if (showComunas && z < 0.22 && !state.selected) {
+  if (showComunas && z >= 0.08 && z < 0.24 && !state.selected && w > 860) {
     ctx.save(); ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    const width = 108, height = 62;
+    const width = 104, height = 58;
     for (const [i, k] of ['05201', '05104'].entries()) {
       if (!limits[k]) continue;
-      const l = 10, t = 12 + i * (height + 8), [, a, b] = limits[k];
+      const l = 432, t = 14 + i * (height + 8), [, a, b] = limits[k];
       const sc = Math.min((width - 14) / (b[0] - a[0]), (height - 20) / (b[1] - a[1]));
-      ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.strokeStyle = '#e0ddd6'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(l, t, width, height, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(6,19,32,0.88)'; ctx.strokeStyle = 'rgba(130,198,238,0.28)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(l, t, width, height, 10); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.translate(l + width / 2, t + height / 2 - 5); ctx.scale(sc, sc); ctx.translate(-(a[0] + b[0]) / 2, -(a[1] + b[1]) / 2);
-      ctx.fillStyle = townColor(k); ctx.fill(townPaths[k], 'evenodd'); ctx.strokeStyle = '#555'; ctx.lineWidth = 1 / sc; ctx.stroke(townPaths[k]); ctx.restore();
-      ctx.font = '10.5px -apple-system,Segoe UI,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#1a1a1a'; ctx.fillText(towns[k][0], l + width / 2, t + height - 5);
+      ctx.fillStyle = townColor(k); ctx.fill(townPaths[k], 'evenodd'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1 / sc; ctx.stroke(townPaths[k]); ctx.restore();
+      ctx.font = '10px -apple-system,Segoe UI,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#deedf7'; ctx.fillText(towns[k][0], l + width / 2, t + height - 5);
       insets.push([k, l, t, l + width, t + height]);
     }
     ctx.restore();
   }
 
-  // Escala
+  // Escala geodésica
   const latRad = 2 * Math.atan(Math.exp(-cy / EARTH_R)) - Math.PI / 2;
   const kmPerPx = Math.cos(latRad) / z;
-  let km = 1; for (const n of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]) if (n / kmPerPx <= 95) km = n;
+  let km = 1; for (const n of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]) if (n / kmPerPx <= 95) km = n;
   $('scaleBar').innerHTML = '<span>' + fmt(km) + ' km</span><i style="width:' + Math.max(22, Math.round(km / kmPerPx)) + 'px"></i>';
 }
 
 function updateLegend() {
-  const m = state.base, el = $('leyenda'), rows = [];
-  if (m === 'mul24' || m === 'ing24') {
+  const m = state.base, el = $('leyenda'), parts = [];
+  if (state.layers.comunas && (m === 'mul24' || m === 'ing24')) {
     const q = m === 'mul24' ? MUL24_Q : ING24_Q;
-    const title = m === 'mul24' ? 'Pobreza multidimensional 2024 (%)' : 'Pobreza por ingresos 2024 (%)';
-    rows.push(`<h4>${title}</h4>`);
-    const cls = [`< ${fmt(q[0], 1)} %`, `${fmt(q[0], 1)} – < ${fmt(q[1], 1)} %`, `${fmt(q[1], 1)} – < ${fmt(q[2], 1)} %`, `${fmt(q[2], 1)} – < ${fmt(q[3], 1)} %`, `≥ ${fmt(q[3], 1)} %`];
-    const counts = [0, 0, 0, 0, 0]; let na = 0;
-    for (const k of townList) { const v = CR.socio[k]?.[m]; if (v == null) na++; else counts[q.filter(t => v >= t).length]++; }
-    cls.forEach((lbl, i) => rows.push(`<div class="lgRow"><span class="lgLbl"><i class="sw" style="background:${SOCIO_PALETTE[i]}"></i>${lbl}</span><span>${counts[i]}</span></div>`));
-    if (na) rows.push(`<div class="lgRow"><span class="lgLbl"><i class="sw" style="background:#c9c5bb"></i>Sin dato</span><span>${na}</span></div>`);
-    rows.push(`<div class="lgNote">Quintiles nacionales MDSF CASEN SAE 2024 (comunas con IC 95 % en ficha).</div>`);
-  } else if (['red', 'pozo', 'aljibe', 'directa'].includes(m)) {
-    const e = m === 'red' ? [50, 75, 90] : [1, 5, 20];
-    rows.push(`<h4>${ORIGINS[m]} · Censo 2024 (%)</h4>`);
-    ['<' + e[0], e[0] + '–' + e[1], e[1] + '–' + e[2], '≥' + e[2]].forEach((l, i) => rows.push(`<div class="lgRow"><span class="lgLbl"><i class="sw" style="background:${TOWN_PALETTE[i]}"></i>${l} %</span></div>`));
-  } else if (m === 'points') {
-    rows.push('<h4>Red de estaciones</h4><div class="lgRow"><span class="lgLbl"><i class="circ" style="background:#2e7d32"></i>Estación DGA</span></div><div class="lgRow"><span class="lgLbl"><i class="dm" style="background:#e67e22"></i>Boya IFOP</span></div><div class="lgRow"><span class="lgLbl"><i class="sw" style="background:#d81b60"></i>MPRWQ</span></div>');
+    const lbl = m === 'mul24' ? 'Pob. mult. 24' : 'Pob. ingr. 24';
+    const ramp = VIRIDIS_5.map(c => `<i style="background:${c}"></i>`).join('');
+    parts.push(`<span class="lgSeq"><b>${lbl}</b> <span class="lgRamp" title="Viridis (daltónica)">${ramp}</span> <span>&lt;${fmt(q[0], 0)}→≥${fmt(q[3], 0)}%</span></span>`);
+  } else if (state.layers.comunas && ['red', 'pozo', 'aljibe', 'directa'].includes(m)) {
+    const ramp = WATER_SEQ_4.map(c => `<i style="background:${c}"></i>`).join('');
+    parts.push(`<span class="lgSeq"><b>${ORIGINS[m]}</b> <span class="lgRamp">${ramp}</span></span>`);
   } else {
-    rows.push('<h4>Hidrografía nacional</h4><div class="lgRow"><span class="lgLbl"><i class="ln" style="background:#1e6cb5"></i>Ríos y esteros</span></div>');
+    parts.push(`<span class="lgIt"><i class="dash"></i>Cuencas BNA</span>`);
   }
-
-  const extras = [];
-  if (state.layers.ptap) extras.push(`<div class="lgRow"><span class="lgLbl"><i class="ptap"></i><b>PTAP potabilizadoras</b></span><span>${ptapUrb.length}</span></div>`);
-  if (state.layers.descargas) extras.push(`<div class="lgRow"><span class="lgLbl"><i class="dm" style="background:#c83e23"></i>Descarga Minería</span></div><div class="lgRow"><span class="lgLbl"><i class="sw" style="background:#6d28d9"></i>Público / Estatal</span></div><div class="lgRow"><span class="lgLbl"><i class="sw" style="background:#e6a800"></i>Sanitaria / PTAS</span></div><div class="lgRow"><span class="lgLbl"><i class="circ" style="background:#d97706"></i>Privado</span></div>`);
-  if (state.layers.mineria) extras.push(`<div class="lgRow"><span class="lgLbl"><i class="dm" style="background:#c0392b"></i>Relaves 2026 / FURE</span><span>${CR.mineria.relaves.length + CR.mineria.fure.length}</span></div>`);
+  if (state.layers.rios || state.layers.esteros) parts.push(`<span class="lgIt"><i class="ln" style="background:${OKABE.hydroRio}"></i>Ríos/Esteros</span>`);
+  if (state.layers.lagos || state.layers.lagunas) parts.push(`<span class="lgIt"><i class="sq" style="background:${OKABE.hydroLago};border:1px solid #b3ecff"></i>Lagos/Lag.</span>`);
+  if (state.layers.ptap) parts.push(`<span class="lgIt"><i class="ptap"></i>PTAP (${ptapUrb.length})</span>`);
+  if (state.layers.descargas) {
+    parts.push(`<span class="lgIt"><i class="dm" style="background:${OKABE.mine}"></i>Minería</span>`);
+    parts.push(`<span class="lgIt"><i class="sq" style="background:${OKABE.pub}"></i>Púb.</span>`);
+    parts.push(`<span class="lgIt"><i class="tr"></i>PTAS</span>`);
+    parts.push(`<span class="lgIt"><i class="circ" style="background:${OKABE.priv}"></i>Priv.</span>`);
+  }
   if (state.layers.geoq) {
-    const pDef = paramByCode.get(state.geoqParam), br = getGeoqBreaks(state.geoqParam, state.geoqMatrix);
-    const u = state.geoqMatrix === 'efl' ? (pDef?.efl_u || '') : (pDef?.sed_u || pDef?.rel_u || pDef?.efl_u || '');
-    extras.push(`<div class="lgDiv"></div><h4>${esc(pDef?.name || '')} (${esc(u)})</h4><div class="lgRow"><span class="lgLbl"><i class="circ" style="background:${GEOQ_PALETTE[0]}"></i>&lt; ${fmt(br[0], br[0] < 1 ? 2 : 0)}</span><span class="lgLbl"><i class="circ" style="background:${GEOQ_PALETTE[2]}"></i>${fmt(br[1], br[1] < 1 ? 2 : 0)}</span><span class="lgLbl"><i class="circ" style="background:${GEOQ_PALETTE[4]}"></i>≥ ${fmt(br[3], br[3] < 1 ? 2 : 0)}</span></div>`);
+    const pDef = paramByCode.get(state.geoqParam);
+    const ramp = PLASMA_5.map(c => `<i style="background:${c}"></i>`).join('');
+    parts.push(`<span class="lgSeq"><b>${esc(pDef?.code || '')}</b> <span class="lgRamp">${ramp}</span></span>`);
   }
-  if (extras.length) rows.push('<div class="lgDiv"></div>', ...extras);
-  el.innerHTML = rows.join('');
+  el.innerHTML = `<div class="lgBar">${parts.join('')}</div>`;
 }
 
 // =========================================================================
-// 5. HIT-TESTING
+// 7. HIT-TESTING (hidrografía y cuencas independientes de comunas!)
 // =========================================================================
 function distSegSq(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy; if (!l2) return (px - ax) ** 2 + (py - ay) ** 2; let t = ((px - ax) * dx + (py - ay) * dy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t; return (px - (ax + t * dx)) ** 2 + (py - (ay + t * dy)) ** 2; }
 function hitRiverPin(x, y) { let best = 13, pick = null; for (const p of state.riverPins) { const d = Math.hypot((p.x - cx) * z + w / 2 - x, (p.y - cy) * z + h / 2 - y); if (d < best) { best = d; pick = p; } } return pick; }
 function hitPointList(arr, xi, yi, x, y, maxD, kind) { let best = maxD, pick = null; for (const it of arr) { const d = Math.hypot((it[xi] - cx) * z + w / 2 - x, (it[yi] - cy) * z + h / 2 - y); if (d < best) { best = d; pick = it; } } return pick ? { kind, obj: pick } : null; }
+
 function hitMap(x, y) {
   for (const [k, l, t, r, b] of insets) if (x >= l && x <= r && y >= t && y <= b) return { kind: 'comuna', obj: k };
-  const dx = cx + (x - w / 2) / z, dy = cy + (y - h / 2) / z, selStream = state.selected?.kind === 'stream' ? state.selected.obj : null;
+  const dx = cx + (x - w / 2) / z, dy = cy + (y - h / 2) / z;
+  const selStream = state.selected?.kind === 'stream' ? state.selected.obj : null;
+
+  // Prioridad 1: Puntos críticos (PTAP, descargas, minería)
   if (state.layers.ptap) { const hp = hitPointList(ptapUrb, 5, 6, x, y, 12, 'ptap'); if (hp) return hp; }
-  if (state.layers.descargas && !selStream) {
+  if (state.layers.descargas && !selStream && z >= 0.04) {
     let best = 10, pick = null;
     for (const d of CR.descargas) { if (!descargaVisible(d)) continue; const dist = Math.hypot((d[7] - cx) * z + w / 2 - x, (d[8] - cy) * z + h / 2 - y); if (dist < best) { best = dist; pick = d; } }
     if (pick) return { kind: 'descarga', obj: pick };
   }
-  if (state.layers.mineria && !selStream) {
+  if (state.layers.mineria && !selStream && z >= 0.04) {
     const hf = hitPointList(CR.mineria.fure, 5, 6, x, y, 10, 'fure'); if (hf) return hf;
     const hr = hitPointList(CR.mineria.relaves, 10, 11, x, y, 8, 'relave'); if (hr) return hr;
   }
@@ -981,22 +1404,65 @@ function hitMap(x, y) {
   if (state.layers.embalses) { const he = hitPointList(H.embalses, 2, 3, x, y, 9, 'embalse'); if (he) return he; }
   if (state.layers.ica) { const hi = hitPointList(SH.ica, 3, 4, x, y, 9, 'ica'); if (hi) return hi; }
   if (state.layers.faenas) { const hfa = hitPointList(CR.mineria.faenas, 8, 9, x, y, 7, 'faena'); if (hfa) return hfa; }
-  if (state.layers.lagos || state.layers.lagunas) { ctx.save(); ctx.resetTransform(); let hit = null; for (const wb of wbAsc) { const b = wb.bbox; if (b && dx >= b[0] && dx <= b[2] && dy >= b[1] && dy <= b[3] && wbVis(wb) && ctx.isPointInPath(wb._path, dx, dy, 'evenodd')) { hit = wb; break; } } ctx.restore(); if (hit) return { kind: 'waterbody', obj: hit }; }
+
+  // Prioridad 2: HIDROGRAFÍA SIEMPRE ANTES QUE COMUNAS (lagos, lagunas, salares, ríos, esteros!)
+  if (state.layers.lagos || state.layers.lagunas) {
+    ctx.save(); ctx.resetTransform(); let hit = null;
+    for (const wb of wbAsc) {
+      const b = wb.bbox;
+      if (b && dx >= b[0] && dx <= b[2] && dy >= b[1] && dy <= b[3] && wbVis(wb) && ctx.isPointInPath(wb._path, dx, dy, 'evenodd')) { hit = wb; break; }
+    }
+    ctx.restore();
+    if (hit) return { kind: 'waterbody', obj: hit };
+  }
   if (state.layers.rios || state.layers.esteros) {
-    const thrKm = (z >= 0.35 ? 8 : 5) / z, thr2 = thrKm * thrKm; let best2 = thr2, pick = null;
-    for (const s of H.streams) { const b = s.bbox; if (!b || dx < b[0] - thrKm || dx > b[2] + thrKm || dy < b[1] - thrKm || dy > b[3] + thrKm || !streamVis(s)) continue; for (const ln of s.lines) for (let i = 0; i < ln.length - 2; i += 2) { const d2 = distSegSq(dx, dy, ln[i], ln[i + 1], ln[i + 2], ln[i + 3]); if (d2 < best2) { best2 = d2; pick = s; } } }
+    const thrKm = (z >= 0.35 ? 9 : 6) / z, thr2 = thrKm * thrKm; let best2 = thr2, pick = null;
+    for (const s of H.streams) {
+      const b = s.bbox;
+      if (!b || dx < b[0] - thrKm || dx > b[2] + thrKm || dy < b[1] - thrKm || dy > b[3] + thrKm || !streamVis(s)) continue;
+      for (const ln of s.lines) for (let i = 0; i < ln.length - 2; i += 2) {
+        const d2 = distSegSq(dx, dy, ln[i], ln[i + 1], ln[i + 2], ln[i + 3]);
+        if (d2 < best2) { best2 = d2; pick = s; }
+      }
+    }
     if (pick) return { kind: 'stream', obj: pick };
   }
-  if (state.layers.comunas || COMUNA_BASES.includes(state.base)) { ctx.save(); ctx.resetTransform(); let hit = ''; for (const k of townList) { const g = limits[k]; if (g && dx >= g[1][0] && dy >= g[1][1] && dx <= g[2][0] && dy <= g[2][1] && ctx.isPointInPath(townPaths[k], dx, dy, 'evenodd')) { hit = k; break; } } ctx.restore(); if (hit) return { kind: 'comuna', obj: hit }; }
-  if (state.layers.cuencas) { ctx.save(); ctx.resetTransform(); for (const c of H.cuencas) { const b = c.bbox; if (b && dx >= b[0] && dx <= b[2] && dy >= b[1] && dy <= b[3] && ctx.isPointInPath(c._path, dx, dy, 'evenodd')) { ctx.restore(); return { kind: 'cuenca', obj: c }; } } ctx.restore(); }
+
+  // Prioridad 3: Cuencas BNA si comunas está desactivado (modo independiente), o Comunas si está activado
+  if (!state.layers.comunas && state.layers.cuencas) {
+    ctx.save(); ctx.resetTransform();
+    for (const c of H.cuencas) {
+      const b = c.bbox;
+      if (b && dx >= b[0] && dx <= b[2] && dy >= b[1] && dy <= b[3] && ctx.isPointInPath(c._path, dx, dy, 'evenodd')) { ctx.restore(); return { kind: 'cuenca', obj: c }; }
+    }
+    ctx.restore();
+  }
+  if (state.layers.comunas) {
+    ctx.save(); ctx.resetTransform(); let hit = '';
+    for (const k of townList) {
+      const g = limits[k];
+      if (g && dx >= g[1][0] && dy >= g[1][1] && dx <= g[2][0] && dy <= g[2][1] && ctx.isPointInPath(townPaths[k], dx, dy, 'evenodd')) { hit = k; break; }
+    }
+    ctx.restore();
+    if (hit) return { kind: 'comuna', obj: hit };
+  }
+  if (state.layers.cuencas) {
+    ctx.save(); ctx.resetTransform();
+    for (const c of H.cuencas) {
+      const b = c.bbox;
+      if (b && dx >= b[0] && dx <= b[2] && dy >= b[1] && dy <= b[3] && ctx.isPointInPath(c._path, dx, dy, 'evenodd')) { ctx.restore(); return { kind: 'cuenca', obj: c }; }
+    }
+    ctx.restore();
+  }
   return null;
 }
+
 function hoverLabel(it) {
   if (!it) return '';
-  if (it.kind === 'comuna') { const sc = CR.socio[it.obj]; return towns[it.obj][0] + ' · ' + towns[it.obj][1] + (sc?.mul24 != null ? ` · Pob. mult. 2024: ${fmt(sc.mul24, 1)} %` : ''); }
-  if (it.kind === 'cuenca') return 'Cuenca ' + it.obj.code + ' · ' + it.obj.name;
-  if (it.kind === 'waterbody') return (it.obj.name || it.obj.tipo) + ' · ' + fmt(it.obj.area, 1) + ' km²';
-  if (it.kind === 'stream') return (it.obj.name || it.obj.tipo) + ' · ' + fmt(it.obj.len, 1) + ' km';
+  if (it.kind === 'comuna') { const sc = CR.socio[it.obj]; return towns[it.obj][0] + ' · ' + towns[it.obj][1] + (sc?.mul24 != null ? ` · Pob. mult. 24: ${fmt(sc.mul24, 1)} %` : ''); }
+  if (it.kind === 'cuenca') return `Cuenca BNA ${it.obj.code} · ${it.obj.name} (${fmt(it.obj.n_rios)} ríos, ${fmt(it.obj.n_esteros)} esteros)`;
+  if (it.kind === 'waterbody') return `${it.obj.tipo} · ${it.obj.name || 'Sin nombre'} (${fmt(it.obj.area, 2)} km²)`;
+  if (it.kind === 'stream') return `${it.obj.tipo} · ${it.obj.name || 'Sin nombre'} (${fmt(it.obj.len, 1)} km)`;
   if (it.kind === 'ptap') return 'PTAP · ' + it.obj[1];
   if (it.kind === 'ssr') return 'SSR/APR · ' + it.obj[1];
   if (it.kind === 'descarga') return `${it.obj[1]} · ${it.obj[5]} (${it.obj[6]})`;
@@ -1012,7 +1478,7 @@ function hoverLabel(it) {
 }
 
 // =========================================================================
-// 6. GRÁFICOS SVG (tema claro editorial Pharos)
+// 8. GRÁFICOS SVG OSCUROS (colores daltónicos Okabe-Ito)
 // =========================================================================
 function svgEl(tag, attrs = {}, parent = null) { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); if (parent) parent.append(el); return el; }
 function niceTicks(maxVal, n = 4) { if (!maxVal || maxVal <= 0) return [0, 1]; const rough = maxVal / n, mag = Math.pow(10, Math.floor(Math.log10(rough))), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= rough) || 10 * mag, top = Math.ceil(maxVal / step) * step, out = []; for (let v = 0; v <= top + step * 0.001; v += step) out.push(Number(v.toFixed(6))); return out; }
@@ -1032,29 +1498,29 @@ function drawChart(wrap, pts, opts) {
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H_}`, role: 'img' });
   for (const tv of ticks) {
     const yy = sy(tv);
-    svgEl('line', { x1: ml, x2: W - mr, y1: yy, y2: yy, stroke: '#e6e3dc', 'stroke-width': 1 }, svg);
-    svgEl('text', { x: ml - 5, y: yy + 3.5, 'text-anchor': 'end', 'font-size': 9.2, fill: '#6b6b6b' }, svg).textContent = fmt(tv, tv < 1 ? 2 : tv < 20 ? 1 : 0);
+    svgEl('line', { x1: ml, x2: W - mr, y1: yy, y2: yy, stroke: 'rgba(130,198,238,0.14)', 'stroke-width': 1 }, svg);
+    svgEl('text', { x: ml - 5, y: yy + 3.5, 'text-anchor': 'end', 'font-size': 9.2, fill: '#83a8bf' }, svg).textContent = fmt(tv, tv < 1 ? 2 : tv < 20 ? 1 : 0);
   }
-  svgEl('text', { x: ml, y: mt - 4, 'font-size': 8.8, fill: '#6b6b6b' }, svg).textContent = opts.unit || '';
+  svgEl('text', { x: ml, y: mt - 4, 'font-size': 8.8, fill: '#83a8bf' }, svg).textContent = opts.unit || '';
   if (pts.some(p => p.lo != null && p.hi != null)) {
-    let seg = []; const flush = () => { if (seg.length >= 2) svgEl('path', { d: 'M' + seg.map(p => `${sx(p.t).toFixed(1)},${sy(p.hi).toFixed(1)}`).join('L') + 'L' + seg.slice().reverse().map(p => `${sx(p.t).toFixed(1)},${sy(p.lo).toFixed(1)}`).join('L') + 'Z', fill: 'rgba(44,111,176,0.16)' }, svg); seg = []; };
+    let seg = []; const flush = () => { if (seg.length >= 2) svgEl('path', { d: 'M' + seg.map(p => `${sx(p.t).toFixed(1)},${sy(p.hi).toFixed(1)}`).join('L') + 'L' + seg.slice().reverse().map(p => `${sx(p.t).toFixed(1)},${sy(p.lo).toFixed(1)}`).join('L') + 'Z', fill: 'rgba(86,180,233,0.22)' }, svg); seg = []; };
     for (const p of pts) { if (p.lo != null && p.hi != null) seg.push(p); else flush(); } flush();
   }
-  if (opts.ref != null && Number.isFinite(opts.ref)) svgEl('line', { x1: ml, x2: W - mr, y1: sy(opts.ref), y2: sy(opts.ref), stroke: '#8a3b2f', 'stroke-width': 1.1, 'stroke-dasharray': '4,3' }, svg);
+  if (opts.ref != null && Number.isFinite(opts.ref)) svgEl('line', { x1: ml, x2: W - mr, y1: sy(opts.ref), y2: sy(opts.ref), stroke: '#fde725', 'stroke-width': 1.1, 'stroke-dasharray': '4,3' }, svg);
   let seg = []; const flushL = () => {
     if (seg.length >= 2) {
       const d = 'M' + seg.map(p => `${sx(p.t).toFixed(1)},${sy(p.v).toFixed(1)}`).join('L');
-      if (opts.area) svgEl('path', { d: d + `L${sx(seg[seg.length - 1].t).toFixed(1)},${sy(y0).toFixed(1)}L${sx(seg[0].t).toFixed(1)},${sy(y0).toFixed(1)}Z`, fill: opts.areaColor || 'rgba(44,111,176,0.12)' }, svg);
-      svgEl('path', { d, fill: 'none', stroke: opts.color || '#2c6fb0', 'stroke-width': opts.strokeW || 1.6, 'stroke-linejoin': 'round' }, svg);
-    } else if (seg.length === 1) svgEl('circle', { cx: sx(seg[0].t), cy: sy(seg[0].v), r: 2.4, fill: opts.color || '#2c6fb0' }, svg);
+      if (opts.area) svgEl('path', { d: d + `L${sx(seg[seg.length - 1].t).toFixed(1)},${sy(y0).toFixed(1)}L${sx(seg[0].t).toFixed(1)},${sy(y0).toFixed(1)}Z`, fill: 'rgba(86,180,233,0.16)' }, svg);
+      svgEl('path', { d, fill: 'none', stroke: opts.color || '#56b4e9', 'stroke-width': opts.strokeW || 1.7, 'stroke-linejoin': 'round' }, svg);
+    } else if (seg.length === 1) svgEl('circle', { cx: sx(seg[0].t), cy: sy(seg[0].v), r: 2.5, fill: opts.color || '#56b4e9' }, svg);
     seg = [];
   };
   for (const p of pts) { if (p.v != null && Number.isFinite(p.v) && !p.breakAfter) seg.push(p); else if (p.v != null && Number.isFinite(p.v)) { seg.push(p); flushL(); } else flushL(); }
   flushL();
-  if (opts.dots) for (const p of valid) svgEl('circle', { cx: sx(p.t), cy: sy(p.v), r: opts.dotR || 2.6, fill: opts.color || '#2c6fb0', stroke: '#fff', 'stroke-width': 0.8 }, svg);
-  for (const xt of (opts.xTicks || [])) svgEl('text', { x: sx(xt.t), y: H_ - 7, 'text-anchor': 'middle', 'font-size': 9.2, fill: '#6b6b6b' }, svg).textContent = xt.label;
-  const ch = svgEl('line', { x1: 0, x2: 0, y1: mt, y2: mt + ph, stroke: '#8a3b2f', 'stroke-dasharray': '2,2', visibility: 'hidden' }, svg);
-  const dot = svgEl('circle', { cx: 0, cy: 0, r: 3.4, fill: '#8a3b2f', stroke: '#fff', 'stroke-width': 1.2, visibility: 'hidden' }, svg);
+  if (opts.dots) for (const p of valid) svgEl('circle', { cx: sx(p.t), cy: sy(p.v), r: opts.dotR || 2.8, fill: opts.color || '#56b4e9', stroke: '#030b14', 'stroke-width': 0.9 }, svg);
+  for (const xt of (opts.xTicks || [])) svgEl('text', { x: sx(xt.t), y: H_ - 7, 'text-anchor': 'middle', 'font-size': 9.2, fill: '#83a8bf' }, svg).textContent = xt.label;
+  const ch = svgEl('line', { x1: 0, x2: 0, y1: mt, y2: mt + ph, stroke: '#fde725', 'stroke-dasharray': '2,2', visibility: 'hidden' }, svg);
+  const dot = svgEl('circle', { cx: 0, cy: 0, r: 3.6, fill: '#fde725', stroke: '#030b14', 'stroke-width': 1.2, visibility: 'hidden' }, svg);
   const tip = document.createElement('div'); tip.className = 'cTip'; tip.hidden = true;
   const hit = svgEl('rect', { x: ml, y: mt, width: pw, height: ph, fill: 'transparent', style: 'cursor:crosshair' }, svg);
   hit.addEventListener('pointermove', e => {
@@ -1071,19 +1537,19 @@ function drawChart(wrap, pts, opts) {
 }
 
 // =========================================================================
-// 7. PANEL DERECHO UNIFICADO ESTILO PHAROS
+// 9. PANEL UNIFICADO CON INFORMACIÓN COMPLETA (independiente de comunas)
 // =========================================================================
 function mk(tag, attrs = {}, parent = null) { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') el.textContent = v; else if (k === 'html') el.innerHTML = v; else if (k === 'cls') el.className = v; else el.setAttribute(k, v); } if (parent) parent.append(el); return el; }
-function addSec(parent, title) { const sec = mk('div', { cls: 'sec' }, parent); mk('h3', { text: title }, sec); return sec; }
-function addChips(parent, items, labelFn, onClick, max = 20, cls = '') {
-  if (!items.length) return;
+function addSec(parent, title) { const sec = mk('div', { cls: 'sec' }, parent); mk('h2', { text: title }, sec); return sec; }
+function addChips(parent, items, labelFn, onClick, max = 24, cls = '') {
+  if (!items || !items.length) return;
   const box = mk('div', { cls: 'chips' }, parent);
   for (const it of items.slice(0, max)) { const b = mk('button', { cls: 'chip' + (cls ? ' ' + cls : ''), text: labelFn(it) }, box); b.onclick = () => onClick(it); }
   if (items.length > max) mk('span', { cls: 'note', text: `(+${items.length - max} más)` }, box);
 }
 function addKV(parent, rows) {
   const tbl = mk('table', { cls: 'kvTable' }, parent);
-  for (const [k, v] of rows) { if (v === '' || v == null) continue; const tr = tbl.insertRow(); tr.insertCell().textContent = k; tr.insertCell().textContent = String(v); }
+  for (const [k, v] of rows) { if (v === '' || v == null || v === undefined) continue; const tr = tbl.insertRow(); tr.insertCell().textContent = k; tr.insertCell().textContent = String(v); }
 }
 function addHeader(parent, kicker, title, sub, kCls = '') {
   const h_ = mk('div', { cls: 'placeHead' }, parent), l = mk('div', {}, h_);
@@ -1099,7 +1565,7 @@ function renderSocioBox(parent, cut) {
   const idx = MUL24_Q.filter(t => (s.mul24 ?? -1) >= t).length;
   const card = mk('div', { cls: 'nseCard' }, parent), hd = mk('div', { cls: 'nseHead' }, card);
   mk('span', { text: 'Nivel socioeconómico comunal (2024)' }, hd);
-  if (s.nse) mk('span', { cls: 'nsePill' + (idx < 2 ? ' light' : ''), style: `background:${SOCIO_PALETTE[Math.min(4, idx)]}`, text: s.nse }, hd);
+  if (s.nse) mk('span', { cls: 'nsePill' + (idx === 0 ? ' dark' : ''), style: `background:${VIRIDIS_5[Math.min(4, idx)]}`, text: s.nse }, hd);
   const kv = mk('div', { cls: 'kpiGrid' }, card);
   const c1 = mk('div', { cls: 'kpi' }, kv); mk('small', { text: 'Pobreza multidim. 2024' }, c1); mk('b', { text: s.mul24 != null ? fmt(s.mul24, 1) + ' %' : 'Sin dato' }, c1);
   if (s.mul24_lo != null) mk('span', { cls: 'sub', text: `IC 95%: ${fmt(s.mul24_lo, 1)}–${fmt(s.mul24_hi, 1)} %` }, c1);
@@ -1125,7 +1591,7 @@ function renderMineralTable(parent, cuenCode) {
     tr.insertCell().textContent = f(sv); tr.insertCell().textContent = f(rv);
     const ec = tr.insertCell(); ec.textContent = f(ev); if (ev && p.ds90_t1 != null && ev[0] > p.ds90_t1) ec.className = 'warn';
   }
-  mk('p', { cls: 'note', text: 'Matrices NO equivalentes: Sedimentos (mg/kg o %), Relaves (mg/kg o %), Efluentes SNIFA (mg/L; en rojo si mediana supera DS 90 Tabla 1).' }, parent);
+  mk('p', { cls: 'note', text: 'Matrices NO equivalentes: Sedimentos (mg/kg o %), Relaves (mg/kg o %), Efluentes SNIFA (mg/L; naranja si supera DS 90 Tabla 1).' }, parent);
   return true;
 }
 function findContrast(terms) { const nt = terms.map(norm).filter(Boolean); return (CT.contraste || []).filter(it => it.match.some(m => nt.some(t => t.includes(norm(m))))); }
@@ -1154,10 +1620,10 @@ function renderCr2Block(parent, cr2List, act) {
   const wrap = mk('div', { cls: 'cSvgWrap' });
   if (state.chartTab === 'hist') {
     const pts = act.mo.map(([ym, v], i) => { const yr = Math.floor(ym / 100), mo = ym % 100, nx = act.mo[i + 1]?.[0]; return { t: yr + (mo - 0.5) / 12, label: MONTH_ES[mo - 1] + ' ' + yr, v, breakAfter: nx ? ((Math.floor(nx / 100) - yr) * 12 + (nx % 100 - mo) > 2) : false }; });
-    card.append(wrap); if (pts.length) { const y0 = Math.floor(pts[0].t), y1 = Math.ceil(pts[pts.length - 1].t), st = Math.max(5, Math.ceil((y1 - y0) / 25) * 5), xt = []; for (let y = Math.ceil(y0 / st) * st; y <= y1; y += st) xt.push({ t: y, label: String(y) }); drawChart(wrap, pts, { unit: 'm³/s', color: '#2c6fb0', area: true, ref: act.stats[2], xTicks: xt, tMin: y0, tMax: y1 }); }
+    card.append(wrap); if (pts.length) { const y0 = Math.floor(pts[0].t), y1 = Math.ceil(pts[pts.length - 1].t), st = Math.max(5, Math.ceil((y1 - y0) / 25) * 5), xt = []; for (let y = Math.ceil(y0 / st) * st; y <= y1; y += st) xt.push({ t: y, label: String(y) }); drawChart(wrap, pts, { unit: 'm³/s', color: '#56b4e9', area: true, ref: act.stats[2], xTicks: xt, tMin: y0, tMax: y1 }); }
   } else if (state.chartTab === 'clim') {
     card.append(wrap); const pts = act.clim.map((c, i) => ({ t: i + 1, label: MONTH_ES[i], v: c ? c[0] : null, lo: c ? c[1] : null, hi: c ? c[2] : null }));
-    drawChart(wrap, pts, { unit: 'm³/s', color: '#2c6fb0', strokeW: 2, dots: true, xTicks: MONTH_ES.map((m, i) => ({ t: i + 1, label: m })), tMin: 1, tMax: 12 });
+    drawChart(wrap, pts, { unit: 'm³/s', color: '#56b4e9', strokeW: 2, dots: true, xTicks: MONTH_ES.map((m, i) => ({ t: i + 1, label: m })), tMin: 1, tMax: 12 });
   } else {
     const maxP90 = Math.max(...cr2List.map(s => s.stats[4]), 0.1);
     for (const s of cr2List) { const it = mk('div', { cls: 'rangeItem' + (s.cod === act.cod ? ' sel' : '') }, card); const l = Math.max(0, 100 * s.stats[1] / maxP90), wd = Math.max(2, 100 * (s.stats[4] - s.stats[1]) / maxP90), ml = Math.max(0, Math.min(99, 100 * s.stats[2] / maxP90)); it.innerHTML = `<div style="display:flex;justify-content:space-between"><b>${esc(s.nom)}</b><span>${fmt(s.stats[2], 1)} m³/s</span></div><div class="rangeTrack"><div class="band" style="left:${l.toFixed(1)}%;width:${wd.toFixed(1)}%"></div><div class="med" style="left:${ml.toFixed(1)}%"></div></div>`; it.onclick = () => { state.activePin = s.cod; state.chartTab = 'hist'; renderPanel(); draw(); }; }
@@ -1166,48 +1632,78 @@ function renderCr2Block(parent, cr2List, act) {
 
 function renderHome(body) {
   const hero = mk('div', { cls: 'homeHero' }, body);
-  mk('h2', { text: 'Pulso Territorial · Observatorio Socioecológico de Chile' }, hero);
-  mk('p', { text: 'Explora en estilo editorial claro (mapa base OpenStreetMap) la relación entre cuencas, ríos, descargas industriales/públicas/sanitarias, minería, concentraciones minerales, plantas potabilizadoras (magenta) y pobreza comunal 2024.' }, hero);
+  mk('h1', { html: 'Pulso Territorial<span class="verTag">v1.3</span>' }, hero);
+  mk('p', { text: 'Vista mundial con detalle integral en Chile: 16 regiones, 345 comunas, 52 ciudades, 5.916 ríos/esteros, 2.998 lagos/lagunas y 101 cuencas BNA clicables de forma independiente.' }, hero);
+
+  const ms = mk('div', { cls: 'modeStrip' }, body);
+  for (const [key, lbl, act, fn] of [
+    ['mundo', '🌍 Mundo', z < 0.045, () => fitWorld(false)],
+    ['chile', 'CL + Comunas', state.layers.comunas && z >= 0.045, () => { state.layers.comunas = true; if (state.base === 'hydro') state.base = 'mul24'; syncControls(); updateLegend(); fitChile(false); renderPanel(); }],
+    ['cuencas', 'Solo Cuencas', !state.layers.comunas, () => { state.layers.comunas = false; state.base = 'hydro'; syncControls(); updateLegend(); if (z < 0.05) fitChile(false); else draw(); renderPanel(); }],
+  ]) {
+    const b = mk('button', { cls: 'modeBtn' + (act ? ' active' : ''), text: lbl }, ms);
+    b.onclick = fn;
+  }
+
   const qg = mk('div', { cls: 'quickGrid' }, body);
   for (const [key, num, lbl, cls] of [
+    ['rios', H.streams.filter(s => s.tipo === 'Río').length, 'Ríos y esteros (' + fmt(H.streams.filter(s => s.tipo === 'Estero').length) + ' est.)', 'hydroCard'],
+    ['lagos', H.waterbodies.filter(x => x.tipo === 'Lago').length + H.waterbodies.filter(x => x.tipo === 'Laguna').length, 'Lagos y lagunas (BCN/DGA)', 'hydroCard'],
+    ['cuencas', H.cuencas.length, 'Cuencas BNA clicables', 'hydroCard'],
     ['ptap', ptapUrb.length, 'PTAP potabilizadoras', 'ptapCard'],
     ['desc', CR.meta.descargas_receptor.rio + CR.meta.descargas_receptor.lago, 'Descargas a ríos/lagos', ''],
-    ['mine', CR.meta.fure_n + CR.meta.relaves_n, 'FURE y relaves 2026', ''],
     ['socio', CR.meta.socio_comunas_n, 'Comunas CASEN 2024', ''],
-    ['real', new Set([...Object.keys(SH.streamCr2), ...mprwqByStream.keys()]).size, 'Ríos con serie real', ''],
-    ['geoq', CR.meta.cuencas_con_minerales_n, 'Cuencas con minerales', ''],
   ]) {
     const c = mk('button', { cls: 'quickCard ' + cls }, qg); mk('b', { text: fmt(num) }, c); mk('span', { text: lbl }, c);
     c.onclick = () => {
-      if (key === 'socio') { setBase('mul24'); return; }
-      if (key === 'geoq') { state.layers.geoq = true; syncControls(); updateLegend(); draw(); }
+      if (key === 'socio') { state.layers.comunas = true; setBase('mul24'); fitChile(false); return; }
+      if (key === 'cuencas') { state.layers.comunas = false; state.layers.cuencas = true; state.base = 'hydro'; syncControls(); updateLegend(); if (z < 0.06) fitChile(false); }
       state.homeList = state.homeList === key ? null : key; renderPanel();
     };
   }
+
   if (state.homeList) {
-    const sec = addSec(body, { ptap: 'Plantas potabilizadoras (PTAP)', desc: 'Descargas a ríos y lagos', mine: 'Fundiciones y refinerías (FURE)', real: 'Ríos con series históricas', geoq: 'Cuencas con datos minerales' }[state.homeList] || 'Explorador');
+    const titles = { rios: 'Ríos y esteros destacados', lagos: 'Lagos y lagunas (clic para ficha)', cuencas: 'Cuencas BNA (clic independiente)', ptap: 'PTAP potabilizadoras', desc: 'Descargas a ríos y lagos' };
+    const sec = addSec(body, titles[state.homeList] || 'Explorador');
     const list = mk('div', { cls: 'stList' }, sec);
     let items = [];
-    if (state.homeList === 'ptap') items = ptapUrb.slice(0, 40).map(p => ({ kind: 'ptap', obj: p, t: p[1], sub: p[2] || ('Cuenca ' + (p[9] || '—')) }));
-    else if (state.homeList === 'desc') items = CR.descargas.filter(d => d[4] === 'rio' || d[4] === 'lago').slice(0, 40).map(d => ({ kind: 'descarga', obj: d, t: d[1], sub: `${d[5]} · ${d[6]}` }));
-    else if (state.homeList === 'mine') items = CR.mineria.fure.map(f => ({ kind: 'fure', obj: f, t: f[0], sub: f[2] }));
-    else if (state.homeList === 'real') items = H.streams.filter(s => SH.streamCr2[s.id]?.length || mprwqByStream.has(s.id)).map(s => ({ kind: 'stream', obj: s, t: s.name || s.tipo, sub: fmt(s.len, 0) + ' km', sc: (SH.streamCr2[s.id]?.length || 0) * 1000 + s.len })).sort((a, b) => b.sc - a.sc).slice(0, 35);
-    else if (state.homeList === 'geoq') items = Object.keys(CR.geoq.cuencaResumen).map(cc => cuenByCode.get(cc)).filter(Boolean).slice(0, 35).map(c => ({ kind: 'cuenca', obj: c, t: c.code + ' · ' + c.name, sub: fmt(c.area, 0) + ' km²' }));
+    if (state.homeList === 'rios') items = H.streams.filter(s => s.name).sort((a, b) => ((SH.streamCr2[b.id]?.length || 0) * 500 + b.len) - ((SH.streamCr2[a.id]?.length || 0) * 500 + a.len)).slice(0, 35).map(s => ({ kind: 'stream', obj: s, t: s.name, sub: `${s.tipo} · ${fmt(s.len, 0)} km` }));
+    else if (state.homeList === 'lagos') items = H.waterbodies.filter(x => x.name && (x.tipo === 'Lago' || x.tipo === 'Laguna')).sort((a, b) => b.area - a.area).slice(0, 35).map(x => ({ kind: 'waterbody', obj: x, t: x.name, sub: `${x.tipo} · ${fmt(x.area, 1)} km²` }));
+    else if (state.homeList === 'cuencas') items = H.cuencas.slice().sort((a, b) => b.area - a.area).slice(0, 35).map(c => ({ kind: 'cuenca', obj: c, t: `${c.code} · ${c.name}`, sub: `${c.n_rios} ríos · ${c.n_lagos} lagos` }));
+    else if (state.homeList === 'ptap') items = ptapUrb.slice(0, 35).map(p => ({ kind: 'ptap', obj: p, t: p[1], sub: p[2] || `Cuenca ${p[9] || '—'}` }));
+    else if (state.homeList === 'desc') items = CR.descargas.filter(d => d[4] === 'rio' || d[4] === 'lago').slice(0, 35).map(d => ({ kind: 'descarga', obj: d, t: d[1], sub: `${d[5]} · ${d[6]}` }));
     for (const it of items) { const b = mk('button', { cls: 'stBtn' }, list); mk('span', { text: it.t }, b); mk('small', { text: it.sub }, b); b.onclick = () => selectPlace(it.kind, it.obj, true); }
   }
-  const co = mk('div', { cls: 'callout warnBox' }, body);
-  mk('strong', { text: 'Tres matrices minerales NO equivalentes' }, co); mk('div', { text: CR.meta.nota_matrices }, co);
-  const co2 = mk('div', { cls: 'callout ptapBox' }, body);
-  mk('strong', { text: 'Plantas potabilizadoras (magenta + halo blanco)' }, co2); mk('div', { text: CR.meta.nota_ptap }, co2);
+
+  mk('div', { cls: 'callout okBox', html: '<strong>Paleta accesible para daltonismo</strong>Coropleta <b>Viridis</b> (CASEN 2024), geoquímica <b>Plasma</b> y marcadores <b>Okabe-Ito</b> con formas distintas (diamante, cuadrado, triángulo, círculo y doble anillo magenta para PTAP), verificada para protanopia, deuteranopia y tritanopia.' }, body);
+  mk('div', { cls: 'callout warnBox', html: `<strong>Tres matrices minerales NO equivalentes</strong>${esc(CR.meta.nota_matrices)}` }, body);
+  mk('div', { cls: 'callout ptapBox', html: `<strong>Plantas potabilizadoras (magenta + halo blanco)</strong>${esc(CR.meta.nota_ptap)}` }, body);
   const sec = addSec(body, 'Procedencia y enlaces');
-  mk('p', { cls: 'note', html: 'Datos oficiales y verificados: SNIFA 2024–2025 (1,42M filas) · RETC 2017–2019 (CC BY MMA) · SERNAGEOMIN · MDSF CASEN SAE 2024/2022 · © OpenStreetMap contributors (ODbL) · MOP DOH SSR · DGA/CR2 1913–2020 · IFOP · MPRWQ · INE Censo 2024.<br><a href="metodo.html">Métodos, fuentes, licencias y límites ↗</a>' }, sec);
+  mk('p', { cls: 'note', html: 'Natural Earth 50m (dominio público) · BCN · DGA/CR2 1913–2020 · SNIFA 2024–2025 · RETC 2017–2019 (CC BY MMA) · SERNAGEOMIN · MDSF CASEN SAE 2024/2022 · © OpenStreetMap (ODbL) · MOP DOH SSR · IFOP · MPRWQ · INE Censo 2024.<br><a href="metodo.html">Métodos, fuentes, licencias y límites ↗</a>' }, sec);
 }
 
 function renderPanel() {
-  const body = $('panel'); body.replaceChildren();
+  const body = $('sheetBody'); body.replaceChildren();
   const s = state.selected;
   if (!s) renderHome(body);
-  else if (s.kind === 'comuna') {
+  else if (s.kind === 'region') {
+    const rg = s.obj;
+    const rTowns = townList.filter(k => towns[k][1] === rg.name);
+    const rStreams = H.streams.filter(x => x.name && x.cuts.some(c => towns[c]?.[1] === rg.name)).sort((a, b) => b.len - a.len);
+    const rCuens = H.cuencas.filter(c => c.cuts.some(ct => towns[ct]?.[1] === rg.name));
+    addHeader(body, `Región ${rg.code} · Chile`, rg.name, `${rTowns.length} comunas · ${rCuens.length} cuencas BNA`, 'reg');
+    const kv = mk('div', { cls: 'kpiGrid three' }, body);
+    for (const [k, v] of [['Comunas', rTowns.length], ['Cuencas', rCuens.length], ['Ríos/Est.', rStreams.length]]) { const cc = mk('div', { cls: 'kpi' }, kv); mk('small', { text: k }, cc); mk('b', { text: fmt(v) }, cc); }
+    addChips(addSec(body, `Cuencas BNA (${rCuens.length})`), rCuens, c => `${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true), 18, 'hydro');
+    addChips(addSec(body, `Ríos y esteros (${rStreams.length})`), rStreams, x => x.name, x => selectPlace('stream', x, true), 20, 'hydro');
+    addChips(addSec(body, `Comunas (${rTowns.length})`), rTowns, k => towns[k][0], k => selectPlace('comuna', k, true), 30);
+  } else if (s.kind === 'city') {
+    const ct = s.obj;
+    addHeader(body, ct.isCap ? 'Capital regional · Ciudad' : 'Ciudad de Chile', ct.name, `${ct.adm1} · ${ct.lat}°, ${ct.lon}°`, 'reg');
+    addKV(addSec(body, 'Referencia geográfica'), [['Población ref.', ct.pop ? fmt(ct.pop) + ' hab.' : 'Sin dato'], ['Región', ct.adm1], ['Coordenadas', `${ct.lat}, ${ct.lon}`]]);
+    const matchCut = townList.find(k => norm(towns[k][0]) === norm(ct.name));
+    if (matchCut) { renderSocioBox(body, matchCut); addChips(addSec(body, 'Comuna'), [matchCut], k => `Abrir ficha comunal: ${towns[k][0]}`, k => selectPlace('comuna', k, true)); }
+  } else if (s.kind === 'comuna') {
     const k = s.obj, r = censusData[k], info = towns[k];
     addHeader(body, `Comuna · ${info[1]}`, info[0], `CUT ${k} · ${info[2]} est. DGA`);
     renderSocioBox(body, k);
@@ -1215,6 +1711,14 @@ function renderPanel() {
     if (+r.informado) {
       mk('p', { cls: 'note', text: `${fmt(r.informado)} viviendas válidas (${fmt(r.no_declarado)} ${+r.no_declarado === 1 ? 'omisión' : 'omisiones'}).` }, sw);
       for (const [key, lbl] of Object.entries(ORIGINS)) { const pct = 100 * r[key] / r.informado; mk('div', { cls: 'barRow', html: `<div class="barTop"><span>${lbl}</span><span>${fmt(r[key])} · <b>${fmt(pct, 2)} %</b></span></div><div class="barTrack"><div class="barFill" style="width:${pct}%"></div></div>` }, sw); }
+    }
+    const cc = H.cuencas.filter(c => c.cuts.includes(k)), cR = H.streams.filter(x => x.cuts.includes(k) && x.name).sort((a, b) => b.len - a.len);
+    const cWb = H.waterbodies.filter(x => x.cuts.includes(k) && x.name).sort((a, b) => b.area - a.area);
+    if (cc.length || cR.length || cWb.length) {
+      const sh = addSec(body, 'Hidrografía vinculada (independiente)');
+      addChips(sh, cc, c => `Cuenca ${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true), 10, 'hydro');
+      addChips(sh, cR, x => `${x.tipo === 'Estero' ? 'Est.' : 'Río'} ${x.name.replace(/^(Río|Estero|Arroyo)\s+/i, '')}`, x => selectPlace('stream', x, true), 14, 'hydro');
+      addChips(sh, cWb, x => x.name, x => selectPlace('waterbody', x, true), 10, 'hydro');
     }
     const cd = descByCut.get(k) || [], cf = fureByCut.get(k) || [], cr_ = relByCut.get(k) || [], cfa = faenaByCut.get(k) || [], cs = ssrByCut.get(k) || [];
     if (cd.length || cf.length || cr_.length || cfa.length || cs.length) {
@@ -1226,34 +1730,136 @@ function renderPanel() {
       addChips(sx, cs, x => 'SSR: ' + x[1], x => selectPlace('ssr', x, true), 8, 'ssr');
     }
     if (k === '08313') addKV(addSec(body, 'PTAS Yumbel (RETC 2017–2019)'), loads.slice().sort((a, b) => a.anio - b.anio).map(t => [`${t.anio} · ${t.parametro}`, fmt(t.toneladas, 5) + ' t']));
-    const cc = H.cuencas.filter(c => c.cuts.includes(k)), cR = H.streams.filter(x => x.tipo === 'Río' && x.cuts.includes(k) && x.name).sort((a, b) => b.len - a.len);
-    if (cc.length || cR.length) { const sh = addSec(body, 'Hidrografía vinculada'); addChips(sh, cR, x => x.name, x => selectPlace('stream', x, true), 10); addChips(sh, cc, c => `Cuenca ${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true), 6); }
     const news = archive.filter(a => norm(a.lugar) === norm(r.comuna)); if (news.length) renderContrast(addSec(body, 'Hemeroteca'), [], news);
   } else if (s.kind === 'stream') {
-    const st = s.obj, cr2 = (SH.streamCr2[st.id] || []).map(c => SH.cr2[c]).filter(Boolean).sort((a, b) => b.n_d - a.n_d), rD = descByStream.get(st.id) || [], cuens = st.cuen.map(c => cuenByCode.get(c)).filter(Boolean);
-    addHeader(body, `${st.tipo} · Hidrografía`, st.name || `${st.tipo} sin nombre`, cuens.map(c => c.name).join(' · '));
-    mk('p', { cls: 'lead', text: `${fmt(st.len, 1)} km acumulados (BCN). ` + (rD.length ? `Registra ${rD.length} descargas declaradas SNIFA 2024–2025.` : 'Sin descargas SNIFA enlazadas.') }, body);
+    const st = s.obj;
+    const cr2 = (SH.streamCr2[st.id] || []).map(c => SH.cr2[c]).filter(Boolean).sort((a, b) => b.n_d - a.n_d);
+    const rD = descByStream.get(st.id) || [];
+    const cuens = (st.cuen || []).map(c => cuenByCode.get(c)).filter(Boolean);
+    const subcs = (st.subc || []).map(c => subByCode.get(c)).filter(Boolean);
+    const wbs = (st.wb || []).map(id => wbById.get(id)).filter(Boolean);
+    const d26 = (dga26ByStream.get(st.id) || []).map(c => [c, CT.dga2026[c]]).filter(x => x[1]);
+    const mpIds = mprwqByStream.get(st.id) || [];
+    addHeader(body, `${st.tipo} · Hidrografía BCN (independiente)`, st.name || `${st.tipo} sin nombre`, cuens.map(c => `${c.code} · ${c.name}`).join(' · '), 'hydro');
+    mk('p', { cls: 'lead', text: `${st.tipo} con ${fmt(st.len, 1)} km acumulados (${fmt(st.n_tr)} tramos BCN). ` + (rD.length ? `Registra ${rD.length} descargas declaradas.` : 'Sin descargas SNIFA/RETC enlazadas directamente.') }, body);
+    const kv = mk('div', { cls: 'kpiGrid three' }, body);
+    for (const [k, v] of [['Longitud', fmt(st.len, 1) + ' km'], ['Tramos BCN', fmt(st.n_tr)], ['Est. DGA', fmt((st.est || []).length)]]) { const cc = mk('div', { cls: 'kpi' }, kv); mk('small', { text: k }, cc); mk('b', { text: v }, cc); }
+    addKV(addSec(body, 'Ficha hidrográfica'), [
+      ['Tipo / subtipo', [st.tipo, st.tipo_o].filter(Boolean).join(' · ')],
+      ['Regiones', (st.regs || []).join(', ')],
+      ['Comunas BCN', (st.coms_bcn || []).join(', ')],
+      ['ID interno BCN', st.id],
+    ]);
+    if (d26.length) {
+      const s26 = addSec(body, 'Telemetría DGA Hidrolínea 2026 (provisional)');
+      for (const [cod, d] of d26) {
+        mk('div', { cls: 'callout warnBox', html: `<strong>${esc(d.name)} (${esc(cod)})</strong>${esc(d.note || 'Lectura puntual provisional no depurada.')}` }, s26);
+      }
+    }
     if (rD.length) {
-      const sd = addSec(body, `Descargas en este río (${rD.length})`), list = mk('div', { cls: 'stList' }, sd);
-      for (const d of rD.slice(0, 20)) { const b = mk('button', { cls: 'stBtn' }, list); b.innerHTML = `<span><i class="pinDot ${d[5] === 'Minería' ? 'mine' : d[6] === 'Público / Estatal' ? 'pub' : d[6] === 'Sanitaria / Concesión' ? 'san' : 'priv'}"></i>${esc(d[1])}</span><small>${esc(d[5])}</small>`; b.onclick = () => selectPlace('descarga', d, true); }
+      const sd = addSec(body, `Descargas en este ${st.tipo.toLowerCase()} (${rD.length})`), list = mk('div', { cls: 'stList' }, sd);
+      for (const d of rD.slice(0, 24)) { const b = mk('button', { cls: 'stBtn' }, list); b.innerHTML = `<span><i class="pinDot ${d[5] === 'Minería' ? 'mine' : d[6] === 'Público / Estatal' ? 'pub' : d[6] === 'Sanitaria / Concesión' ? 'san' : 'priv'}"></i>${esc(d[1])}</span><small>${esc(d[5])}</small>`; b.onclick = () => selectPlace('descarga', d, true); }
       const sr = CR.streamResumen[st.id];
       if (sr?.p && Object.keys(sr.p).length) {
         const tbl = mk('table', { cls: 'minTable' }, sd); tbl.innerHTML = '<thead><tr><th>Parámetro efluente</th><th>Mediana</th><th>p90</th><th>n</th></tr></thead><tbody></tbody>';
-        const tb = tbl.querySelector('tbody'); for (const [k, v] of Object.entries(sr.p).slice(0, 12)) { const u = k === 'DBO5' ? 'mgO₂/L' : k === 'Cond' ? 'µS/cm' : k === 'pH' ? 'u.' : 'mg/L'; const tr = tb.insertRow(); tr.insertCell().textContent = `${k} (${u})`; tr.insertCell().textContent = fmt(v[0], v[0] < 1 ? 3 : 2); tr.insertCell().textContent = fmt(v[1], v[1] < 1 ? 3 : 2); tr.insertCell().textContent = v[2]; }
+        const tb = tbl.querySelector('tbody'); for (const [k, v] of Object.entries(sr.p).slice(0, 14)) { const u = k === 'DBO5' ? 'mgO₂/L' : k === 'Cond' ? 'µS/cm' : k === 'pH' ? 'u.' : 'mg/L'; const tr = tb.insertRow(); tr.insertCell().textContent = `${k} (${u})`; tr.insertCell().textContent = fmt(v[0], v[0] < 1 ? 3 : 2); tr.insertCell().textContent = fmt(v[1], v[1] < 1 ? 3 : 2); tr.insertCell().textContent = v[2]; }
       }
     }
     if (cr2.length) { const act = cr2.find(x => x.cod === state.activePin) || cr2[0]; state.activePin = act.cod; renderCr2Block(addSec(body, 'Series históricas CR2/DGA'), cr2, act); }
+    if (mpIds.length) {
+      const sm = addSec(body, 'Química patagónica MPRWQ 1.0');
+      for (const mid of mpIds) {
+        const rows = mprwqSeries[mid] || [];
+        if (!rows.length) continue;
+        mk('p', { cls: 'note', text: `Estación ${mid} (${rows.length} muestras).` }, sm);
+      }
+    }
+    if (cuens.length || subcs.length || wbs.length || (st.cuts || []).length) {
+      const sl = addSec(body, 'Territorio y cuerpos conectados');
+      addChips(sl, cuens, c => `Cuenca ${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true), 10, 'hydro');
+      addChips(sl, subcs, sc => `Subc. ${sc.code} · ${sc.name}`, sc => selectPlace('subcuenca', sc, true), 10, 'hydro');
+      addChips(sl, wbs, x => `${x.tipo}: ${x.name || x.id}`, x => selectPlace('waterbody', x, true), 12, 'hydro');
+      addChips(sl, (st.cuts || []).filter(k => towns[k]), k => towns[k][0], k => selectPlace('comuna', k, true), 14);
+    }
     for (const c of cuens.slice(0, 1)) if (CR.geoq.cuencaResumen[c.code]) renderMineralTable(addSec(body, `Minerales en cuenca ${c.code}`), c.code);
     const ci = findContrast([st.name, ...st.cuen]); if (ci.length) renderContrast(addSec(body, 'Contraste de prensa y fuentes'), ci);
-  } else if (s.kind === 'cuenca') {
-    const c = s.obj, dL = descByCuen.get(c.code) || [], pL = (ptapByCuen.get(c.code) || []).filter(p => !p[4]), fL = fureByCuen.get(c.code) || [], rL = relByCuen.get(c.code) || [];
-    addHeader(body, `Cuenca BNA ${c.code}`, c.name, c.regs.join(' · '));
+  } else if (s.kind === 'waterbody') {
+    const w_ = s.obj;
+    const cuens = (w_.cuen || []).map(c => cuenByCode.get(c)).filter(Boolean);
+    const subcs = (w_.subc || []).map(c => subByCode.get(c)).filter(Boolean);
+    const rios = (w_.rios || []).map(x => stById.get(Array.isArray(x) ? x[0] : x)).filter(Boolean);
+    addHeader(body, `${w_.tipo} · Masa lacustre (independiente)`, w_.name || `${w_.tipo} sin nombre`, cuens.map(c => `${c.code} · ${c.name}`).join(' · '), 'hydro');
     const kv = mk('div', { cls: 'kpiGrid' }, body);
-    for (const [k, v] of [['Superficie', fmt(c.area, 0) + ' km²'], ['Descargas', dL.length], ['PTAP urbanas', pL.length], ['FURE / Relaves', `${fL.length} / ${rL.length}`]]) { const cc = mk('div', { cls: 'kpi' }, kv); mk('small', { text: k }, cc); mk('b', { text: v }, cc); }
+    for (const [k, v] of [['Superficie BCN', fmt(w_.area, 2) + ' km²'], ['Perímetro', fmt(w_.perim, 1) + ' km']]) { const cc = mk('div', { cls: 'kpi' }, kv); mk('small', { text: k }, cc); mk('b', { text: v }, cc); }
+    addKV(addSec(body, 'Datos oficiales BCN'), [
+      ['Tipo / subtipo', [w_.tipo, w_.tipo_o].filter(Boolean).join(' · ')],
+      ['Fuente', w_.fuente],
+      ['ID BCN', w_.bcn_id],
+      ['Comunas', (w_.cuts || []).map(k => towns[k]?.[0] || k).join(', ')],
+    ]);
+    if (w_.dga) {
+      const dg = w_.dga;
+      addKV(addSec(body, 'Inventario de Lagos DGA'), [
+        ['Nombre DGA', dg.nom],
+        ['Código BNA', dg.codbna],
+        ['Tipo DGA', dg.tipo],
+        ['Área DGA', dg.area != null ? fmt(dg.area, 3) + ' km²' : ''],
+        ['Altitud', dg.alt != null ? fmt(dg.alt, 0) + ' m s.n.m.' : ''],
+        ['Sup. cuenca / lago', (dg.sup_c || dg.sup_l) ? `${fmt(dg.sup_c, 1)} / ${fmt(dg.sup_l, 1)} km²` : ''],
+        ['Clasificación', dg.clas],
+        ['Uso', dg.uso],
+        ['Región / Provincia', [dg.reg, dg.prov, dg.com].filter(Boolean).join(' · ')],
+        ['Fecha / Fuente', [dg.fecha, dg.fuente].filter(Boolean).join(' · ')],
+        ['Levantamiento', dg.lev],
+        ['Notas', dg.info],
+      ]);
+    }
+    if ((w_.name || '').toLowerCase().includes('vichuqu') && lakeTexts?.[1]) mk('div', { html: lakeTexts[1] }, addSec(body, 'Campaña de calidad'));
+    const sl = addSec(body, 'Conexiones hidrográficas y territoriales');
+    addChips(sl, cuens, c => `Cuenca ${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true), 10, 'hydro');
+    addChips(sl, subcs, sc => `Subc. ${sc.code} · ${sc.name}`, sc => selectPlace('subcuenca', sc, true), 10, 'hydro');
+    addChips(sl, rios, r => r.name || r.tipo, r => selectPlace('stream', r, true), 14, 'hydro');
+    addChips(sl, (w_.cuts || []).filter(k => towns[k]), k => towns[k][0], k => selectPlace('comuna', k, true), 12);
+    const ci = findContrast([w_.name, ...w_.cuen]); if (ci.length) renderContrast(addSec(body, 'Prensa y fuentes'), ci);
+  } else if (s.kind === 'cuenca') {
+    const c = s.obj;
+    const dL = descByCuen.get(c.code) || [], pL = (ptapByCuen.get(c.code) || []).filter(p => !p[4]), fL = fureByCuen.get(c.code) || [], rL = relByCuen.get(c.code) || [];
+    const subcs = (c.subs || []).map(sc => subByCode.get(sc)).filter(Boolean);
+    const cRios = (c.rios || []).map(x => stById.get(Array.isArray(x) ? x[0] : x)).filter(Boolean).sort((a, b) => b.len - a.len);
+    const cEst = (c.esteros || []).map(x => stById.get(Array.isArray(x) ? x[0] : x)).filter(Boolean).sort((a, b) => b.len - a.len);
+    const cLag = [...(c.lagos || []), ...(c.lagunas || [])].map(x => wbById.get(Array.isArray(x) ? x[0] : x)).filter(Boolean).sort((a, b) => b.area - a.area);
+    addHeader(body, `Cuenca BNA ${c.code} · Independiente`, c.name, (c.regs || []).join(' · '), 'hydro');
+    const kv = mk('div', { cls: 'kpiGrid three' }, body);
+    for (const [k, v] of [
+      ['Superficie', fmt(c.area, 0) + ' km²'],
+      ['Ríos / Esteros', `${fmt(c.n_rios)} / ${fmt(c.n_esteros)}`],
+      ['Lagos / Lag.', `${fmt(c.n_lagos)} / ${fmt(c.n_lagunas)}`],
+      ['Embalses DGA', fmt(c.n_emb)],
+      ['Est. DGA', fmt(c.n_est)],
+      ['PTAP / Desc.', `${pL.length} / ${dL.length}`],
+    ]) { const cc = mk('div', { cls: 'kpi' }, kv); mk('small', { text: k }, cc); mk('b', { text: v }, cc); }
+    const estTxt = c.est_t && typeof c.est_t === 'object' ? Object.entries(c.est_t).map(([k, v]) => `${k}: ${v}`).join(', ') : (c.est_t || '');
+    addKV(addSec(body, 'Metadatos oficiales BNA'), [['Subcuencas / Subsubc.', `${(c.subs || []).length} / ${fmt(c.n_ssub)}`], ['Fuente', c.fuente], ['Fecha / Escala', [c.fecha, c.lev].filter(Boolean).join(' · ')], ['Estaciones (tipos)', estTxt]]);
     if (CR.geoq.cuencaResumen[c.code]) renderMineralTable(addSec(body, 'Concentración de minerales'), c.code);
+    if (cRios.length) addChips(addSec(body, `Ríos principales (${cRios.length})`), cRios, r => r.name || r.id, r => selectPlace('stream', r, true), 16, 'hydro');
+    if (cEst.length) addChips(addSec(body, `Esteros principales (${cEst.length})`), cEst, r => r.name || r.id, r => selectPlace('stream', r, true), 14, 'hydro');
+    if (cLag.length) addChips(addSec(body, `Lagos y lagunas (${cLag.length})`), cLag, w_ => `${w_.name || w_.tipo} (${fmt(w_.area, 1)} km²)`, w_ => selectPlace('waterbody', w_, true), 14, 'hydro');
+    if (subcs.length) addChips(addSec(body, `Subcuencas (${subcs.length})`), subcs, sc => `${sc.code} · ${sc.name}`, sc => selectPlace('subcuenca', sc, true), 16, 'hydro');
     if (pL.length) addChips(addSec(body, `PTAP potabilizadoras (${pL.length})`), pL, p => p[1], p => selectPlace('ptap', p, true), 14, 'ptap');
     if (dL.length) addChips(addSec(body, `Descargas (${dL.length})`), dL, d => d[1], d => selectPlace('descarga', d, true), 16);
-    if (rL.length) addChips(addSec(body, `Relaves 2026 (${rL.length})`), rL, r => r[1], r => selectPlace('relave', r, true), 12, 'mine');
+    if (rL.length || fL.length) addChips(addSec(body, `Minería: FURE (${fL.length}) y Relaves (${rL.length})`), [...fL.map(f => ['fure', f, 'FURE: ' + f[0]]), ...rL.map(r => ['relave', r, 'Relave: ' + r[1]])], x => x[2], x => selectPlace(x[0], x[1], true), 14, 'mine');
+    if ((c.cuts || []).length) addChips(addSec(body, `Comunas en cuenca (${c.cuts.length})`), c.cuts.filter(k => towns[k]), k => towns[k][0], k => selectPlace('comuna', k, true), 18);
+    const ci = findContrast([c.name, c.code]); if (ci.length) renderContrast(addSec(body, 'Prensa y fuentes'), ci);
+  } else if (s.kind === 'subcuenca') {
+    const sc = s.obj, parent = cuenByCode.get(sc.cuen);
+    const sR = H.streams.filter(r => r.subc?.includes(sc.code) && r.name).sort((a, b) => b.len - a.len);
+    const sW = H.waterbodies.filter(w_ => w_.subc?.includes(sc.code) && w_.name).sort((a, b) => b.area - a.area);
+    addHeader(body, `Subcuenca BNA ${sc.code}`, sc.name, parent ? `Cuenca ${parent.code} · ${parent.name}` : '', 'hydro');
+    addKV(addSec(body, 'Información BNA'), [['Superficie', fmt(sc.area, 1) + ' km²'], ['Regiones', (sc.regs || []).join(', ')], ['Subsubcuencas', fmt(sc.n_ssub)], ['Estaciones DGA', fmt(sc.n_est)]]);
+    if (parent) addChips(addSec(body, 'Cuenca padre'), [parent], c => `Cuenca ${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true), 4, 'hydro');
+    if (sR.length) addChips(addSec(body, `Ríos y esteros (${sR.length})`), sR, r => r.name, r => selectPlace('stream', r, true), 16, 'hydro');
+    if (sW.length) addChips(addSec(body, `Lagos y lagunas (${sW.length})`), sW, w_ => w_.name, w_ => selectPlace('waterbody', w_, true), 14, 'hydro');
+    if ((sc.cuts || []).length) addChips(addSec(body, 'Comunas'), sc.cuts.filter(k => towns[k]), k => towns[k][0], k => selectPlace('comuna', k, true), 16);
   } else if (s.kind === 'descarga') {
     const d = s.obj; addHeader(body, `Descarga · ${d[5]} · ${d[6]}`, d[1], d[2], d[6] === 'Público / Estatal' ? 'pub' : d[5] === 'Minería' ? 'mine' : 'desc');
     if (d[20] === 'RETC_2017_2019') mk('div', { cls: 'callout warnBox', html: '<strong>RETC 2017–2019 (pre-quiebre 2020)</strong>Registro previo a la exclusión de PTAS sanitarias en 2020; receptor no especificado en el CSV.' }, body);
@@ -1263,13 +1869,13 @@ function renderPanel() {
       const tb = tbl.querySelector('tbody'); for (const [k, st] of Object.entries(d[21])) { const pDef = paramByCode.get(k), u = k === 'pH' ? 'u.' : k === 'Cond' ? 'µS/cm' : k === 'DBO5' ? 'mgO₂/L' : 'mg/L'; const tr = tb.insertRow(); tr.insertCell().textContent = `${k} (${u})`; const c1 = tr.insertCell(); c1.textContent = fmt(st[0], st[0] < 1 ? 3 : 2); if (pDef?.ds90_t1 != null && st[0] > pDef.ds90_t1) c1.className = 'warn'; tr.insertCell().textContent = fmt(st[1], st[1] < 1 ? 3 : 2); tr.insertCell().textContent = st[2]; }
     }
     if (d[11]) renderSocioBox(body, d[11]);
-    const sx = addSec(body, 'Conexiones'); if (d[13] && stById.get(d[13])) addChips(sx, [stById.get(d[13])], x => 'Río: ' + x.name, x => selectPlace('stream', x, true)); if (d[12] && cuenByCode.get(d[12])) addChips(sx, [cuenByCode.get(d[12])], x => `Cuenca ${x.code}`, x => selectPlace('cuenca', x, true)); if (d[11] && towns[d[11]]) addChips(sx, [d[11]], k => 'Comuna: ' + towns[k][0], k => selectPlace('comuna', k, true));
+    const sx = addSec(body, 'Conexiones'); if (d[13] && stById.get(d[13])) addChips(sx, [stById.get(d[13])], x => 'Río: ' + x.name, x => selectPlace('stream', x, true), 4, 'hydro'); if (d[12] && cuenByCode.get(d[12])) addChips(sx, [cuenByCode.get(d[12])], x => `Cuenca ${x.code}`, x => selectPlace('cuenca', x, true), 4, 'hydro'); if (d[11] && towns[d[11]]) addChips(sx, [d[11]], k => 'Comuna: ' + towns[k][0], k => selectPlace('comuna', k, true));
   } else if (s.kind === 'ptap') {
     const p = s.obj; addHeader(body, 'Planta Potabilizadora (PTAP)', p[1], p[2] || p[3], 'ptap');
-    mk('div', { cls: 'callout ptapBox', html: '<strong>Infraestructura de agua potable</strong>Destacada en magenta con halo blanco. Fuente colaborativa OpenStreetMap (ODbL).' }, body);
+    mk('div', { cls: 'callout ptapBox', html: '<strong>Infraestructura de agua potable</strong>Destacada en magenta vivo con doble halo blanco (Okabe-Ito accesible). Fuente colaborativa OpenStreetMap (ODbL).' }, body);
     addKV(addSec(body, 'Ficha técnica'), [['Operador', p[2] || 'No informado'], ['Tipo', p[3]], ['Coordenadas', `${p[8]}, ${p[7]}`], ['Cuenca BNA', p[9]]]);
     mk('a', { href: p[10], target: '_blank', rel: 'noopener', text: 'Verificar en OpenStreetMap ↗' }, body);
-    if (p[9] && cuenByCode.get(p[9])) { if (CR.geoq.cuencaResumen[p[9]]) renderMineralTable(addSec(body, `Minerales en cuenca ${p[9]}`), p[9]); addChips(addSec(body, 'Cuenca'), [cuenByCode.get(p[9])], c => `Cuenca ${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true)); }
+    if (p[9] && cuenByCode.get(p[9])) { if (CR.geoq.cuencaResumen[p[9]]) renderMineralTable(addSec(body, `Minerales en cuenca ${p[9]}`), p[9]); addChips(addSec(body, 'Cuenca'), [cuenByCode.get(p[9])], c => `Cuenca ${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true), 4, 'hydro'); }
   } else if (s.kind === 'ssr') {
     const x = s.obj; addHeader(body, 'SSR / APR Rural · MOP DOH', x[1], x[2], 'ptap');
     addKV(addSec(body, 'Datos oficiales DOH'), [['Comuna', x[2]], ['Organización', x[3]], ['Arranques', fmt(x[4])], ['Beneficiarios est.', fmt(x[5])], ['Camión aljibe', x[7]], ['Año', x[8]]]);
@@ -1287,17 +1893,13 @@ function renderPanel() {
     const isR = s.kind === 'rel_gq', o = s.obj, dict = isR ? o[8] : o[7];
     addHeader(body, isR ? 'Geoquímica de Relave' : 'Geoquímica de Sedimento Fluvial', isR ? o[1] : `Punto ${o[0]}`, isR ? o[2] : `Hoja ${o[1]}`, 'geoq');
     addKV(addSec(body, 'Concentraciones (mg/kg o %)'), Object.entries(dict).map(([k, v]) => [k, fmt(v, v < 1 ? 3 : 2) + (['S', 'Fe2O3', 'Al2O3', 'MnO', 'Cr2O3', 'SiO2'].includes(k) ? ' %' : ' mg/kg')]));
-  } else if (s.kind === 'waterbody') {
-    const w_ = s.obj; addHeader(body, w_.tipo, w_.name || w_.tipo, '');
-    addKV(addSec(body, 'Superficie'), [['Área', fmt(w_.area, 2) + ' km²'], ['Perímetro', fmt(w_.perim, 1) + ' km']]);
-    if ((w_.name || '').toLowerCase().includes('vichuqu')) mk('div', { html: lakeTexts[1] }, addSec(body, 'Campaña de calidad'));
-    const ci = findContrast([w_.name, ...w_.cuen]); if (ci.length) renderContrast(addSec(body, 'Prensa y fuentes'), ci);
   } else if (s.kind === 'station') {
     const p = s.obj; addHeader(body, p[2] === 'Mar' ? 'Boya IFOP' : 'Estación DGA', p[1], p[0]);
     if (SH.cr2[p[0]]) renderCr2Block(addSec(body, 'Serie CR2/DGA'), [SH.cr2[p[0]]], SH.cr2[p[0]]);
   } else if (s.kind === 'embalse') {
-    const e = s.obj; addHeader(body, 'Embalse DGA/DOH', e[1] || e[0], 'Cuenca ' + (e[4] || '—'));
+    const e = s.obj; addHeader(body, 'Embalse DGA/DOH', e[1] || e[0], 'Cuenca ' + (e[4] || '—'), 'hydro');
     addKV(addSec(body, 'Datos'), [['Estado', e[6]], ['Año', e[7]], ['Uso', e[10]]]);
+    if (e[4] && cuenByCode.get(e[4])) addChips(addSec(body, 'Cuenca'), [cuenByCode.get(e[4])], c => `Cuenca ${c.code} · ${c.name}`, c => selectPlace('cuenca', c, true), 4, 'hydro');
   } else if (s.kind === 'ica') {
     const p = s.obj; addHeader(body, 'ICA APR · Subterránea', p[1], p[5]); addKV(addSec(body, 'DGA'), [['Categoría', p[7]], ['Parámetros', p[8]]]);
   }
@@ -1308,31 +1910,43 @@ function renderPanel() {
 
 function selectPlace(kind, obj, doFly = true) {
   state.selected = { kind, obj }; state.hovered = null; $('hoverTip').hidden = true; $('searchResults').hidden = true;
-  if (kind === 'stream') { state.riverPins = buildRiverPins(obj); const cr2 = (SH.streamCr2[obj.id] || []).map(c => SH.cr2[c]).filter(Boolean).sort((a, b) => b.n_d - a.n_d); state.activePin = cr2[0]?.cod || null; state.chartTab = 'hist'; }
-  else { state.activePin = null; state.riverPins = []; }
-  renderPanel(); if (doFly) fitSelected(false); else draw();
+  if (kind === 'stream') {
+    if (obj.tipo === 'Río') state.layers.rios = true;
+    else state.layers.esteros = true;
+    state.riverPins = buildRiverPins(obj);
+    const cr2 = (SH.streamCr2[obj.id] || []).map(c => SH.cr2[c]).filter(Boolean).sort((a, b) => b.n_d - a.n_d);
+    state.activePin = cr2[0]?.cod || null; state.chartTab = 'hist';
+  } else if (kind === 'waterbody') {
+    if (obj.tipo === 'Lago') state.layers.lagos = true; else state.layers.lagunas = true;
+    state.activePin = null; state.riverPins = [];
+  } else { state.activePin = null; state.riverPins = []; }
+  if (w <= 860) $('sheet').classList.remove('peek');
+  syncControls(); updateLegend(); renderPanel();
+  if (doFly) fitSelected(false); else draw();
 }
 
 // =========================================================================
-// 8. BUSCADOR Y CONTROLES TOPBAR ESTILO PHAROS
+// 10. BUSCADOR UNIFICADO Y CONTROLES
 // =========================================================================
 const searchInput = $('searchInput'), searchResults = $('searchResults'), searchClear = $('searchClear');
 function runSearch() {
   const q = norm(searchInput.value.trim()); searchClear.hidden = !q; if (!q) { searchResults.hidden = true; return; }
   const out = [];
+  for (const r of H.streams) { if (!r.name || !r._key.includes(q)) continue; const nR = (SH.streamCr2[r.id]?.length || 0) + (mprwqByStream.get(r.id)?.length || 0); out.push({ kind: 'stream', obj: r, title: r.name, sub: `${r.tipo} · ${fmt(r.len, 1)} km`, badge: nR ? `${nR} est.` : r.tipo, bCls: nR ? 'real' : 'hydro', score: (norm(r.name).startsWith(q) ? 5500 : 0) + nR * 1000 + r.len }); }
+  for (const wb of H.waterbodies) if (wb.name && wb._key.includes(q)) out.push({ kind: 'waterbody', obj: wb, title: wb.name, sub: `${wb.tipo} · ${fmt(wb.area, 2)} km²`, badge: wb.tipo, bCls: 'hydro', score: (norm(wb.name).startsWith(q) ? 4500 : 0) + wb.area * 20 });
+  for (const c of H.cuencas) if (c._key.includes(q)) out.push({ kind: 'cuenca', obj: c, title: `${c.code} · ${c.name}`, sub: `Cuenca BNA · ${c.n_rios} ríos, ${c.n_esteros} est.`, badge: 'Cuenca', bCls: 'hydro', score: (c.code === q ? 9500 : 0) + c.area * 0.25 });
+  for (const rg of regions) if (rg._key.includes(q)) out.push({ kind: 'region', obj: rg, title: `Región ${rg.code} · ${rg.short}`, sub: rg.name, badge: 'Región', bCls: 'city', score: 3000 });
+  for (const ct of citiesCL) if (ct._key.includes(q)) out.push({ kind: 'city', obj: ct, title: ct.name, sub: `Ciudad · ${ct.adm1}`, badge: ct.isCap ? 'Capital' : 'Ciudad', bCls: 'city', score: norm(ct.name) === q ? 8600 : 800 });
   for (const p of ptapUrb) if (p._key.includes(q)) out.push({ kind: 'ptap', obj: p, title: p[1], sub: p[2] || 'PTAP (OSM)', badge: 'PTAP', bCls: 'ptap', score: 850 });
   for (const d of CR.descargas) if (d._key.includes(q)) out.push({ kind: 'descarga', obj: d, title: d[1], sub: `${d[5]} · ${d[6]}`, badge: d[5] === 'Minería' ? 'Minería' : d[6] === 'Público / Estatal' ? 'Público' : 'Descarga', bCls: d[5] === 'Minería' ? 'mine' : d[6] === 'Público / Estatal' ? 'pub' : 'desc', score: 700 });
   for (const f of CR.mineria.fure) if (f._key.includes(q)) out.push({ kind: 'fure', obj: f, title: f[0], sub: `FURE · ${f[2]}`, badge: 'FURE', bCls: 'mine', score: 750 });
   for (const rl of CR.mineria.relaves) if (rl._key.includes(q)) out.push({ kind: 'relave', obj: rl, title: rl[1], sub: `Relave 2026 · ${rl[2]}`, badge: 'Relave', bCls: 'mine', score: 500 });
-  for (const r of H.streams) { if (!r.name || !r._key.includes(q)) continue; const nR = (SH.streamCr2[r.id]?.length || 0) + (mprwqByStream.get(r.id)?.length || 0); out.push({ kind: 'stream', obj: r, title: r.name, sub: `${r.tipo} · ${fmt(r.len, 0)} km`, badge: nR ? `${nR} est.` : r.tipo, bCls: nR ? 'real' : '', score: (r.name.toLowerCase().startsWith(q) ? 5000 : 0) + nR * 1000 + r.len }); }
-  for (const wb of H.waterbodies) if (wb.name && wb._key.includes(q)) out.push({ kind: 'waterbody', obj: wb, title: wb.name, sub: `${wb.tipo} · ${fmt(wb.area, 1)} km²`, badge: wb.tipo, bCls: '', score: wb.area * 20 });
-  for (const c of H.cuencas) if (c._key.includes(q)) out.push({ kind: 'cuenca', obj: c, title: `${c.code} · ${c.name}`, sub: `Cuenca BNA`, badge: 'Cuenca', bCls: '', score: c.area * 0.2 });
   for (const k of townList) if (norm(towns[k][0] + ' ' + towns[k][1]).includes(q)) out.push({ kind: 'comuna', obj: k, title: towns[k][0], sub: `${towns[k][1]} · CASEN 2024`, badge: 'Comuna', bCls: '', score: norm(towns[k][0]) === q ? 9000 : 400 });
   for (const p of points) if (p.key.includes(q)) out.push({ kind: 'station', obj: p, title: p[1], sub: p[0], badge: p[2] === 'Mar' ? 'IFOP' : 'DGA', bCls: SH.cr2[p[0]] ? 'real' : '', score: SH.cr2[p[0]] ? 600 : 50 });
   out.sort((a, b) => b.score - a.score);
   searchResults.replaceChildren();
   if (!out.length) mk('p', { cls: 'note', text: 'Sin coincidencias.', style: 'padding:6px 8px' }, searchResults);
-  else for (const it of out.slice(0, 24)) { const b = mk('button', { cls: 'srItem' }, searchResults); const m = mk('div', { cls: 'srMain' }, b); mk('span', { cls: 'srTitle', text: it.title }, m); mk('span', { cls: 'srSub', text: it.sub }, m); mk('span', { cls: 'srBadge ' + it.bCls, text: it.badge }, b); b.onclick = () => selectPlace(it.kind, it.obj, true); }
+  else for (const it of out.slice(0, 26)) { const b = mk('button', { cls: 'srItem' }, searchResults); const m = mk('div', { cls: 'srMain' }, b); mk('span', { cls: 'srTitle', text: it.title }, m); mk('span', { cls: 'srSub', text: it.sub }, m); mk('span', { cls: 'srBadge ' + it.bCls, text: it.badge }, b); b.onclick = () => selectPlace(it.kind, it.obj, true); }
   searchResults.hidden = false;
 }
 searchInput.oninput = runSearch;
@@ -1346,15 +1960,43 @@ function setBase(b) {
   else if (b === 'hydro') state.layers.comunas = false;
   syncControls(); updateLegend(); draw();
 }
+
+// Selector rápido de regiones
+const regSel = $('selRegionQuick');
+for (const rg of regions) regSel.add(new Option(`${rg.code} · ${rg.short}`, rg.name));
+regSel.onchange = () => {
+  const v = regSel.value;
+  if (!v) { state.selected = null; renderPanel(); fitChile(false); return; }
+  const rg = regionByName.get(v);
+  if (rg) selectPlace('region', rg, true);
+};
+
+$('btnDrawer').onclick = () => {
+  state.drawerOpen = !state.drawerOpen;
+  $('layerDrawer').hidden = !state.drawerOpen;
+  $('btnDrawer').classList.toggle('active', state.drawerOpen);
+};
+$('btnSoloHidro').onclick = () => {
+  state.layers.comunas = false;
+  state.layers.cuencas = true;
+  state.layers.rios = true;
+  state.layers.esteros = true;
+  state.layers.lagos = true;
+  state.layers.lagunas = true;
+  state.base = 'hydro';
+  syncControls(); updateLegend(); renderPanel();
+  if (z < 0.06) fitChile(false); else draw();
+};
+
 $('selBase').onchange = e => setBase(e.target.value);
-const SW_KEYS = ['osm', 'ptap', 'descargas', 'mineria', 'geoq', 'faenas', 'ssr', 'cuencas', 'rios', 'lagos', 'comunas', 'embalses', 'ica'];
+$('selBasemap').onchange = e => { state.basemap = e.target.value; draw(); };
+const SW_KEYS = ['mundo', 'regiones', 'ciudades', 'comunas', 'cuencas', 'rios', 'esteros', 'lagos', 'lagunas', 'ptap', 'descargas', 'mineria', 'geoq', 'faenas', 'ssr', 'embalses', 'ica'];
 for (const key of SW_KEYS) {
   const el = $('sw_' + key); if (!el) continue;
   el.onchange = e => {
     state.layers[key] = e.target.checked;
-    if (key === 'rios') state.layers.esteros = e.target.checked;
-    if (key === 'lagos') state.layers.lagunas = e.target.checked;
     if (key === 'comunas' && !e.target.checked && COMUNA_BASES.includes(state.base)) state.base = 'hydro';
+    if (key === 'comunas' && e.target.checked && state.base === 'hydro') state.base = 'mul24';
     syncControls(); updateLegend(); draw();
   };
 }
@@ -1364,17 +2006,28 @@ gqSel.onchange = () => { state.geoqParam = gqSel.value; state.layers.geoq = true
 $('selGeoqMatrix').onchange = e => { state.geoqMatrix = e.target.value; state.layers.geoq = true; syncControls(); updateLegend(); draw(); };
 $('selDescRec').onchange = e => { state.descFilterRec = e.target.value; state.layers.descargas = true; syncControls(); updateLegend(); draw(); };
 $('selDescWho').onchange = e => { state.descFilterWho = e.target.value; state.layers.descargas = true; syncControls(); updateLegend(); draw(); };
-$('btnHome').onclick = () => { state.selected = null; state.activePin = null; state.homeList = null; renderPanel(); fitChile(false); };
+
 function syncControls() {
   $('selBase').value = state.base;
+  $('selBasemap').value = state.basemap;
   for (const k of SW_KEYS) { const el = $('sw_' + k); if (el) el.checked = state.layers[k]; }
+  $('btnSoloHidro').classList.toggle('active', !state.layers.comunas);
 }
 
+// Navegación
 $('zoomIn').onclick = () => zoomAt(1.65);
 $('zoomOut').onclick = () => zoomAt(1 / 1.65);
-$('btnChile').onclick = () => { state.selected = null; state.activePin = null; renderPanel(); fitChile(false); };
 $('btnFit').onclick = () => fitSelected(false);
+$('btnChile').onclick = () => { state.selected = null; state.activePin = null; renderPanel(); fitChile(false); };
+$('btnWorld').onclick = () => { state.selected = null; state.activePin = null; renderPanel(); fitWorld(false); };
+$('sheetGrab').onclick = () => {
+  const sh = $('sheet');
+  if (sh.classList.contains('peek')) sh.classList.remove('peek');
+  else if (sh.classList.contains('full')) sh.classList.remove('full');
+  else sh.classList.add('full');
+};
 
+// Interacción puntero y táctil
 const touches = new Map();
 canvas.addEventListener('pointerdown', e => {
   cancelAnimationFrame(animId); $('hoverTip').hidden = true;
@@ -1387,14 +2040,20 @@ canvas.addEventListener('pointermove', e => {
     touches.set(e.pointerId, [e.offsetX, e.offsetY]);
     if (prev) { const [[x, y], [u, v]] = [...touches.values()], d = Math.hypot(u - x, v - y), mx = (x + u) / 2, my = (y + v) / 2; if (prev[2] > 2 && d > 2) { cx -= (mx - prev[0]) / z; cy -= (my - prev[1]) / z; zoomAt(d / prev[2], mx, my); } return; }
   }
-  if (drag) { cx = drag[2] - (e.offsetX - drag[0]) / z; cy = drag[3] - (e.offsetY - drag[1]) / z; draw(); return; }
+  if (drag) {
+    cx = drag[2] - (e.offsetX - drag[0]) / z;
+    cy = drag[3] - (e.offsetY - drag[1]) / z;
+    while (cx > EARTH_C / 2) cx -= EARTH_C;
+    while (cx < -EARTH_C / 2) cx += EARTH_C;
+    draw(); return;
+  }
   if (e.pointerType === 'touch') return;
   const pin = hitRiverPin(e.offsetX, e.offsetY), tip = $('hoverTip');
   if (pin) { canvas.style.cursor = 'pointer'; tip.textContent = pin.nom; tip.style.left = Math.min(w - 260, e.clientX + 12) + 'px'; tip.style.top = Math.max(8, e.clientY - 34) + 'px'; tip.hidden = false; return; }
   const hit = hitMap(e.offsetX, e.offsetY);
   if (!(state.hovered?.kind === hit?.kind && state.hovered?.obj === hit?.obj)) { state.hovered = hit; draw(); }
   canvas.style.cursor = hit ? 'pointer' : 'grab'; tip.hidden = !hit;
-  if (hit) { tip.textContent = hoverLabel(hit); tip.style.left = Math.min(w - 260, e.clientX + 12) + 'px'; tip.style.top = Math.max(8, e.clientY - 34) + 'px'; }
+  if (hit) { tip.textContent = hoverLabel(hit); tip.style.left = Math.min(w - 280, e.clientX + 12) + 'px'; tip.style.top = Math.max(8, e.clientY - 34) + 'px'; }
 });
 for (const tp of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   canvas.addEventListener(tp, e => {
@@ -1411,9 +2070,10 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 
 function resize() { w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio; draw(); }
 window.addEventListener('resize', resize);
 
-window.OBS = { state, selectPlace, fitChile, setBase, stById, cuenByCode, getView: () => ({ cx, cy, z, w, h }) };
-syncControls(); updateLegend(); resize(); fitChile(true); renderPanel();
+window.OBS = { state, selectPlace, fitWorld, fitChile, setBase, stById, wbById, cuenByCode, subByCode, regions, citiesCL, worldCountries, getView: () => ({ cx, cy, z, w, h }) };
+syncControls(); updateLegend(); resize(); fitWorld(true); renderPanel();
 const params = new URLSearchParams(location.search);
+if (params.get('vista') === 'chile') fitChile(true);
 if (params.get('cut') && towns[params.get('cut')]) selectPlace('comuna', params.get('cut'), true);
 })();
 
