@@ -1,16 +1,16 @@
 # Pulso Territorial · Observatorio Socioecológico de Chile
 
 **Autoría:** Joaquín Moreno  
-**Edición vigente:** v1.4 · *Minimalismo Inteligente* en **Verdana** — planisferio mundial único con detalle integral en Chile e hidrografía clicable independiente de los límites comunales.
+**Edición vigente:** v1.5 · *Minimalismo Inteligente* con **tema oscuro y claro**, tipografía de sistema original, firma y coordenadas WGS84 en vivo en la esquina inferior izquierda.
 
-## Novedades de v1.4 (30 de diciembre de 2026)
+## Qué incluye v1.5 (30 de diciembre de 2026)
 
-- **Estilo Minimalismo Inteligente + tipografía Verdana:** superficie oscura sobria con vidrio zafiro sutil (`backdrop-filter`), líneas finas, revelación progresiva mediante acordeones `<details>` y acentos cromáticos reservados exclusivamente a los datos (**Viridis**, **Plasma** y **Okabe-Ito** con codificación redundante por forma).
-- **Panel lateral colapsable (`‹` / `› Panel`)** para ver el mapa a pantalla completa, **leyenda compacta expansible al clic** (rangos y recuento de comunas), **contador de capas/filtros activos** en `Capas` y **enlaces directos compartibles** (`?cut=`, `?cuen=`, `?rio=`, `?wb=`, `?reg=`).
-- **Atajos de teclado:** `/` enfoca el buscador y `Esc` cierra el panel de capas, la búsqueda o la ficha activa.
-- **Planisferio mundial único** (Natural Earth 50m, sin repetición horizontal) + OpenStreetMap tono oscuro sin API key + fallback vectorial offline.
+- **Tema claro y oscuro (`☀` / `☾`)** persistente en `localStorage`, adaptando océanos, continentes, ríos, límites, etiquetas, gráficos SVG y teselas OpenStreetMap.
+- **Sin marca de agua sobre el mapa:** firma **`Joaquín Moreno`** limpia en la esquina inferior izquierda acompañada de **coordenadas WGS84 en tiempo real** según la posición del cursor.
+- **Tipografía de sistema original** (`-apple-system`, `SF Pro Text`, `Segoe UI`, `Roboto`).
+- **Estilo Minimalismo Inteligente:** panel colapsable (`‹` / `› Panel`), leyenda compacta expansible al clic, contador de capas/filtros activos en `Capas`, acordeones `<details>`, enlaces directos (`?cut=`, `?cuen=`, `?rio=`, `?wb=`, `?reg=`) y atajos `/` y `Esc`.
+- **Planisferio mundial único** (Natural Earth 50m, sin repetición horizontal) + OpenStreetMap sin API key + fallback vectorial offline.
 - **Detalle Chile:** `16` regiones, `345` comunas, `52` ciudades, **`5.916` ríos/esteros**, **`2.998` lagos/lagunas/salares** y **`101` cuencas BNA** clicables de forma independiente.
-- **Marca de agua discreta:** `Joaquín Moreno / PULSO TERRITORIAL`.
 
 ## Despliegue en Render / GitHub Pages
 
