@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -398,7 +398,7 @@ a:hover{text-decoration:underline}
     </select>
     <button id="btnSoloHidro" class="pillBtn" title="Ocultar límites comunales para explorar ríos, esteros, lagos, lagunas y cuencas">Cuencas</button>
     <button id="btnDrawer" class="pillBtn" aria-expanded="false">Capas</button>
-    <button id="btnTheme" class="pillBtn iconOnly" title="Cambiar a tema claro" aria-label="Cambiar a tema claro">☀</button>
+    <button id="btnTheme" class="pillBtn iconOnly" title="Cambiar a tema oscuro" aria-label="Cambiar a tema oscuro">☾</button>
   </div>
   <div id="layerDrawer" hidden>
     <div class="dwSec">
@@ -722,7 +722,7 @@ const state = {
   selected: null, hovered: null, activePin: null,
   riverPins: [], chartTab: 'hist', mprwqParam: 'TP',
   homeList: null, drawerOpen: false, sheetOpen: true, legendExpanded: false,
-  theme: (() => { try { return localStorage.getItem('pulso_theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } })(),
+  theme: (() => { try { return localStorage.getItem('pulso_theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } })(),
 };
 const isLight = () => state.theme === 'light';
 const COMUNA_BASES = ['mul24', 'ing24', 'red', 'pozo', 'aljibe', 'directa'];
@@ -2253,10 +2253,11 @@ function resize() { w = canvas.clientWidth; h = canvas.clientHeight; canvas.widt
 window.addEventListener('resize', resize);
 
 window.OBS = { state, selectPlace, fitWorld, fitChile, setBase, applyTheme, minZoom, stById, wbById, cuenByCode, subByCode, regions, citiesCL, worldCountries, getView: () => ({ cx, cy, z, w, h }) };
-syncControls(); updateLegend(); resize(); applyTheme(state.theme); fitWorld(true); renderPanel();
+syncControls(); updateLegend(); resize(); applyTheme(state.theme); fitChile(true); renderPanel();
 updateCoordsAt(w / 2, h / 2);
 const params = new URLSearchParams(location.search);
-if (params.get('vista') === 'chile') fitChile(true);
+if (params.get('vista') === 'mundo') { fitWorld(true); renderPanel(); }
+else if (params.get('vista') === 'chile') { fitChile(true); renderPanel(); }
 if (params.get('cut') && towns[params.get('cut')]) selectPlace('comuna', params.get('cut'), true);
 else if (params.get('cuen') && cuenByCode.get(params.get('cuen'))) selectPlace('cuenca', cuenByCode.get(params.get('cuen')), true);
 else if (params.get('rio') && stById.get(params.get('rio'))) selectPlace('stream', stById.get(params.get('rio')), true);
